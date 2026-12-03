@@ -21,6 +21,7 @@ window.SITE = {
       blurb: 'Maximum kick for peak performance. Designed to keep you alert and focused.',
       tile: 'from-red-600 via-orange-600 to-navy-950',
       glow: 'rgba(239,68,68,0.45)',
+      liquid: '#FF7A1A',
       chip: 'bg-red-100 text-red-800',
     },
     {
@@ -29,6 +30,7 @@ window.SITE = {
       blurb: 'Natural sweetness and soothing refreshment, packed with natural goodness.',
       tile: 'from-gold-400 via-amber-600 to-navy-950',
       glow: 'rgba(250,204,21,0.45)',
+      liquid: '#FBBF24',
       chip: 'bg-amber-100 text-amber-800',
     },
     {
@@ -37,6 +39,7 @@ window.SITE = {
       blurb: 'Rehydrate and replenish electrolytes instantly. The perfect recovery companion.',
       tile: 'from-cyan-500 via-blue-700 to-navy-950',
       glow: 'rgba(6,182,212,0.45)',
+      liquid: '#67E8F9',
       chip: 'bg-cyan-100 text-cyan-800',
     },
   ],

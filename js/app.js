@@ -79,7 +79,8 @@
     const marquee = ['Big Power Energy', 'Tiger Power', 'All Wiins', 'Big Bee Honey Drinks', 'Spoti Boost Isotonic', 'JAKIM Halal Certified', 'Healthier Choice', 'Crafted in Malaysia since 2000'];
 
     return `
-    <section class="bg-navy-glow relative min-h-screen flex items-center pt-28 pb-20 overflow-hidden">
+    <section id="hero" class="bg-navy-glow relative min-h-screen flex items-center pt-28 pb-20 overflow-hidden">
+      <canvas id="splash-canvas" class="absolute inset-0 w-full h-full pointer-events-none z-30" aria-hidden="true"></canvas>
       <div class="absolute top-20 left-10 w-80 h-80 bg-blue-600/25 rounded-full blur-[110px] animate-pulse-glow pointer-events-none"></div>
       <div class="absolute bottom-10 right-10 w-96 h-96 bg-gold-400/15 rounded-full blur-[120px] animate-pulse-glow pointer-events-none"></div>
 
@@ -108,14 +109,21 @@
           </div>
         </div>
 
-        <div class="lg:col-span-6 relative flex items-center justify-center min-h-[440px]">
-          <div class="absolute w-80 h-80 rounded-full bg-gradient-to-tr from-blue-600/35 to-gold-400/25 blur-3xl animate-pulse-glow"></div>
-          <div class="relative flex items-end justify-center gap-2 sm:gap-6">
+        <div class="lg:col-span-6">
+          <div id="hero-stage" class="hero-stage relative h-[420px] sm:h-[520px] select-none">
+            <div id="hero-blob" class="hero-blob" aria-hidden="true"></div>
             ${heroCans.map((p, i) => `
-              <a href="#/product/${p.slug}" class="group flex flex-col items-center ${['animate-float-delayed', 'animate-float -translate-y-6', 'animate-float-slow'][i]}">
-                <img src="${p.image}" alt="${esc(p.name)}" class="${i === 1 ? 'h-72 sm:h-96' : 'h-60 sm:h-80'} w-auto can-shadow group-hover:scale-105 transition duration-300" />
-                <span class="mt-3 text-xs font-semibold ${i === 1 ? 'text-gold-400' : 'text-slate-300'} group-hover:text-gold-300 transition">${esc(brand(p.brand).name)} →</span>
-              </a>`).join('')}
+              <div class="hero-can" data-slot="${i}" data-liquid="${cat(p.category).liquid}" role="button" tabindex="0" aria-label="${esc(p.name)} — tap to splash">
+                <div class="hero-drop">
+                  <div class="hero-tilt">
+                    <div class="hero-float" style="animation-delay:${i * -2}s">
+                      <img src="${p.image}" alt="${esc(p.name)}" draggable="false" class="hero-img can-shadow" />
+                    </div>
+                  </div>
+                </div>
+                <a href="#/product/${p.slug}" class="hero-label">${esc(brand(p.brand).name)} <span class="text-gold-400">→</span></a>
+              </div>`).join('')}
+            <p class="absolute bottom-0 inset-x-0 text-center text-[11px] uppercase tracking-[0.2em] text-slate-500">Tap a can · move to tilt</p>
           </div>
         </div>
       </div>
@@ -537,6 +545,8 @@
 
   // ---------- Router ----------
 
+  let heroCleanup = null;
+
   function route() {
     const raw = location.hash.replace(/^#\/?/, '');
     const [path, query] = raw.split('?');
@@ -560,7 +570,10 @@
     }
     if (html === null) { html = home(); nav = 'home'; }
 
+    if (heroCleanup) { heroCleanup(); heroCleanup = null; }
     app.innerHTML = `<div class="page-view">${html}</div>`;
+    const heroEl = document.getElementById('hero');
+    if (heroEl && window.initHero) heroCleanup = window.initHero(heroEl);
     document.querySelectorAll('[data-nav]').forEach((a) => a.classList.toggle('active', a.dataset.nav === nav));
     document.getElementById('mobile-menu').classList.add('hidden');
     window.scrollTo({ top: 0, behavior: 'instant' });
