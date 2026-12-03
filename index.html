@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Asia Big Power Sdn Bhd | Premium Beverage Portfolio</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Outfit', 'sans-serif'],
+            sans: ['Plus Jakarta Sans', 'sans-serif'],
+          },
+          colors: {
+            navy: {
+              950: '#030816',
+              900: '#061129',
+              800: '#0B1D42',
+              700: '#132B5E',
+            },
+            gold: {
+              300: '#FDE047',
+              400: '#FACC15',
+              500: '#EAB308',
+              600: '#CA8A04',
+            }
+          },
+          animation: {
+            'float': 'float 6s ease-in-out infinite',
+            'float-delayed': 'float 6s ease-in-out 2s infinite',
+            'float-slow': 'float 8s ease-in-out 1s infinite',
+            'pulse-glow': 'pulseGlow 5s ease-in-out infinite',
+            'marquee': 'marquee 28s linear infinite',
+          },
+          keyframes: {
+            float: {
+              '0%, 100%': { transform: 'translateY(0px) rotate(0deg)' },
+              '50%': { transform: 'translateY(-16px) rotate(1.5deg)' },
+            },
+            pulseGlow: {
+              '0%, 100%': { opacity: '0.45', transform: 'scale(1)' },
+              '50%': { opacity: '0.75', transform: 'scale(1.08)' },
+            },
+            marquee: {
+              '0%': { transform: 'translateX(0%)' },
+              '100%': { transform: 'translateX(-50%)' },
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #030816;
+      color: #F8FAFC;
+      overflow-x: hidden;
+    }
+
+    /* Deep Glowing Navy Background */
+    .bg-navy-glow {
+      background: radial-gradient(circle at 18% 20%, rgba(29, 78, 216, 0.28) 0%, transparent 45%),
+                  radial-gradient(circle at 82% 75%, rgba(250, 204, 21, 0.14) 0%, transparent 42%),
+                  linear-gradient(135deg, #030816 0%, #071533 50%, #030816 100%);
+    }
+
+    /* Glassmorphic Pill Navbar */
+    .glass-pill {
+      background: rgba(6, 17, 41, 0.72);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(250, 204, 21, 0.22);
+      box-shadow: 0 12px 40px -10px rgba(0, 0, 0, 0.65), 0 0 24px -6px rgba(250, 204, 21, 0.15);
+    }
+
+    /* Scroll Reveal Animations */
+    .reveal {
+      opacity: 0;
+      transform: translateY(32px);
+      transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .reveal.active {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Stylized Metallic Beverage Can */
+    .can-body {
+      position: relative;
+      border-radius: 26px / 14px;
+      box-shadow:
+        inset 14px 0 24px rgba(255, 255, 255, 0.28),
+        inset -16px 0 28px rgba(0, 0, 0, 0.48),
+        0 25px 50px -12px rgba(0, 0, 0, 0.65);
+      overflow: hidden;
+    }
+    .can-rim {
+      height: 12px;
+      width: 84%;
+      margin: 0 auto;
+      background: linear-gradient(90deg, #64748B 0%, #F1F5F9 35%, #CBD5E1 65%, #475569 100%);
+      border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+      box-shadow: inset 0 2px 4px rgba(255,255,255,0.8);
+    }
+    .can-gloss {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(105deg, transparent 20%, rgba(255,255,255,0.22) 32%, transparent 45%);
+      pointer-events: none;
+    }
+
+    /* 3D Card Hover */
+    .brand-card {
+      transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.45s ease;
+    }
+    .brand-card:hover {
+      transform: translateY(-10px);
+      box-shadow: 0 28px 60px -15px rgba(6, 17, 41, 0.18), 0 0 0 1px rgba(250, 204, 21, 0.45);
+    }
+
+    /* View Transition */
+    .page-view {
+      animation: fadeSlideIn 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(18px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="font-sans antialiased selection:bg-gold-400 selection:text-navy-950">
+
+  <!-- ==================== FLOATING GLASSMORPHIC PILL NAVBAR ==================== -->
+  <header class="fixed top-5 inset-x-0 z-50 px-4">
+    <nav class="glass-pill max-w-5xl mx-auto rounded-full px-4 sm:px-6 py-2.5 flex items-center justify-between">
+      <!-- Logo -->
+      <button onclick="navigateTo('home')" class="flex items-center gap-3 group text-left">
+        <div class="w-9 h-9 rounded-full bg-gradient-to-br from-gold-300 via-gold-400 to-gold-600 flex items-center justify-center text-navy-950 font-display font-black text-sm shadow-lg shadow-gold-400/30 group-hover:scale-105 transition">
+          BP
+        </div>
+        <div>
+          <span class="font-display font-extrabold tracking-tight text-white text-base block leading-none">ASIA BIG POWER</span>
+          <span class="text-[10px] tracking-[0.2em] text-gold-400 uppercase font-semibold">Sdn Bhd</span>
+        </div>
+      </button>
+
+      <!-- Desktop Links -->
+      <div class="hidden md:flex items-center gap-1 bg-white/5 rounded-full p-1 border border-white/10">
+        <button onclick="navigateTo('home')" class="nav-link px-4 py-1.5 rounded-full text-sm font-medium text-white hover:text-gold-300 transition">Home</button>
+        <button onclick="navigateToSection('brands')" class="nav-link px-4 py-1.5 rounded-full text-sm font-medium text-slate-300 hover:text-gold-300 transition">Our Brands</button>
+        <button onclick="navigateToSection('about')" class="nav-link px-4 py-1.5 rounded-full text-sm font-medium text-slate-300 hover:text-gold-300 transition">About Us</button>
+        <button onclick="navigateToSection('contact')" class="nav-link px-4 py-1.5 rounded-full text-sm font-medium text-slate-300 hover:text-gold-300 transition">Contact</button>
+      </div>
+
+      <!-- Right CTA (Future E-Commerce Ready) -->
+      <div class="flex items-center gap-2.5">
+        <button onclick="navigateToSection('store-teaser')" class="hidden sm:inline-flex items-center gap-2 px-4 py-2 rounded-full bg-gold-400 hover:bg-gold-300 text-navy-950 font-display font-bold text-xs uppercase tracking-wider shadow-lg shadow-gold-400/25 transition hover:scale-105">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
+          Shop Soon
+        </button>
+        <!-- Mobile Menu Button -->
+        <button id="mobile-menu-btn" class="md:hidden w-9 h-9 rounded-full bg-white/10 flex items-center justify-center text-gold-400">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Mobile Dropdown -->
+    <div id="mobile-menu" class="hidden md:hidden max-w-5xl mx-auto mt-2 glass-pill rounded-3xl p-4 space-y-2 text-center">
+      <button onclick="navigateTo('home'); toggleMobileMenu()" class="block w-full py-2.5 rounded-xl text-sm font-semibold text-white hover:bg-white/10">Home</button>
+      <button onclick="navigateToSection('brands'); toggleMobileMenu()" class="block w-full py-2.5 rounded-xl text-sm font-semibold text-slate-200 hover:bg-white/10">Our Brands</button>
+      <button onclick="navigateToSection('about'); toggleMobileMenu()" class="block w-full py-2.5 rounded-xl text-sm font-semibold text-slate-200 hover:bg-white/10">About Us</button>
+      <button onclick="navigateToSection('contact'); toggleMobileMenu()" class="block w-full py-2.5 rounded-xl text-sm font-semibold text-slate-200 hover:bg-white/10">Contact Us</button>
+    </div>
+  </header>
+
+  <!-- ==================== VIEW 1: MAIN PORTFOLIO HOME ==================== -->
+  <main id="home-view" class="page-view">
+
+    <!-- 1. HERO SECTION (DARK GLOWING NAVY) -->
+    <section class="bg-navy-glow relative min-h-screen flex items-center pt-28 pb-20 overflow-hidden">
+      <!-- Ambient Glowing Orbs -->
+      <div class="absolute top-20 left-10 w-80 h-80 bg-blue-600/25 rounded-full blur-[110px] animate-pulse-glow pointer-events-none"></div>
+      <div class="absolute bottom-10 right-10 w-96 h-96 bg-gold-400/15 rounded-full blur-[120px] animate-pulse-glow pointer-events-none"></div>
+
+      <div class="max-w-7xl mx-auto px-6 grid lg:grid-cols-12 gap-12 items-center relative z-10">
+        <!-- Left Copy -->
+        <div class="lg:col-span-6 space-y-7">
+          <div class="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-white/5 border border-gold-400/30 backdrop-blur-md">
+            <span class="w-2 h-2 rounded-full bg-gold-400 animate-ping"></span>
+            <span class="text-xs font-semibold tracking-widest uppercase text-gold-300">Malaysian Beverage Innovation</span>
+          </div>
+
+          <h1 class="font-display font-black text-5xl sm:text-6xl lg:text-7xl leading-[1.03] tracking-tight text-white">
+            Powering Every <br />
+            <span class="text-transparent bg-clip-text bg-gradient-to-r from-gold-300 via-gold-400 to-amber-500">Moment of Life.</span>
+          </h1>
+
+          <p class="text-slate-300 text-lg sm:text-xl leading-relaxed max-w-xl">
+            Asia Big Power Sdn Bhd crafts iconic isotonic, natural honey, and high-performance energy beverages engineered for bold taste and everyday vitality.
+          </p>
+
+          <div class="flex flex-wrap items-center gap-4 pt-2">
+            <button onclick="navigateToSection('brands')" class="px-7 py-4 rounded-full bg-gold-400 hover:bg-gold-300 text-navy-950 font-display font-bold text-sm uppercase tracking-wider shadow-xl shadow-gold-400/25 transition hover:-translate-y-0.5">
+              Explore Our Brands
+            </button>
+            <button onclick="navigateToSection('contact')" class="px-7 py-4 rounded-full bg-white/5 hover:bg-white/10 text-white border border-white/15 font-display font-semibold text-sm uppercase tracking-wider backdrop-blur-md transition hover:-translate-y-0.5">
+              Contact Us
+            </button>
+          </div>
+
+          <!-- Quick Trust Metrics -->
+          <div class="grid grid-cols-3 gap-6 pt-6 border-t border-white/10 max-w-md">
+            <div>
+              <p class="font-display font-extrabold text-2xl sm:text-3xl text-gold-400">3</p>
+              <p class="text-xs text-slate-400 uppercase tracking-wider mt-0.5">Flagship Brands</p>
+            </div>
+            <div>
+              <p class="font-display font-extrabold text-2xl sm:text-3xl text-white">100%</p>
+              <p class="text-xs text-slate-400 uppercase tracking-wider mt-0.5">JAKIM Halal</p>
+            </div>
+            <div>
+              <p class="font-display font-extrabold text-2xl sm:text-3xl text-white">2016</p>
+              <p class="text-xs text-slate-400 uppercase tracking-wider mt-0.5">Established</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Interactive Floating Can Stage -->
+        <div class="lg:col-span-6 relative flex items-center justify-center min-h-[420px]">
+          <div class="absolute w-80 h-80 rounded-full bg-gradient-to-tr from-blue-600/35 to-gold-400/25 blur-3xl animate-pulse-glow"></div>
+
+          <div class="relative flex items-end justify-center gap-4 sm:gap-7">
+            <!-- SPOTI Can -->
+            <div onclick="openBrandPage('spoti')" class="cursor-pointer group animate-float-delayed flex flex-col items-center">
+              <div class="can-rim"></div>
+              <div class="can-body w-28 sm:w-32 h-56 sm:h-64 bg-gradient-to-b from-cyan-400 via-blue-600 to-navy-900 p-4 flex flex-col justify-between items-center text-center group-hover:scale-105 transition duration-300">
+                <div class="can-gloss"></div>
+                <span class="text-[9px] font-bold tracking-[0.2em] text-cyan-100 uppercase">Isotonic</span>
+                <div>
+                  <p class="font-display font-black text-2xl text-white tracking-tight">SPOTI</p>
+                  <p class="text-[10px] text-cyan-200 font-semibold">ELECTROLYTE</p>
+                </div>
+                <span class="text-[10px] font-bold text-white/80">325ml</span>
+              </div>
+              <span class="mt-3 text-xs font-semibold text-slate-300 group-hover:text-gold-400 transition">View SPOTI →</span>
+            </div>
+
+            <!-- BIG BEE Can (Center Hero) -->
+            <div onclick="openBrandPage('bigbee')" class="cursor-pointer group animate-float flex flex-col items-center -translate-y-6">
+              <div class="can-rim"></div>
+              <div class="can-body w-32 sm:w-36 h-64 sm:h-72 bg-gradient-to-b from-gold-300 via-amber-500 to-amber-900 p-4 flex flex-col justify-between items-center text-center ring-2 ring-gold-400/50 group-hover:scale-105 transition duration-300">
+                <div class="can-gloss"></div>
+                <span class="text-[9px] font-bold tracking-[0.2em] text-navy-950 uppercase">Natural Honey</span>
+                <div>
+                  <p class="font-display font-black text-2xl sm:text-3xl text-navy-950 tracking-tight leading-none">BIG BEE</p>
+                  <p class="text-[10px] text-navy-950/80 font-bold mt-1">HONEY DRINK</p>
+                </div>
+                <span class="text-[10px] font-bold text-navy-950/80">250ml</span>
+              </div>
+              <span class="mt-3 text-xs font-bold text-gold-400 group-hover:text-gold-300 transition">View BIG BEE →</span>
+            </div>
+
+            <!-- TIGER POWER Can -->
+            <div onclick="openBrandPage('tiger')" class="cursor-pointer group animate-float-slow flex flex-col items-center">
+              <div class="can-rim"></div>
+              <div class="can-body w-28 sm:w-32 h-56 sm:h-64 bg-gradient-to-b from-red-500 via-red-700 to-navy-950 p-4 flex flex-col justify-between items-center text-center group-hover:scale-105 transition duration-300">
+                <div class="can-gloss"></div>
+                <span class="text-[9px] font-bold tracking-[0.2em] text-gold-300 uppercase">Energy</span>
+                <div>
+                  <p class="font-display font-black text-xl text-white tracking-tight leading-tight">TIGER<br/>POWER</p>
+                  <p class="text-[10px] text-gold-300 font-semibold mt-1">TAURINE + B-VIT</p>
+                </div>
+                <span class="text-[10px] font-bold text-white/80">250ml</span>
+              </div>
+              <span class="mt-3 text-xs font-semibold text-slate-300 group-hover:text-gold-400 transition">View Tiger →</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- INFINITE MARQUEE STRIP -->
+    <div class="bg-gold-400 text-navy-950 py-3.5 overflow-hidden border-y border-gold-300">
+      <div class="flex whitespace-nowrap animate-marquee font-display font-extrabold text-sm tracking-widest uppercase">
+        <span class="mx-8">★ SPOTI ISOTONIC DRINK</span>
+        <span class="mx-8">★ BIG BEE HONEY DRINK</span>
+        <span class="mx-8">★ TIGER POWER ENERGY</span>
+        <span class="mx-8">★ JAKIM HALAL CERTIFIED</span>
+        <span class="mx-8">★ GMP &amp; HACCP QUALITY</span>
+        <span class="mx-8">★ CRAFTED IN MALAYSIA</span>
+        <span class="mx-8">★ SPOTI ISOTONIC DRINK</span>
+        <span class="mx-8">★ BIG BEE HONEY DRINK</span>
+        <span class="mx-8">★ TIGER POWER ENERGY</span>
+        <span class="mx-8">★ JAKIM HALAL CERTIFIED</span>
+        <span class="mx-8">★ GMP &amp; HACCP QUALITY</span>
+        <span class="mx-8">★ CRAFTED IN MALAYSIA</span>
+      </div>
+    </div>
+
+    <!-- 2. BRAND PORTFOLIO SHOWCASE (CRISP LIGHT MODE) -->
+    <section id="brands" class="bg-white text-navy-950 py-24 sm:py-28">
+      <div class="max-w-7xl mx-auto px-6">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-16 reveal">
+          <div>
+            <span class="text-xs font-extrabold uppercase tracking-[0.22em] text-gold-600">Our Beverage Portfolio</span>
+            <h2 class="font-display font-black text-4xl sm:text-5xl text-navy-950 mt-2 tracking-tight">
+              Three Distinct Brands.<br />One Standard of Excellence.
+            </h2>
+          </div>
+          <p class="text-slate-600 max-w-md text-base leading-relaxed">
+            Select any brand below to open its dedicated product page with full flavor profiles, nutritional highlights, packaging formats, and gallery.
+          </p>
+        </div>
+
+        <!-- Brand Cards Grid -->
+        <div class="grid md:grid-cols-3 gap-8">
+          <!-- Card 1: SPOTI -->
+          <article onclick="openBrandPage('spoti')" class="brand-card reveal cursor-pointer group bg-slate-50 rounded-3xl p-8 border border-slate-200 flex flex-col justify-between">
+            <div>
+              <div class="h-56 rounded-2xl bg-gradient-to-br from-navy-900 via-blue-900 to-cyan-600 flex items-center justify-center relative overflow-hidden mb-7">
+                <div class="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(6,182,212,0.4),transparent_70%)]"></div>
+                <div class="transform group-hover:scale-110 group-hover:-rotate-3 transition duration-500 flex flex-col items-center">
+                  <div class="can-rim !w-20 !h-2.5"></div>
+                  <div class="can-body w-24 h-44 bg-gradient-to-b from-cyan-400 via-blue-600 to-navy-900 p-3 flex flex-col justify-center items-center text-center">
+                    <div class="can-gloss"></div>
+                    <p class="font-display font-black text-xl text-white">SPOTI</p>
+                    <span class="text-[9px] text-cyan-200 uppercase tracking-widest">Isotonic</span>
+                  </div>
+                </div>
+              </div>
+              <span class="inline-block px-3 py-1 rounded-full bg-cyan-100 text-cyan-800 text-xs font-bold uppercase tracking-wider">Hydration &amp; Sports</span>
+              <h3 class="font-display font-extrabold text-2xl text-navy-950 mt-3">SPOTI Isotonic Drink</h3>
+              <p class="text-slate-600 text-sm leading-relaxed mt-2">
+                Rapid electrolyte replenishment with crisp, refreshing citrus and fruit notes built for active lifestyles and tropical climates.
+              </p>
+            </div>
+            <div class="mt-7 pt-5 border-t border-slate-200 flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-navy-950 group-hover:text-gold-600 transition">Open Brand Page</span>
+              <span class="w-9 h-9 rounded-full bg-navy-950 text-gold-400 flex items-center justify-center group-hover:bg-gold-400 group-hover:text-navy-950 transition">→</span>
+            </div>
+          </article>
+
+          <!-- Card 2: BIG BEE -->
+          <article onclick="openBrandPage('bigbee')" class="brand-card reveal cursor-pointer group bg-slate-50 rounded-3xl p-8 border border-slate-200 flex flex-col justify-between">
+            <div>
+              <div class="h-56 rounded-2xl bg-gradient-to-br from-navy-950 via-amber-900 to-gold-500 flex items-center justify-center relative overflow-hidden mb-7">
+                <div class="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(250,204,21,0.45),transparent_70%)]"></div>
+                <div class="transform group-hover:scale-110 group-hover:rotate-3 transition duration-500 flex flex-col items-center">
+                  <div class="can-rim !w-20 !h-2.5"></div>
+                  <div class="can-body w-24 h-44 bg-gradient-to-b from-gold-300 via-amber-500 to-amber-900 p-3 flex flex-col justify-center items-center text-center">
+                    <div class="can-gloss"></div>
+                    <p class="font-display font-black text-xl text-navy-950 leading-none">BIG BEE</p>
+                    <span class="text-[9px] text-navy-950/80 uppercase tracking-widest mt-1 font-bold">Honey</span>
+                  </div>
+                </div>
+              </div>
+              <span class="inline-block px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-bold uppercase tracking-wider">Natural Wellness</span>
+              <h3 class="font-display font-extrabold text-2xl text-navy-950 mt-3">BIG BEE Honey Drink</h3>
+              <p class="text-slate-600 text-sm leading-relaxed mt-2">
+                Smooth, golden honey refreshment blended with natural botanical notes for soothing everyday nourishment and clean sweetness.
+              </p>
+            </div>
+            <div class="mt-7 pt-5 border-t border-slate-200 flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-navy-950 group-hover:text-gold-600 transition">Open Brand Page</span>
+              <span class="w-9 h-9 rounded-full bg-navy-950 text-gold-400 flex items-center justify-center group-hover:bg-gold-400 group-hover:text-navy-950 transition">→</span>
+            </div>
+          </article>
+
+          <!-- Card 3: TIGER POWER -->
+          <article onclick="openBrandPage('tiger')" class="brand-card reveal cursor-pointer group bg-slate-50 rounded-3xl p-8 border border-slate-200 flex flex-col justify-between">
+            <div>
+              <div class="h-56 rounded-2xl bg-gradient-to-br from-navy-950 via-red-900 to-orange-600 flex items-center justify-center relative overflow-hidden mb-7">
+                <div class="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(239,68,68,0.45),transparent_70%)]"></div>
+                <div class="transform group-hover:scale-110 group-hover:-rotate-3 transition duration-500 flex flex-col items-center">
+                  <div class="can-rim !w-20 !h-2.5"></div>
+                  <div class="can-body w-24 h-44 bg-gradient-to-b from-red-500 via-red-700 to-navy-950 p-3 flex flex-col justify-center items-center text-center">
+                    <div class="can-gloss"></div>
+                    <p class="font-display font-black text-lg text-white leading-tight">TIGER<br/>POWER</p>
+                    <span class="text-[9px] text-gold-300 uppercase tracking-widest mt-1">Energy</span>
+                  </div>
+                </div>
+              </div>
+              <span class="inline-block px-3 py-1 rounded-full bg-red-100 text-red-800 text-xs font-bold uppercase tracking-wider">High Performance</span>
+              <h3 class="font-display font-extrabold text-2xl text-navy-950 mt-3">Tiger Power Energy</h3>
+              <p class="text-slate-600 text-sm leading-relaxed mt-2">
+                Unleash sustained focus and stamina with our signature taurine, B-vitamin, and bold-flavor energy formulation.
+              </p>
+            </div>
+            <div class="mt-7 pt-5 border-t border-slate-200 flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-navy-950 group-hover:text-gold-600 transition">Open Brand Page</span>
+              <span class="w-9 h-9 rounded-full bg-navy-950 text-gold-400 flex items-center justify-center group-hover:bg-gold-400 group-hover:text-navy-950 transition">→</span>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. ABOUT & FUTURE E-COMMERCE TEASER (DARK GLOWING NAVY) -->
+    <section id="about" class="bg-navy-glow py-24 sm:py-28 relative overflow-hidden">
+      <div class="max-w-7xl mx-auto px-6">
+        <div class="grid lg:grid-cols-2 gap-14 items-center reveal">
+          <div class="space-y-6">
+            <span class="text-xs font-extrabold uppercase tracking-[0.22em] text-gold-400">About Asia Big Power</span>
+            <h2 class="font-display font-black text-4xl sm:text-5xl text-white leading-tight">
+              Crafted in Malaysia.<br />Built for Global Taste.
+            </h2>
+            <p class="text-slate-300 text-lg leading-relaxed">
+              Founded in 2016, Asia Big Power Sdn Bhd combines modern beverage formulation with strict international quality standards—delivering refreshing, JAKIM Halal-certified drinks trusted by consumers and retail partners.
+            </p>
+            <div class="grid sm:grid-cols-2 gap-4 pt-2">
+              <div class="p-5 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-md">
+                <p class="font-display font-bold text-gold-400 text-lg">JAKIM Halal &amp; GMP</p>
+                <p class="text-slate-400 text-sm mt-1">Strict hygiene, traceability, and certified production lines.</p>
+              </div>
+              <div class="p-5 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-md">
+                <p class="font-display font-bold text-gold-400 text-lg">Modern Formulations</p>
+                <p class="text-slate-400 text-sm mt-1">Balanced flavors tailored for both local and regional palates.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Future E-Commerce Card -->
+          <div id="store-teaser" class="p-8 sm:p-10 rounded-3xl bg-gradient-to-br from-white/10 to-white/5 border border-gold-400/30 backdrop-blur-xl shadow-2xl relative overflow-hidden">
+            <div class="absolute -top-12 -right-12 w-40 h-40 bg-gold-400/20 rounded-full blur-2xl"></div>
+            <span class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-gold-400/15 border border-gold-400/40 text-gold-300 text-xs font-bold uppercase tracking-wider">
+              E-Commerce Launching Soon
+            </span>
+            <h3 class="font-display font-extrabold text-3xl text-white mt-5">
+              Order Direct to Your Doorstep.
+            </h3>
+            <p class="text-slate-300 text-sm sm:text-base leading-relaxed mt-3">
+              Our official online store is currently in development. Soon you’ll be able to shop mixed cartons of SPOTI, BIG BEE, and Tiger Power directly on <span class="text-gold-300 font-semibold">bigpower.asia</span>.
+            </p>
+            <form onsubmit="handleNotify(event)" class="mt-6 flex flex-col sm:flex-row gap-3">
+              <input type="email" required placeholder="Enter your email for launch perks" class="flex-1 px-5 py-3.5 rounded-full bg-navy-950/70 border border-white/15 text-white placeholder-slate-400 text-sm focus:outline-none focus:border-gold-400" />
+              <button type="submit" class="px-6 py-3.5 rounded-full bg-gold-400 hover:bg-gold-300 text-navy-950 font-display font-bold text-xs uppercase tracking-wider transition">
+                Notify Me
+              </button>
+            </form>
+            <p id="notify-msg" class="hidden text-xs text-gold-300 font-semibold mt-3">You’re on the list! We’ll notify you when the store goes live.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. CONTACT US SECTION (CRISP LIGHT MODE) -->
+    <section id="contact" class="bg-slate-50 text-navy-950 py-24 sm:py-28">
+      <div class="max-w-7xl mx-auto px-6">
+        <div class="grid lg:grid-cols-12 gap-12 items-start reveal">
+          <!-- Left Info -->
+          <div class="lg:col-span-5 space-y-6">
+            <span class="text-xs font-extrabold uppercase tracking-[0.22em] text-gold-600">Contact Us</span>
+            <h2 class="font-display font-black text-4xl sm:text-5xl text-navy-950 tracking-tight">
+              Let’s Start a Conversation.
+            </h2>
+            <p class="text-slate-600 text-base leading-relaxed">
+              Have a question about our brands, retail stockists, or corporate partnerships? Reach out to our team in Malaysia.
+            </p>
+
+            <div class="space-y-4 pt-2">
+              <div class="p-5 rounded-2xl bg-white border border-slate-200 flex items-start gap-4">
+                <div class="w-11 h-11 rounded-xl bg-navy-950 text-gold-400 flex items-center justify-center shrink-0 font-bold">📍</div>
+                <div>
+                  <p class="font-display font-bold text-navy-950">Headquarters</p>
+                  <p class="text-sm text-slate-600 mt-0.5">Seri Kembangan, Selangor / Kuala Lumpur, Malaysia</p>
+                </div>
+              </div>
+              <div class="p-5 rounded-2xl bg-white border border-slate-200 flex items-start gap-4">
+                <div class="w-11 h-11 rounded-xl bg-navy-950 text-gold-400 flex items-center justify-center shrink-0 font-bold">✉️</div>
+                <div>
+                  <p class="font-display font-bold text-navy-950">Email</p>
+                  <p class="text-sm text-slate-600 mt-0.5">info@bigpower.asia</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Form -->
+          <div class="lg:col-span-7 bg-white rounded-3xl p-8 sm:p-10 border border-slate-200 shadow-xl shadow-slate-200/60">
+            <form onsubmit="handleContact(event)" class="space-y-5">
+              <div class="grid sm:grid-cols-2 gap-5">
+                <div>
+                  <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Full Name</label>
+                  <input type="text" required placeholder="Your name" class="w-full px-4 py-3.5 rounded-xl bg-slate-50 border border-slate-200 text-navy-950 text-sm focus:outline-none focus:border-gold-500" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Email Address</label>
+                  <input type="email" required placeholder="you@company.com" class="w-full px-4 py-3.5 rounded-xl bg-slate-50 border border-slate-200 text-navy-950 text-sm focus:outline-none focus:border-gold-500" />
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Interested Brand</label>
+                <select class="w-full px-4 py-3.5 rounded-xl bg-slate-50 border border-slate-200 text-navy-950 text-sm focus:outline-none focus:border-gold-500">
+                  <option>General Inquiry</option>
+                  <option>SPOTI Isotonic Drink</option>
+                  <option>BIG BEE Honey Drink</option>
+                  <option>Tiger Power Energy Drink</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Message</label>
+                <textarea rows="4" required placeholder="Tell us how we can help..." class="w-full px-4 py-3.5 rounded-xl bg-slate-50 border border-slate-200 text-navy-950 text-sm focus:outline-none focus:border-gold-500"></textarea>
+              </div>
+              <button type="submit" class="w-full py-4 rounded-full bg-navy-950 hover:bg-navy-800 text-gold-400 font-display font-bold text-sm uppercase tracking-wider transition shadow-lg">
+                Send Message →
+              </button>
+              <p id="contact-msg" class="hidden text-center text-sm font-semibold text-emerald-600 pt-2">
+                Thank you! Your message has been received by the Asia Big Power team.
+              </p>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== VIEW 2: DEDICATED BRAND DETAIL PAGE ==================== -->
+  <section id="brand-view" class="hidden page-view min-h-screen">
+    <!-- Dynamically Populated by JS -->
+  </section>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="bg-navy-950 border-t border-white/10 py-12 text-slate-400 text-sm">
+    <div class="max-w-7xl mx-auto px-6 flex flex-col md:flex-row items-center justify-between gap-6">
+      <div class="flex items-center gap-3">
+        <div class="w-8 h-8 rounded-full bg-gold-400 text-navy-950 font-display font-black text-xs flex items-center justify-center">BP</div>
+        <span class="font-display font-bold text-white">Asia Big Power Sdn Bhd</span>
+      </div>
+      <div class="flex flex-wrap justify-center gap-6 text-xs uppercase tracking-wider font-semibold">
+        <button onclick="openBrandPage('spoti')" class="hover:text-gold-400 transition">SPOTI</button>
+        <button onclick="openBrandPage('bigbee')" class="hover:text-gold-400 transition">BIG BEE</button>
+        <button onclick="openBrandPage('tiger')" class="hover:text-gold-400 transition">Tiger Power</button>
+        <button onclick="navigateToSection('contact')" class="hover:text-gold-400 transition">Contact</button>
+      </div>
+      <p class="text-xs text-slate-500">© 2026 Asia Big Power Sdn Bhd. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <!-- ==================== JAVASCRIPT (SPA ROUTING & ANIMATIONS) ==================== -->
+  <script>
+    // Brand Data for Separate Pages
+    const brandsData = {
+      spoti: {
+        name: "SPOTI Isotonic Drink",
+        category: "Hydration & Sports",
+        tagline: "Fast-Acting Electrolyte Refreshment.",
+        description: "SPOTI Isotonic Drink is scientifically balanced to rapidly rehydrate your body, restore essential electrolytes, and keep you performing at your peak. Crafted with a crisp, non-heavy finish that’s ideal for sports, outdoor adventures, and everyday tropical heat.",
+        canGradient: "from-cyan-400 via-blue-600 to-navy-900",
+        textColor: "text-white",
+        subColor: "text-cyan-200",
+        shortTitle: "SPOTI",
+        shortSub: "ELECTROLYTE",
+        volume: "325ml Can / 500ml PET",
+        flavors: ["Original Citrus", "Lemon Lime", "Lychee"],
+        highlights: [
+          "Balanced sodium & potassium electrolytes",
+          "Crisp, refreshing taste with zero heavy aftertaste",
+          "JAKIM Halal Certified",
+          "Available in sleek 325ml cans and 500ml PET bottles"
+        ]
+      },
+      bigbee: {
+        name: "BIG BEE Honey Drink",
+        category: "Natural Wellness",
+        tagline: "Golden Honey. Pure Everyday Refreshment.",
+        description: "BIG BEE Honey Drink brings together the smooth, comforting sweetness of quality honey in a modern ready-to-drink beverage. Designed for all ages, it delivers a naturally soothing refreshment whether chilled on a hot afternoon or paired with meals.",
+        canGradient: "from-gold-300 via-amber-500 to-amber-900",
+        textColor: "text-navy-950",
+        subColor: "text-navy-950/80",
+        shortTitle: "BIG BEE",
+        shortSub: "HONEY DRINK",
+        volume: "250ml Can / 325ml Can",
+        flavors: ["Classic Honey", "Honey Lemon", "Honey Chrysanthemum"],
+        highlights: [
+          "Infused with real, smooth golden honey",
+          "Gentle, soothing refreshment for all ages",
+          "JAKIM Halal Certified",
+          "Premium shelf-ready metallic can design"
+        ]
+      },
+      tiger: {
+        name: "Tiger Power Energy",
+        category: "High Performance Energy",
+        tagline: "Unleash Bold Energy & Focus.",
+        description: "Tiger Power Energy Drink is engineered for individuals who refuse to slow down. Packed with taurine, essential B-vitamins, and an invigorating bold flavor profile, it delivers the crisp kick you need for long drives, intense workdays, and late-night hustle.",
+        canGradient: "from-red-500 via-red-700 to-navy-950",
+        textColor: "text-white",
+        subColor: "text-gold-300",
+        shortTitle: "TIGER<br/>POWER",
+        shortSub: "TAURINE + B-VIT",
+        volume: "250ml Sleek Can",
+        flavors: ["Original Energy", "Wild Berry", "Zero Sugar"],
+        highlights: [
+          "Formulated with Taurine & Vitamin B-Complex",
+          "Instant alertness and sustained stamina",
+          "JAKIM Halal Certified",
+          "Iconic bold 250ml metallic can"
+        ]
+      }
+    };
+
+    // Open Dedicated Brand Page
+    function openBrandPage(key) {
+      const b = brandsData[key];
+      const homeView = document.getElementById('home-view');
+      const brandView = document.getElementById('brand-view');
+
+      brandView.innerHTML = `
+        <!-- Brand Hero (Dark Glowing Navy) -->
+        <div class="bg-navy-glow pt-32 pb-20 relative overflow-hidden">
+          <div class="max-w-7xl mx-auto px-6">
+            <button onclick="navigateTo('home')" class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-gold-400 hover:text-gold-300 mb-10 transition">
+              ← Back to Portfolio
+            </button>
+
+            <div class="grid lg:grid-cols-12 gap-12 items-center">
+              <!-- Product Visual Stage -->
+              <div class="lg:col-span-5 flex flex-col items-center justify-center relative py-10">
+                <div class="absolute w-72 h-72 rounded-full bg-gold-400/20 blur-3xl animate-pulse-glow"></div>
+                <div class="animate-float relative z-10 flex flex-col items-center">
+                  <div class="can-rim !w-36 !h-3.5"></div>
+                  <div class="can-body w-44 sm:w-48 h-80 sm:h-96 bg-gradient-to-b ${b.canGradient} p-6 flex flex-col justify-between items-center text-center ring-2 ring-gold-400/40">
+                    <div class="can-gloss"></div>
+                    <span class="text-[10px] font-bold tracking-[0.25em] ${b.subColor} uppercase">${b.category}</span>
+                    <div>
+                      <p class="font-display font-black text-3xl sm:text-4xl ${b.textColor} leading-tight">${b.shortTitle}</p>
+                      <p class="text-xs ${b.subColor} font-bold mt-1.5 tracking-widest">${b.shortSub}</p>
+                    </div>
+                    <span class="text-xs font-bold ${b.textColor} opacity-80">${b.volume}</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Product Details -->
+              <div class="lg:col-span-7 space-y-6">
+                <span class="inline-block px-4 py-1.5 rounded-full bg-gold-400/15 border border-gold-400/35 text-gold-300 text-xs font-bold uppercase tracking-widest">
+                  ${b.category}
+                </span>
+                <h1 class="font-display font-black text-4xl sm:text-6xl text-white tracking-tight">${b.name}</h1>
+                <p class="text-xl text-gold-300 font-display font-semibold">${b.tagline}</p>
+                <p class="text-slate-300 text-base sm:text-lg leading-relaxed">${b.description}</p>
+
+                <!-- Flavors -->
+                <div class="pt-2">
+                  <p class="text-xs font-bold uppercase tracking-widest text-slate-400 mb-3">Available Variants</p>
+                  <div class="flex flex-wrap gap-2.5">
+                    ${b.flavors.map(f => `<span class="px-4 py-2 rounded-full bg-white/10 border border-white/15 text-white text-xs font-semibold">${f}</span>`).join('')}
+                  </div>
+                </div>
+
+                <!-- Future E-Commerce CTA -->
+                <div class="flex flex-wrap items-center gap-4 pt-4">
+                  <button onclick="navigateToSection('contact')" class="px-7 py-4 rounded-full bg-gold-400 hover:bg-gold-300 text-navy-950 font-display font-bold text-xs uppercase tracking-wider shadow-lg shadow-gold-400/25 transition">
+                    Inquire About ${b.name}
+                  </button>
+                  <span class="px-5 py-3.5 rounded-full bg-white/5 border border-white/15 text-slate-300 text-xs font-semibold">
+                    🛒 Online Ordering Coming Soon
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Product Highlights & Image Gallery (Crisp Light Mode) -->
+        <div class="bg-white text-navy-950 py-20">
+          <div class="max-w-7xl mx-auto px-6 grid lg:grid-cols-12 gap-12">
+            <div class="lg:col-span-5 space-y-5">
+              <span class="text-xs font-extrabold uppercase tracking-[0.2em] text-gold-600">Product Specifications</span>
+              <h2 class="font-display font-black text-3xl text-navy-950">Key Highlights</h2>
+              <ul class="space-y-3.5 pt-2">
+                ${b.highlights.map(item => `
+                  <li class="flex items-start gap-3 text-slate-700 text-sm sm:text-base">
+                    <span class="w-6 h-6 rounded-full bg-gold-400 text-navy-950 font-bold flex items-center justify-center shrink-0 text-xs mt-0.5">✓</span>
+                    <span>${item}</span>
+                  </li>
+                `).join('')}
+              </ul>
+              <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200 mt-6">
+                <p class="text-xs font-bold uppercase tracking-wider text-slate-500">Packaging Format</p>
+                <p class="font-display font-bold text-lg text-navy-950 mt-1">${b.volume}</p>
+              </div>
+            </div>
+
+            <!-- Gallery Placeholders (Ready for Real Product Photos) -->
+            <div class="lg:col-span-7">
+              <span class="text-xs font-extrabold uppercase tracking-[0.2em] text-gold-600">Visual Showcase</span>
+              <h2 class="font-display font-black text-3xl text-navy-950 mt-1 mb-6">Product Gallery</h2>
+              <div class="grid sm:grid-cols-2 gap-5">
+                <div class="h-56 rounded-2xl bg-slate-100 border-2 border-dashed border-slate-300 flex flex-col items-center justify-center text-slate-400 p-6 text-center">
+                  <span class="text-2xl mb-2">📸</span>
+                  <p class="text-xs font-bold uppercase tracking-wider text-slate-500">Lifestyle Shot</p>
+                  <p class="text-xs mt-1">Replace with ${b.name} hero photo</p>
+                </div>
+                <div class="h-56 rounded-2xl bg-slate-100 border-2 border-dashed border-slate-300 flex flex-col items-center justify-center text-slate-400 p-6 text-center">
+                  <span class="text-2xl mb-2">📦</span>
+                  <p class="text-xs font-bold uppercase tracking-wider text-slate-500">Carton / Pack Shot</p>
+                  <p class="text-xs mt-1">Replace with packaging photo</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      homeView.classList.add('hidden');
+      brandView.classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function navigateTo(view) {
+      document.getElementById('brand-view').classList.add('hidden');
+      document.getElementById('home-view').classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function navigateToSection(sectionId) {
+      document.getElementById('brand-view').classList.add('hidden');
+      document.getElementById('home-view').classList.remove('hidden');
+      setTimeout(() => {
+        const el = document.getElementById(sectionId);
+        if (el) el.scrollIntoView({ behavior: 'smooth' });
+      }, 60);
+    }
+
+    // Mobile Menu
+    const mobileBtn = document.getElementById('mobile-menu-btn');
+    const mobileMenu = document.getElementById('mobile-menu');
+    function toggleMobileMenu() {
+      mobileMenu.classList.toggle('hidden');
+    }
+    mobileBtn.addEventListener('click', toggleMobileMenu);
+
+    // Forms
+    function handleNotify(e) {
+      e.preventDefault();
+      document.getElementById('notify-msg').classList.remove('hidden');
+      e.target.reset();
+    }
+    function handleContact(e) {
+      e.preventDefault();
+      document.getElementById('contact-msg').classList.remove('hidden');
+      e.target.reset();
+    }
+
+    // Scroll Reveal Observer
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('active');
+        }
+      });
+    }, { threshold: 0.12 });
+
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+  </script>
+</body>
+</html>
