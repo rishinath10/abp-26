@@ -4,8 +4,8 @@
 // - Sends the contact, partner, newsletter and notify forms by email (POST /api/contact).
 // - Runs a password-protected admin at /admin for Events & News posts and photos.
 //
-// Posts and uploaded photos live in DATA_DIR (default: ~/abp-data), outside the
-// code folder, so deploying new code never touches them.
+// Posts and uploaded photos live in DATA_DIR (default: ./data, kept out of git),
+// so pulling new code never touches them.
 //
 // Settings come from environment variables (cPanel → Setup Node.js App → Environment variables):
 //   ADMIN_PASSWORD   password for /admin (required for the admin to work)
@@ -19,7 +19,6 @@
 
 const fs = require('fs');
 const fsp = require('fs/promises');
-const os = require('os');
 const path = require('path');
 const vm = require('vm');
 const crypto = require('crypto');
@@ -30,7 +29,7 @@ const nodemailer = require('nodemailer');
 const ROOT = __dirname;
 const env = process.env;
 const PORT = env.PORT || 3000;
-const DATA_DIR = path.resolve(env.DATA_DIR || path.join(os.homedir(), 'abp-data'));
+const DATA_DIR = path.resolve(env.DATA_DIR || path.join(ROOT, 'data'));
 const UPLOAD_DIR = path.join(DATA_DIR, 'uploads');
 const POSTS_FILE = path.join(DATA_DIR, 'posts.json');
 const SITE_URL = (env.SITE_URL || '').replace(/\/+$/, '');
