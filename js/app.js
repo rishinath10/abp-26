@@ -1926,6 +1926,7 @@
 
   // The first page arrives already built by the server; keep it instead of building it again.
   let firstRender = !!(app && app.dataset.ssr);
+  let leo = null; // Leo the mascot, set up below
   function route() {
     const r = renderRoute(location.pathname, location.search);
     const { html, parts, pageKind } = r;
@@ -1947,6 +1948,7 @@
     document.querySelectorAll('[data-nav]').forEach((a) => a.classList.toggle('active', a.dataset.nav === nav));
     document.getElementById('mobile-menu').classList.add('hidden');
     if (!keep) window.scrollTo({ top: 0, behavior: 'instant' });
+    if (leo) leo.setPage(parts[0]);
     observeReveals();
   }
 
@@ -2088,6 +2090,93 @@
   const fp = document.getElementById('footer-phone'); fp.textContent = C.phone; fp.href = C.phoneHref;
   const fe = document.getElementById('footer-email'); fe.textContent = C.email; fe.href = `mailto:${C.email}`;
   document.getElementById('year').textContent = new Date().getFullYear();
+
+  // ---------- Leo, the Big Power mascot ----------
+  // Sits at the bottom right on every page except Contact. Hover (or a tap on phones) shows a greeting;
+  // clicking him opens a short email form that sends like the contact form.
+  leo = (function () {
+    let dismissed = false;
+    try { dismissed = sessionStorage.getItem('abp-leo-hidden') === '1'; } catch (e) { /* private mode */ }
+    const root = document.createElement('div');
+    root.id = 'leo';
+    root.className = 'leo';
+    root.hidden = true;
+    root.innerHTML = `
+      <div class="leo-panel" id="leo-panel" role="dialog" aria-modal="false" aria-labelledby="leo-title" hidden>
+        <div class="leo-panel-head">
+          <img src="/images/leo.webp" alt="" class="leo-panel-face" width="209" height="280" />
+          <div>
+            <p id="leo-title" class="leo-panel-title">Message us</p>
+            <p class="leo-panel-sub">Leo will pass it to our team. We'll reply by email.</p>
+          </div>
+          <button type="button" class="leo-x" data-leo-close aria-label="Close message form">${icon('close', 'w-4 h-4')}</button>
+        </div>
+        <div class="leo-panel-body">
+          <form data-form="contact" class="leo-form">
+            <input type="hidden" name="topic" value="Message from Leo" />
+            <label class="leo-label" for="leo-name">Your name</label>
+            <input id="leo-name" name="name" required autocomplete="name" class="leo-input" />
+            <label class="leo-label" for="leo-email">Email</label>
+            <input id="leo-email" name="email" type="email" required autocomplete="email" class="leo-input" />
+            <label class="leo-label" for="leo-message">Message</label>
+            <textarea id="leo-message" name="message" required rows="3" class="leo-input leo-textarea"></textarea>
+            <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
+            <button type="submit" class="leo-send">${icon('mail', 'w-4 h-4')} Send message</button>
+          </form>
+          <p class="form-feedback hidden leo-feedback" role="status"></p>
+        </div>
+      </div>
+      <button type="button" class="leo-btn" data-leo-open aria-expanded="false" aria-controls="leo-panel" aria-label="Chat with Leo: send us a message">
+        <img data-src="/images/leo.webp" alt="" class="leo-img" width="209" height="280" />
+      </button>
+      <div class="leo-bubble" id="leo-bubble" aria-hidden="true">Hi, I'm Leo! 👋 Need help? Message us.</div>
+      <button type="button" class="leo-hide" data-leo-hide aria-label="Hide Leo">${icon('close', 'w-3 h-3')}</button>`;
+    document.body.appendChild(root);
+
+    const panel = root.querySelector('#leo-panel');
+    const openBtn = root.querySelector('[data-leo-open]');
+    const img = root.querySelector('.leo-img');
+    let page = '';
+
+    const isOpen = () => !panel.hidden;
+    function setOpen(open) {
+      panel.hidden = !open;
+      root.classList.toggle('leo-open', open);
+      openBtn.setAttribute('aria-expanded', String(open));
+      if (open) { root.classList.remove('leo-greet'); setTimeout(() => root.querySelector('#leo-name').focus(), 50); }
+    }
+    function update() { root.hidden = dismissed || page === 'contact'; if (root.hidden && isOpen()) setOpen(false); }
+
+    // Load his picture after the page itself, then wave hello
+    const appear = () => {
+      img.src = img.dataset.src;
+      img.addEventListener('load', () => root.classList.add('leo-in'), { once: true });
+      // Phones have no hover: show the greeting once per visit
+      let greeted = false;
+      try { greeted = sessionStorage.getItem('abp-leo-greeted') === '1'; } catch (e) { /* private mode */ }
+      if (!greeted && matchMedia('(hover: none)').matches) {
+        setTimeout(() => {
+          if (isOpen() || root.hidden) return;
+          root.classList.add('leo-greet');
+          try { sessionStorage.setItem('abp-leo-greeted', '1'); } catch (e) { /* private mode */ }
+          setTimeout(() => root.classList.remove('leo-greet'), 5000);
+        }, 4000);
+      }
+    };
+    if (document.readyState === 'complete') setTimeout(appear, 600); else window.addEventListener('load', () => setTimeout(appear, 600));
+
+    openBtn.addEventListener('click', () => setOpen(!isOpen()));
+    root.querySelector('[data-leo-close]').addEventListener('click', () => { setOpen(false); openBtn.focus(); });
+    root.querySelector('[data-leo-hide]').addEventListener('click', () => {
+      dismissed = true;
+      try { sessionStorage.setItem('abp-leo-hidden', '1'); } catch (e) { /* private mode */ }
+      update();
+    });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && isOpen()) { setOpen(false); openBtn.focus(); } });
+    document.addEventListener('click', (e) => { if (isOpen() && !root.contains(e.target)) setOpen(false); });
+
+    return { setPage(p) { page = p || ''; update(); } };
+  })();
 
   route();
 
