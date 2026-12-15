@@ -136,6 +136,12 @@ app.use((req, res, next) => {
   next();
 });
 
+// Site ownership files for Google Search Console and similar (kept in ./verification)
+app.get(/^\/(google[0-9a-f]+\.html|BingSiteAuth\.xml|yandex_[0-9a-f]+\.html)$/, (req, res, next) => {
+  const file = path.join(ROOT, 'verification', req.path.slice(1));
+  fs.access(file, (err) => (err ? next() : res.sendFile(file)));
+});
+
 // Old addresses from the previous website
 const OLD_PAGES = { '/index.html': '/', '/about.html': '/about', '/blog.html': '/events', '/contact.html': '/contact',
   '/gallery.html': '/gallery', '/network.html': '/network', '/products.html': '/products', '/product-detail.html': '/products' };
