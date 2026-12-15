@@ -1,3 +1,4 @@
 preview/
 .preview/
 node_modules/
+.env
