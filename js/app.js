@@ -1500,6 +1500,12 @@
             ${details.map(([k, v]) => `<div><dt class="text-sm text-slate-500">${k}</dt><dd class="font-display font-bold text-navy-950 mt-0.5">${esc(v)}</dd></div>`).join('')}
           </dl>` : ''}
 
+        ${p.partner || p.partnerLogo ? `
+          <div class="max-w-3xl mx-auto flex flex-wrap items-center gap-x-6 gap-y-3 rounded-2xl border border-slate-200 bg-white px-6 py-4">
+            <span class="text-xs font-extrabold uppercase tracking-[0.18em] text-slate-500">In partnership with</span>
+            ${p.partnerLogo ? `<img src="${esc(p.partnerLogo)}" alt="${esc(p.partner || 'Event partner')}" class="h-14 w-auto object-contain" loading="lazy" />` : `<span class="font-display font-bold text-xl text-navy-950">${esc(p.partner)}</span>`}
+          </div>` : ''}
+
         <div class="max-w-3xl mx-auto space-y-5 text-lg leading-relaxed">
           ${renderBody(p.body)}
         </div>

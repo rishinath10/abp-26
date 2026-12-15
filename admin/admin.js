@@ -93,6 +93,11 @@
     $('#cover-preview').innerHTML = src ? `<img src="${esc(src)}" alt="" class="w-full h-full ${contain ? 'object-contain' : 'object-cover'}" />` : 'No photo';
     $('#cover-remove').classList.toggle('hidden', !src);
   }
+  function setPartnerLogo(src) {
+    form.partnerLogo.value = src || '';
+    $('#partner-preview').innerHTML = src ? `<img src="${esc(src)}" alt="" class="max-w-full max-h-full object-contain" />` : 'No logo';
+    $('#partner-remove').classList.toggle('hidden', !src);
+  }
   function renderGallery() {
     $('#gallery-empty').classList.toggle('hidden', gallery.length > 0);
     $('#gallery').innerHTML = gallery.map((g, i) => `
@@ -120,10 +125,11 @@
     form.reset();
     const v = p || { type: 'blog', date: new Date().toISOString().slice(0, 10) };
     form.type.value = v.type || 'blog';
-    ['title', 'slug', 'date', 'endDate', 'location', 'venue', 'booth', 'excerpt', 'body'].forEach((k) => { form[k].value = v[k] || ''; });
+    ['title', 'slug', 'date', 'endDate', 'location', 'venue', 'booth', 'excerpt', 'body', 'partner'].forEach((k) => { form[k].value = v[k] || ''; });
     form.featured.checked = !!v.featured;
     form.contain.checked = !!v.contain;
     setCover(v.image, v.contain);
+    setPartnerLogo(v.partnerLogo);
     gallery = (v.gallery || []).map((g) => (typeof g === 'string' ? { src: g, caption: '' } : { src: g.src, caption: g.caption || '' }));
     renderGallery();
     toggleEventFields();
@@ -149,6 +155,11 @@
     if (url) setCover(url, form.contain.checked);
   });
   $('#cover-remove').addEventListener('click', () => setCover(''));
+  $('#partner-file').addEventListener('change', async (e) => {
+    const [url] = await uploadFiles(e.target.files, e.target);
+    if (url) setPartnerLogo(url);
+  });
+  $('#partner-remove').addEventListener('click', () => setPartnerLogo(''));
 
   $('#gallery-file').addEventListener('change', async (e) => {
     const urls = await uploadFiles(e.target.files, e.target);
@@ -201,6 +212,8 @@
       excerpt: form.excerpt.value,
       body: form.body.value,
       image: form.image.value,
+      partner: form.partner.value,
+      partnerLogo: form.partnerLogo.value,
       featured: form.featured.checked,
       contain: form.contain.checked,
       gallery,

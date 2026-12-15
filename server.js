@@ -77,6 +77,8 @@ function cleanPost(input) {
     venue: str(input.venue, 160),
     booth: str(input.booth, 80),
     image: str(input.image, 300),
+    partner: str(input.partner, 80),
+    partnerLogo: str(input.partnerLogo, 300),
     excerpt: str(input.excerpt, 300),
     body: str(input.body, 50000),
     featured: input.featured === true,
@@ -91,7 +93,8 @@ function cleanPost(input) {
   if (!isDate(p.date)) errors.push('Date is required.');
   if (p.endDate && (!isDate(p.endDate) || p.endDate < p.date)) errors.push('End date must be on or after the start date.');
   if (p.image && !isImagePath(p.image)) errors.push('Cover photo is not valid.');
-  ['endDate', 'location', 'venue', 'booth', 'image'].forEach((k) => { if (!p[k]) delete p[k]; });
+  if (p.partnerLogo && !isImagePath(p.partnerLogo)) errors.push('Partner logo is not valid.');
+  ['endDate', 'location', 'venue', 'booth', 'image', 'partner', 'partnerLogo'].forEach((k) => { if (!p[k]) delete p[k]; });
   if (!p.featured) delete p.featured;
   if (!p.contain) delete p.contain;
   return { post: p, errors };
@@ -448,6 +451,8 @@ function pageInfo(parts, base) {
         headline: p.title, description: p.excerpt, image: images, datePublished: p.date,
         articleBody: plainText(p.body).slice(0, 5000), author: org, publisher: org, mainEntityOfPage: url(`/events/${p.slug}`),
       };
+      const partner = p.partner ? { '@type': 'Organization', name: p.partner, logo: p.partnerLogo ? url(imgPath(p.partnerLogo)) : undefined } : undefined;
+      if (partner) article.mentions = partner;
       graph.push(article);
       if (p.type === 'event' || p.type === 'exhibition') {
         const where = [p.venue, p.location].filter(Boolean).join(', ');
@@ -457,6 +462,7 @@ function pageInfo(parts, base) {
           eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode', eventStatus: 'https://schema.org/EventScheduled',
           location: where ? { '@type': 'Place', name: p.venue || p.location, address: where } : undefined,
           url: url(`/events/${p.slug}`),
+          organizer: partner, sponsor: org,
         });
         article.about = { '@type': 'Event', name: p.title, startDate: p.date };
       }
