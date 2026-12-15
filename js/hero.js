@@ -87,7 +87,7 @@
         if (dot) dot.style.backgroundColor = accent;
         if (titleEl) titleEl.textContent = meta.dataset.name || '';
         if (subEl) subEl.textContent = meta.dataset.sub || '';
-        if (linkEl && meta.dataset.slug) linkEl.href = `#/product/${meta.dataset.slug}`;
+        if (linkEl && meta.dataset.slug) linkEl.href = `/product/${meta.dataset.slug}`;
       }
     }
 

@@ -2,13 +2,14 @@
 <html lang="en" class="scroll-smooth">
 <head>
   <meta charset="UTF-8" />
+  <base href="/" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Asia Big Power Sdn Bhd | Premium Malaysian Beverages</title>
   <meta name="description" content="Asia Big Power Sdn Bhd is a Malaysian beverage manufacturer established in 2000, making Big Power, Tiger Power, All Wiins, Big Bee and Spoti Boost drinks. JAKIM Halal certified." />
   <link rel="icon" type="image/png" href="images/favicon.png" />
   <meta property="og:title" content="Asia Big Power Sdn Bhd" />
   <meta property="og:description" content="Premium energy, honey, isotonic and vitamin drinks, crafted in Malaysia since 2000." />
-  <meta property="og:image" content="images/hero-can.webp" />
+  <meta property="og:image" content="/images/hero-can.webp" />
 
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -56,23 +57,23 @@
 <body class="font-sans antialiased selection:bg-gold-400 selection:text-navy-950">
   <!-- ==================== FLOATING GLASS NAVBAR ==================== -->
   <header class="fixed top-3 inset-x-0 z-50 px-4">
-  <a href="#/" data-skip class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:px-4 focus:py-2 focus:rounded-full focus:bg-navy-950 focus:text-gold-400 focus:font-bold">Skip to content</a>
+  <a href="#app" data-skip class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:px-4 focus:py-2 focus:rounded-full focus:bg-navy-950 focus:text-gold-400 focus:font-bold">Skip to content</a>
     <nav class="glass-pill max-w-4xl mx-auto rounded-full pl-3 pr-2 py-1.5 flex items-center justify-between gap-2">
-      <a href="#/" class="flex items-center shrink-0 pl-1.5" aria-label="Asia Big Power home">
+      <a href="/" class="flex items-center shrink-0 pl-1.5" aria-label="Asia Big Power home">
         <img src="images/logo.webp" alt="Big Power" class="h-7 w-auto" />
       </a>
 
       <div id="nav-links" class="hidden md:flex items-center gap-0.5 bg-navy-950/10 rounded-full p-0.5 border border-navy-950/10">
-        <a href="#/" data-nav="home" class="nav-link">Home</a>
-        <a href="#/products" data-nav="products" class="nav-link">Products</a>
-        <a href="#/about" data-nav="about" class="nav-link">About</a>
-        <a href="#/network" data-nav="network" class="nav-link">Network</a>
-        <a href="#/partners" data-nav="partners" class="nav-link">Partners</a>
-        <a href="#/events" data-nav="events" class="nav-link">Events</a>
+        <a href="/" data-nav="home" class="nav-link">Home</a>
+        <a href="/products" data-nav="products" class="nav-link">Products</a>
+        <a href="/about" data-nav="about" class="nav-link">About</a>
+        <a href="/network" data-nav="network" class="nav-link">Network</a>
+        <a href="/partners" data-nav="partners" class="nav-link">Partners</a>
+        <a href="/events" data-nav="events" class="nav-link">Events</a>
       </div>
 
       <div class="flex items-center gap-2">
-        <a href="#/contact" class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-navy-950 hover:bg-navy-800 text-gold-400 font-display font-bold text-xs uppercase tracking-wider transition hover:scale-105">
+        <a href="/contact" class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-navy-950 hover:bg-navy-800 text-gold-400 font-display font-bold text-xs uppercase tracking-wider transition hover:scale-105">
           Contact Us
         </a>
         <button id="mobile-menu-btn" class="md:hidden w-11 h-11 rounded-full bg-navy-950/15 flex items-center justify-center text-navy-950" aria-label="Open menu" aria-expanded="false">
@@ -82,13 +83,13 @@
     </nav>
 
     <div id="mobile-menu" class="hidden md:hidden max-w-4xl mx-auto mt-2 glass-pill rounded-3xl p-3 grid grid-cols-2 gap-1 text-center">
-      <a href="#/" class="mobile-link">Home</a>
-      <a href="#/products" class="mobile-link">Products</a>
-      <a href="#/about" class="mobile-link">About</a>
-      <a href="#/network" class="mobile-link">Network</a>
-      <a href="#/partners" class="mobile-link">Partners</a>
-      <a href="#/events" class="mobile-link">Events</a>
-      <a href="#/contact" class="mobile-link col-span-2 !bg-navy-950 !text-gold-400">Contact Us</a>
+      <a href="/" class="mobile-link">Home</a>
+      <a href="/products" class="mobile-link">Products</a>
+      <a href="/about" class="mobile-link">About</a>
+      <a href="/network" class="mobile-link">Network</a>
+      <a href="/partners" class="mobile-link">Partners</a>
+      <a href="/events" class="mobile-link">Events</a>
+      <a href="/contact" class="mobile-link col-span-2 !bg-navy-950 !text-gold-400">Contact Us</a>
     </div>
   </header>
 
@@ -101,7 +102,7 @@
       <!-- Top Signature Strip: Bare Borderless Logo + 5 Brands & Certs -->
       <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-8 pb-10 border-b border-slate-200/80">
         <div class="space-y-3 max-w-md">
-          <a href="#/" class="inline-block" aria-label="Asia Big Power Home">
+          <a href="/" class="inline-block" aria-label="Asia Big Power Home">
             <img src="images/logo.webp" alt="Asia Big Power" class="h-11 w-auto object-contain" />
           </a>
           <p class="font-display font-bold text-navy-950 text-base">Asia Big Power Sdn Bhd</p>
@@ -115,19 +116,19 @@
         <div class="flex flex-col items-start lg:items-end gap-4">
           <span class="text-[11px] font-extrabold uppercase tracking-[0.2em] text-slate-400">Our Brands &amp; Quality Marks</span>
           <div class="flex flex-wrap items-center gap-4 sm:gap-6">
-            <a href="#/products/brand/big-power" class="opacity-90 hover:opacity-100 hover:scale-105 transition" title="Big Power">
+            <a href="/products/brand/big-power" class="opacity-90 hover:opacity-100 hover:scale-105 transition" title="Big Power">
               <img src="images/brands/big-power.webp" alt="Big Power" class="h-10 w-auto object-contain" />
             </a>
-            <a href="#/products/brand/all-wiins" class="opacity-90 hover:opacity-100 hover:scale-105 transition" title="All Wiins">
+            <a href="/products/brand/all-wiins" class="opacity-90 hover:opacity-100 hover:scale-105 transition" title="All Wiins">
               <img src="images/brands/all-wiins.webp" alt="All Wiins" class="h-10 w-auto object-contain" />
             </a>
-            <a href="#/products/brand/tiger-power" class="opacity-90 hover:opacity-100 hover:scale-105 transition" title="Tiger Power">
+            <a href="/products/brand/tiger-power" class="opacity-90 hover:opacity-100 hover:scale-105 transition" title="Tiger Power">
               <img src="images/brands/tiger-power.webp" alt="Tiger Power" class="h-10 w-auto object-contain" />
             </a>
-            <a href="#/products/brand/big-bee" class="opacity-90 hover:opacity-100 hover:scale-105 transition" title="Big Bee">
+            <a href="/products/brand/big-bee" class="opacity-90 hover:opacity-100 hover:scale-105 transition" title="Big Bee">
               <img src="images/brands/big-bee.webp" alt="Big Bee" class="h-10 w-auto object-contain" />
             </a>
-            <a href="#/products/brand/spoti-boost" class="opacity-90 hover:opacity-100 hover:scale-105 transition" title="Spoti Boost">
+            <a href="/products/brand/spoti-boost" class="opacity-90 hover:opacity-100 hover:scale-105 transition" title="Spoti Boost">
               <img src="images/brands/spoti-boost.webp" alt="Spoti Boost" class="h-10 w-auto object-contain" />
             </a>
             <span class="hidden sm:inline-block w-px h-8 bg-slate-200" aria-hidden="true"></span>
@@ -143,31 +144,31 @@
         <div>
           <p class="footer-head">Our Brands</p>
           <ul class="space-y-2">
-            <li><a href="#/products/brand/big-power" class="footer-link">Big Power</a></li>
-            <li><a href="#/products/brand/all-wiins" class="footer-link">All Wiins</a></li>
-            <li><a href="#/products/brand/tiger-power" class="footer-link">Tiger Power</a></li>
-            <li><a href="#/products/brand/big-bee" class="footer-link">Big Bee</a></li>
-            <li><a href="#/products/brand/spoti-boost" class="footer-link">Spoti Boost</a></li>
+            <li><a href="/products/brand/big-power" class="footer-link">Big Power</a></li>
+            <li><a href="/products/brand/all-wiins" class="footer-link">All Wiins</a></li>
+            <li><a href="/products/brand/tiger-power" class="footer-link">Tiger Power</a></li>
+            <li><a href="/products/brand/big-bee" class="footer-link">Big Bee</a></li>
+            <li><a href="/products/brand/spoti-boost" class="footer-link">Spoti Boost</a></li>
           </ul>
         </div>
         <div>
           <p class="footer-head">Drink Ranges</p>
           <ul class="space-y-2">
-            <li><a href="#/products" class="footer-link">All Drinks</a></li>
-            <li><a href="#/products/energy" class="footer-link">Energy Drinks</a></li>
-            <li><a href="#/products/honey" class="footer-link">Honey Drinks</a></li>
-            <li><a href="#/products/isotonic" class="footer-link">Isotonic &amp; Vitamin</a></li>
+            <li><a href="/products" class="footer-link">All Drinks</a></li>
+            <li><a href="/products/energy" class="footer-link">Energy Drinks</a></li>
+            <li><a href="/products/honey" class="footer-link">Honey Drinks</a></li>
+            <li><a href="/products/isotonic" class="footer-link">Isotonic &amp; Vitamin</a></li>
           </ul>
         </div>
         <div>
           <p class="footer-head">Company</p>
           <ul class="space-y-2">
-            <li><a href="#/about" class="footer-link">About Us</a></li>
-            <li><a href="#/partners" class="footer-link">Distributors &amp; Export</a></li>
-            <li><a href="#/network" class="footer-link">Global Network</a></li>
-            <li><a href="#/gallery" class="footer-link">Gallery</a></li>
-            <li><a href="#/events" class="footer-link">Events &amp; News</a></li>
-            <li><a href="#/contact" class="footer-link">Contact Us</a></li>
+            <li><a href="/about" class="footer-link">About Us</a></li>
+            <li><a href="/partners" class="footer-link">Distributors &amp; Export</a></li>
+            <li><a href="/network" class="footer-link">Global Network</a></li>
+            <li><a href="/gallery" class="footer-link">Gallery</a></li>
+            <li><a href="/events" class="footer-link">Events &amp; News</a></li>
+            <li><a href="/contact" class="footer-link">Contact Us</a></li>
           </ul>
         </div>
         <div class="col-span-2 sm:col-span-1">
@@ -191,6 +192,7 @@
   </footer>
 
   <script src="js/data.js"></script>
+  <script src="js/posts.js"></script>
   <script src="js/hero.js"></script>
   <script src="js/app.js"></script>
 </body>

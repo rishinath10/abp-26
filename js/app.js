@@ -1,4 +1,4 @@
-// Asia Big Power — single-page site with hash routes (#/products, #/events, #/product/big-power, ...).
+// Asia Big Power — single-page site with clean URLs (/products, /events, /product/big-power, ...), served by server.js.
 (function () {
   const S = window.SITE;
   const C = S.company;
@@ -48,12 +48,27 @@
 
   // Post body: one string per paragraph. '## Heading' makes a subheading,
   // '![Caption](images/events/photo.webp)' places a photo with a caption.
-  const renderBody = (body) => (body || []).map((block) => {
-    const img = /^!\[(.*?)\]\((.+?)\)$/.exec(block.trim());
+  // Post text: blank line between paragraphs, "## " starts a subheading,
+  // a line like ![Caption](/uploads/photo.webp) places a photo.
+  const renderLine = (line) => {
+    const img = /^!\[(.*?)\]\((.+?)\)$/.exec(line.trim());
     if (img) return `<figure class="my-8"><img src="${esc(img[2])}" alt="${esc(img[1])}" loading="lazy" class="w-full rounded-2xl border border-slate-200" />${img[1] ? `<figcaption class="text-sm text-slate-500 mt-2">${esc(img[1])}</figcaption>` : ''}</figure>`;
-    if (block.startsWith('## ')) return `<h2 class="font-display font-black text-2xl text-navy-950 pt-4">${esc(block.slice(3))}</h2>`;
-    return `<p>${esc(block)}</p>`;
-  }).join('');
+    if (line.startsWith('## ')) return `<h2 class="font-display font-black text-2xl text-navy-950 pt-4">${esc(line.slice(3))}</h2>`;
+    return null;
+  };
+  const renderBody = (body) => {
+    const blocks = Array.isArray(body) ? body : String(body || '').split(/\n\s*\n/);
+    return blocks.map((block) => {
+      const out = []; let para = [];
+      const flush = () => { if (para.length) out.push(`<p>${para.map(esc).join('<br>')}</p>`); para = []; };
+      block.split('\n').map((l) => l.trim()).filter(Boolean).forEach((line) => {
+        const special = renderLine(line);
+        if (special) { flush(); out.push(special); } else para.push(line);
+      });
+      flush();
+      return out.join('');
+    }).join('');
+  };
 
   // ---------- Shared building blocks ----------
   const eyebrow = (text, dark) =>
@@ -86,7 +101,7 @@
       isotonic: 'radial-gradient(circle at 50% 58%, rgba(14,165,233,0.30), rgba(56,189,248,0.16) 52%, transparent 74%)',
     };
     return `
-    <a href="#/product/${p.slug}" class="lift reveal group bg-white rounded-3xl p-5 border border-slate-200 flex flex-col">
+    <a href="/product/${p.slug}" class="lift reveal group bg-white rounded-3xl p-5 border border-slate-200 flex flex-col">
       <div class="glass-product-thumb ${c.id === 'honey' ? 'glass-thumb-honey' : ''} h-64 rounded-2xl relative overflow-hidden flex items-center justify-center">
         <div class="absolute inset-0 pointer-events-none" style="background:${tintMap[c.id] || tintMap.energy}"></div>
         <img src="${p.image}" alt="${esc(p.name)} can" loading="lazy" class="relative z-10 ${canHeightCls(p)} w-auto object-contain can-shadow-glass group-hover:scale-110 group-hover:-rotate-3 transition duration-500" />
@@ -106,7 +121,7 @@
 
   const eventCard = (p, featured = false) => {
     const imgSrc = p.image || 'images/klcc-night.webp';
-    const href = `#/events/${esc(p.slug)}`;
+    const href = `/events/${esc(p.slug)}`;
     const mediaBox = `
       <div class="relative overflow-hidden ${featured ? 'h-64 lg:h-full min-h-[300px]' : 'h-52'} ${p.contain ? 'bg-navy-glow' : 'bg-slate-100'} rounded-2xl">
         <img src="${imgSrc}" alt="" loading="lazy" class="w-full h-full ${p.contain ? 'object-contain p-5 can-shadow' : 'object-cover'} group-hover:scale-105 transition duration-700" />
@@ -161,7 +176,7 @@
           <h2 class="font-display font-black text-3xl sm:text-4xl tracking-tight">Become a distribution partner.</h2>
           <p class="mt-2 text-navy-900/80 max-w-xl">Retail, wholesale or export: talk to our sales team in Seri Kembangan.</p>
         </div>
-        <a href="#/partners" class="px-7 py-4 rounded-full bg-navy-950 hover:bg-navy-800 text-gold-400 font-display font-bold text-sm shadow-xl transition hover:-translate-y-0.5">Partner with us</a>
+        <a href="/partners" class="px-7 py-4 rounded-full bg-navy-950 hover:bg-navy-800 text-gold-400 font-display font-bold text-sm shadow-xl transition hover:-translate-y-0.5">Partner with us</a>
       </div>
     </section>`;
 
@@ -216,8 +231,8 @@
             Asia Big Power Sdn Bhd makes energy, honey, isotonic and vitamin drinks — committed to quality, innovation and consistent excellence across local and regional markets.
           </p>
           <div class="flex flex-wrap items-center gap-4 pt-1">
-            <a href="#/products" class="px-7 py-4 rounded-full bg-gold-400 hover:bg-gold-300 text-navy-950 font-display font-bold text-sm uppercase tracking-wider shadow-xl shadow-gold-400/25 transition hover:-translate-y-0.5">Explore Our Drinks</a>
-            <a href="#/events" class="px-7 py-4 rounded-full bg-white/5 hover:bg-white/10 text-white border border-white/15 font-display font-semibold text-sm uppercase tracking-wider backdrop-blur-md transition hover:-translate-y-0.5">Events &amp; News</a>
+            <a href="/products" class="px-7 py-4 rounded-full bg-gold-400 hover:bg-gold-300 text-navy-950 font-display font-bold text-sm uppercase tracking-wider shadow-xl shadow-gold-400/25 transition hover:-translate-y-0.5">Explore Our Drinks</a>
+            <a href="/events" class="px-7 py-4 rounded-full bg-white/5 hover:bg-white/10 text-white border border-white/15 font-display font-semibold text-sm uppercase tracking-wider backdrop-blur-md transition hover:-translate-y-0.5">Events &amp; News</a>
           </div>
           <div class="grid grid-cols-4 gap-4 pt-6 border-t border-white/10 max-w-lg">
             <div><p class="font-display font-extrabold text-2xl sm:text-3xl text-gold-400">2000</p><p class="text-[11px] text-slate-400 uppercase tracking-wider mt-0.5">Established</p></div>
@@ -236,7 +251,7 @@
             <div class="hero-visual relative w-full flex-1 flex items-center justify-center">
               <div id="hero-can-layer" class="hero-layer-can">
                 ${heroItems.map((h, i) => `
-                  <a href="#/product/${h.slug}" data-hero-idx="${i}" data-accent="${h.accent}" data-glow="${h.glow}" data-slug="${h.slug}" data-name="${esc(h.name)}" data-sub="${esc(h.subtitle)}" data-cat="${h.cat}" aria-label="Explore ${esc(h.name)}"
+                  <a href="/product/${h.slug}" data-hero-idx="${i}" data-accent="${h.accent}" data-glow="${h.glow}" data-slug="${h.slug}" data-name="${esc(h.name)}" data-sub="${esc(h.subtitle)}" data-cat="${h.cat}" aria-label="Explore ${esc(h.name)}"
                      class="hero-product-card ${i === 0 ? 'is-active' : ''}">
                     ${i === 0
                       ? `<img src="${h.image}" alt="${esc(h.name)}" class="hero-product-img" draggable="false" fetchpriority="high" />
@@ -254,7 +269,7 @@
                 <span id="hero-caption-title" class="font-display font-bold text-xs sm:text-sm text-white">${esc(heroItems[0].name)}</span>
                 <span class="text-gold-400/75" aria-hidden="true">·</span>
                 <span id="hero-caption-sub" class="text-[11px] sm:text-xs text-slate-300">${esc(heroItems[0].subtitle)}</span>
-                <a id="hero-caption-link" href="#/product/${heroItems[0].slug}" class="ml-1 shrink-0 whitespace-nowrap text-[11px] font-bold uppercase tracking-wider text-gold-400 hover:text-gold-300 transition">Details →</a>
+                <a id="hero-caption-link" href="/product/${heroItems[0].slug}" class="ml-1 shrink-0 whitespace-nowrap text-[11px] font-bold uppercase tracking-wider text-gold-400 hover:text-gold-300 transition">Details →</a>
               </div>
 
               <div class="flex items-center gap-1.5">
@@ -297,7 +312,7 @@
         </div>
         <div class="mt-12 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-5">
           ${S.brands.map((b) => `
-            <a href="#/products/brand/${b.id}" class="lift reveal group rounded-3xl border border-slate-200 bg-slate-50 p-6 flex flex-col items-center text-center">
+            <a href="/products/brand/${b.id}" class="lift reveal group rounded-3xl border border-slate-200 bg-slate-50 p-6 flex flex-col items-center text-center">
               <div class="h-28 flex items-center justify-center"><img src="${b.logo}" alt="${b.name} logo" loading="lazy" class="max-h-28 w-auto group-hover:scale-105 transition" /></div>
               <p class="font-display font-bold mt-4">${b.name}</p>
               <p class="text-xs text-slate-500 mt-1 leading-relaxed">${b.blurb}</p>
@@ -315,7 +330,7 @@
             ${eyebrow('Our Drinks', true)}
             <h2 class="font-display font-black text-4xl sm:text-5xl tracking-tight mt-2 text-white">Engineered for performance,<br class="hidden sm:block" /> taste and vitality.</h2>
           </div>
-          <a href="#/products" class="text-sm font-bold uppercase tracking-wider text-gold-400 hover:text-gold-300 transition shrink-0">View all ${S.products.length} drinks →</a>
+          <a href="/products" class="text-sm font-bold uppercase tracking-wider text-gold-400 hover:text-gold-300 transition shrink-0">View all ${S.products.length} drinks →</a>
         </div>
 
         ${(() => {
@@ -399,17 +414,17 @@
                       ${w.pills.map((pill) => `<span class="px-3 py-1 rounded-full border text-xs font-semibold backdrop-blur-sm ${w.pillCls}">${pill}</span>`).join('')}
                     </div>
                     <div class="pt-2 flex flex-wrap items-center gap-3">
-                      <a data-stage-drink-link href="#/product/${lead.slug}" class="inline-flex items-center gap-2 px-6 py-3.5 rounded-full ${w.primaryBtn} font-display font-bold text-xs uppercase tracking-wider shadow-lg transition hover:-translate-y-0.5">
+                      <a data-stage-drink-link href="/product/${lead.slug}" class="inline-flex items-center gap-2 px-6 py-3.5 rounded-full ${w.primaryBtn} font-display font-bold text-xs uppercase tracking-wider shadow-lg transition hover:-translate-y-0.5">
                         View <span data-stage-drink-btn>${esc(lead.name)}</span> →
                       </a>
-                      <a href="#/products/${w.id}" class="inline-flex items-center gap-2 px-6 py-3.5 rounded-full ${w.secondaryBtn} font-display font-bold text-xs uppercase tracking-wider backdrop-blur-md transition">
+                      <a href="/products/${w.id}" class="inline-flex items-center gap-2 px-6 py-3.5 rounded-full ${w.secondaryBtn} font-display font-bold text-xs uppercase tracking-wider backdrop-blur-md transition">
                         Explore ${list.length} Drinks →
                       </a>
                     </div>
                   </div>
 
                   <div class="${isEnergy ? 'lg:col-span-3 lg:self-end' : 'lg:col-span-6'} flex flex-col items-center justify-center relative py-2">
-                    <a data-stage-can-link href="#/product/${lead.slug}" class="group relative flex items-center justify-center">
+                    <a data-stage-can-link href="/product/${lead.slug}" class="group relative flex items-center justify-center">
                       <img data-stage-hero-img src="${splashSrc(lead)}" alt="${esc(lead.name)}" class="${isEnergy ? 'h-[205px] sm:h-[230px]' : 'h-[260px] sm:h-[320px]'} w-auto object-contain ${w.light ? 'can-shadow-glass' : 'can-shadow'} transition duration-300 group-hover:scale-105" />
                     </a>
                     <div class="mt-2 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full ${w.light ? 'bg-white/90 border border-slate-200 text-navy-950' : 'bg-navy-950/75 border border-white/20 text-white'} shadow-sm backdrop-blur-md text-xs font-bold">
@@ -433,7 +448,7 @@
                               data-hero-src="${splashSrc(p)}"
                               data-name="${esc(p.name)}"
                               data-vol="${p.volume}"
-                              data-href="#/product/${p.slug}"
+                              data-href="/product/${p.slug}"
                               class="world-flavor-chip ${pIdx === 0 ? 'is-active' : ''} flex items-center gap-2.5 p-2.5 rounded-2xl border backdrop-blur-md transition text-left cursor-pointer ${w.chipIdle}">
                         <img src="${p.image}" alt="" loading="lazy" class="h-11 w-auto object-contain shrink-0" />
                         <div class="min-w-0">
@@ -463,7 +478,7 @@
             ${eyebrow('Best Sellers')}
             <h2 class="font-display font-black text-4xl sm:text-5xl tracking-tight mt-2">Fan Favourites</h2>
           </div>
-          <a href="#/products" class="text-sm font-bold uppercase tracking-wider text-navy-950 hover:text-gold-700">Browse full range →</a>
+          <a href="/products" class="text-sm font-bold uppercase tracking-wider text-navy-950 hover:text-gold-700">Browse full range →</a>
         </div>
         <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">${featured.map(productCard).join('')}</div>
       </div>
@@ -487,7 +502,7 @@
                 <p class="text-slate-400 text-sm mt-1">${d}</p>
               </div>`).join('')}
           </div>
-          <a href="#/about" class="inline-block text-sm font-bold uppercase tracking-wider text-gold-400 hover:text-gold-300">Our story →</a>
+          <a href="/about" class="inline-block text-sm font-bold uppercase tracking-wider text-gold-400 hover:text-gold-300">Our story →</a>
         </div>
       </div>
     </section>
@@ -501,7 +516,7 @@
             <h2 class="font-display font-black text-4xl sm:text-5xl tracking-tight mt-2">Latest Moments &amp; Updates</h2>
           </div>
           <div class="flex flex-wrap items-center gap-3">
-            <a href="#/events" class="text-sm font-bold uppercase tracking-wider text-navy-950 hover:text-gold-700 px-2">All updates →</a>
+            <a href="/events" class="text-sm font-bold uppercase tracking-wider text-navy-950 hover:text-gold-700 px-2">All updates →</a>
           </div>
         </div>
         <div class="grid md:grid-cols-3 gap-6">
@@ -553,9 +568,9 @@
       : 'bg-white/90 border-slate-200 text-slate-700 hover:border-gold-500';
     return `
     <div class="flex flex-wrap items-center gap-2">
-      <a href="#/products" class="px-3.5 py-2 rounded-full border text-xs font-bold uppercase tracking-wider transition ${basePill}">← All Drinks</a>
+      <a href="/products" class="px-3.5 py-2 rounded-full border text-xs font-bold uppercase tracking-wider transition ${basePill}">← All Drinks</a>
       ${S.brands.map((b) => `
-        <a href="#/products/brand/${b.id}" class="inline-flex items-center gap-2 pl-1.5 pr-3.5 py-1.5 rounded-full border text-xs font-bold transition ${b.id === activeId ? 'bg-gold-400 border-gold-300 text-navy-950 shadow-md' : basePill}">
+        <a href="/products/brand/${b.id}" class="inline-flex items-center gap-2 pl-1.5 pr-3.5 py-1.5 rounded-full border text-xs font-bold transition ${b.id === activeId ? 'bg-gold-400 border-gold-300 text-navy-950 shadow-md' : basePill}">
           <img src="${b.logo}" alt="" class="h-5 w-5 object-contain bg-white rounded-full p-0.5" />${b.name}
         </a>`).join('')}
     </div>`;
@@ -655,7 +670,7 @@
                 <p class="font-display font-extrabold text-lg">Looking to stock or order cartons?</p>
                 <p class="text-xs opacity-85 mt-1">Contact our Seri Kembangan sales desk for nearest retailers or wholesale pricing.</p>
               </div>
-              <a href="#/contact?product=${encodeURIComponent(b.name)}" class="shrink-0 px-6 py-3 rounded-full ${cfg.orderBtn} font-display font-bold text-xs uppercase tracking-wider transition hover:-translate-y-0.5">Find / Order →</a>
+              <a href="/contact?product=${encodeURIComponent(b.name)}" class="shrink-0 px-6 py-3 rounded-full ${cfg.orderBtn} font-display font-bold text-xs uppercase tracking-wider transition hover:-translate-y-0.5">Find / Order →</a>
             </div>
           </div>
         </div>
@@ -922,7 +937,7 @@
     const sp = splashProfile(p);
     if (brandId === 'big-bee') {
       return `
-      <a href="#/product/${p.slug}" class="lift reveal group honey-card rounded-3xl p-5 flex flex-col">
+      <a href="/product/${p.slug}" class="lift reveal group honey-card rounded-3xl p-5 flex flex-col">
         <div class="honey-card-stage rounded-2xl h-64 relative overflow-hidden flex items-center justify-center p-4">
           <div class="brand-honey-grid absolute inset-0 opacity-65 pointer-events-none"></div>
           ${renderSplashArtwork(p)}
@@ -942,7 +957,7 @@
     }
     if (brandId === 'spoti-boost') {
       return `
-      <a href="#/product/${p.slug}" class="lift reveal group spoti-ice-card rounded-3xl p-5 flex flex-col">
+      <a href="/product/${p.slug}" class="lift reveal group spoti-ice-card rounded-3xl p-5 flex flex-col">
         <div class="h-64 rounded-2xl relative overflow-hidden flex items-center justify-center p-4 bg-[radial-gradient(circle_at_50%_55%,rgba(56,189,248,0.28),rgba(224,242,254,0.45)_58%,rgba(255,255,255,0.75)_100%)] border border-white">
           <div class="spoti-condensation absolute inset-0 opacity-75 pointer-events-none"></div>
           ${renderSplashArtwork(p)}
@@ -964,7 +979,7 @@
       </a>`;
     }
     return `
-    <a href="#/product/${p.slug}" class="lift reveal group rounded-3xl bg-white/[0.08] border border-white/18 p-6 flex flex-col">
+    <a href="/product/${p.slug}" class="lift reveal group rounded-3xl bg-white/[0.08] border border-white/18 p-6 flex flex-col">
       <div class="h-64 rounded-2xl relative overflow-hidden flex items-center justify-center bg-[radial-gradient(circle_at_50%_55%,rgba(255,255,255,0.14),rgba(255,255,255,0.03)_58%,transparent_80%)]">
         ${renderSplashArtwork(p)}
         <img src="${splashSrc(p)}" alt="${esc(p.name)}" loading="lazy" class="relative z-10 ${canHeightCls(p)} w-auto object-contain can-shadow group-hover:scale-110 group-hover:-rotate-3 transition duration-500" />
@@ -1000,7 +1015,7 @@
       <div class="relative w-full py-4">
         <div class="grid grid-cols-2 sm:flex sm:items-end sm:justify-center gap-4 sm:gap-1 relative z-20">
           ${items.map((item, idx) => `
-            <a href="#/product/${item.slug}" class="group flex flex-col items-center relative ${offsets[idx] || ''}" aria-label="${esc(item.name)}">
+            <a href="/product/${item.slug}" class="group flex flex-col items-center relative ${offsets[idx] || ''}" aria-label="${esc(item.name)}">
               <img src="${splashSrc(item)}" alt="${esc(item.name)}" class="h-[195px] sm:h-[260px] lg:h-[295px] w-auto object-contain can-shadow-glass transition duration-500 group-hover:scale-110 group-hover:-translate-y-2" />
               <span class="mt-2 whitespace-nowrap px-2.5 py-0.5 rounded-full bg-white/95 border border-sky-300 text-sky-950 text-[10px] font-bold shadow-sm">${labels[item.slug] || esc(item.name.replace('Spoti ', ''))}</span>
             </a>`).join('')}
@@ -1047,9 +1062,9 @@
             </div>
             ${brandId === 'big-power' ? `
             <div class="flex items-end gap-3 pt-3">
-              ${leftCan ? `<a href="#/product/${leftCan.slug}" class="hover:-translate-y-1.5 transition"><img src="${splashSrc(leftCan)}" alt="${esc(leftCan.name)}" class="h-[145px] sm:h-[170px] w-auto object-contain can-shadow -rotate-6" /></a>` : ''}
-              ${leadCan ? `<a href="#/product/${leadCan.slug}" class="hover:-translate-y-1.5 transition"><img src="${splashSrc(leadCan)}" alt="${esc(leadCan.name)}" class="h-[185px] sm:h-[215px] w-auto object-contain can-shadow" /></a>` : ''}
-              ${rightCan ? `<a href="#/product/${rightCan.slug}" class="hover:-translate-y-1.5 transition"><img src="${splashSrc(rightCan)}" alt="${esc(rightCan.name)}" class="h-[145px] sm:h-[170px] w-auto object-contain can-shadow rotate-6" /></a>` : ''}
+              ${leftCan ? `<a href="/product/${leftCan.slug}" class="hover:-translate-y-1.5 transition"><img src="${splashSrc(leftCan)}" alt="${esc(leftCan.name)}" class="h-[145px] sm:h-[170px] w-auto object-contain can-shadow -rotate-6" /></a>` : ''}
+              ${leadCan ? `<a href="/product/${leadCan.slug}" class="hover:-translate-y-1.5 transition"><img src="${splashSrc(leadCan)}" alt="${esc(leadCan.name)}" class="h-[185px] sm:h-[215px] w-auto object-contain can-shadow" /></a>` : ''}
+              ${rightCan ? `<a href="/product/${rightCan.slug}" class="hover:-translate-y-1.5 transition"><img src="${splashSrc(rightCan)}" alt="${esc(rightCan.name)}" class="h-[145px] sm:h-[170px] w-auto object-contain can-shadow rotate-6" /></a>` : ''}
             </div>` : ''}
           </div>
 
@@ -1134,8 +1149,8 @@
       <div class="max-w-7xl mx-auto px-6">
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-6">
           <div class="flex flex-wrap gap-2">
-            ${tab('#/products', `All (${S.products.length})`, !filter)}
-            ${S.categories.map((c) => tab(`#/products/${c.id}`, `${c.name} (${S.products.filter((p) => p.category === c.id).length})`, filter === c.id)).join('')}
+            ${tab('/products', `All (${S.products.length})`, !filter)}
+            ${S.categories.map((c) => tab(`/products/${c.id}`, `${c.name} (${S.products.filter((p) => p.category === c.id).length})`, filter === c.id)).join('')}
           </div>
           <div class="relative w-full lg:w-72">
             <span class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none">${icon('search', 'w-4 h-4')}</span>
@@ -1144,7 +1159,7 @@
           </div>
         </div>
         <div class="flex flex-wrap gap-2 mb-10">
-          ${S.brands.map((b) => `<a href="#/products/brand/${b.id}" class="flex items-center gap-2 pl-1.5 pr-3.5 py-1.5 rounded-full text-xs font-semibold transition ${filter && filter.brand === b.id ? 'bg-gold-400 text-navy-950' : 'bg-slate-50 border border-slate-200 text-slate-600 hover:border-gold-500'}"><img src="${b.logo}" alt="" class="h-6 w-6 object-contain" />${b.name}</a>`).join('')}
+          ${S.brands.map((b) => `<a href="/products/brand/${b.id}" class="flex items-center gap-2 pl-1.5 pr-3.5 py-1.5 rounded-full text-xs font-semibold transition ${filter && filter.brand === b.id ? 'bg-gold-400 text-navy-950' : 'bg-slate-50 border border-slate-200 text-slate-600 hover:border-gold-500'}"><img src="${b.logo}" alt="" class="h-6 w-6 object-contain" />${b.name}</a>`).join('')}
         </div>
         <h2 class="font-display font-black text-3xl mb-8">${esc(title)} <span id="products-count" class="text-slate-500 font-bold text-xl">· ${baseList.length}</span></h2>
         <div id="products-grid" class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">${baseList.map(productCard).join('')}</div>
@@ -1184,9 +1199,9 @@
 
       <div class="max-w-7xl mx-auto px-6 relative z-10">
         <nav aria-label="Breadcrumb" class="flex flex-wrap items-center gap-2 text-xs font-bold uppercase tracking-widest ${!heroDark ? 'text-slate-600' : 'text-slate-200/80'} mb-8">
-          <a href="#/products" class="hover:underline transition">Products</a>
+          <a href="/products" class="hover:underline transition">Products</a>
           <span>/</span>
-          <a href="#/products/brand/${b.id}" class="${cfg.heroKickerCls || cfg.kickerCls} hover:underline transition">${esc(b.name)}</a>
+          <a href="/products/brand/${b.id}" class="${cfg.heroKickerCls || cfg.kickerCls} hover:underline transition">${esc(b.name)}</a>
           <span>/</span>
           <span class="${!heroDark ? 'text-slate-900' : 'text-white'}">${esc(p.name)}</span>
         </nav>
@@ -1204,7 +1219,7 @@
               <img src="${splashSrc(p)}" alt="${esc(p.name)} can" class="h-[190px] sm:h-[225px] w-auto object-contain can-shadow shrink-0 animate-float" />
               <div class="space-y-3">` : ''}
             <div class="flex flex-wrap items-center gap-2.5">
-              <a href="#/products/brand/${b.id}" class="inline-flex items-center gap-2.5 pr-3.5 pl-1.5 py-1.5 rounded-full ${!heroDark ? `bg-white/90 border ${lightBorder} text-slate-900` : 'bg-white/12 border border-white/25 text-white'} backdrop-blur-md transition hover:scale-105">
+              <a href="/products/brand/${b.id}" class="inline-flex items-center gap-2.5 pr-3.5 pl-1.5 py-1.5 rounded-full ${!heroDark ? `bg-white/90 border ${lightBorder} text-slate-900` : 'bg-white/12 border border-white/25 text-white'} backdrop-blur-md transition hover:scale-105">
                 <img src="${b.logo}" alt="${b.name} logo" class="h-8 w-8 object-contain bg-white rounded-full p-0.5" />
                 <span class="text-xs font-extrabold uppercase tracking-wider">${esc(b.name)}</span>
               </a>
@@ -1237,7 +1252,7 @@
             </div>
 
             <div class="flex flex-wrap items-center gap-3 pt-2">
-              <a href="#/contact?product=${encodeURIComponent(p.name)}" class="px-7 py-4 rounded-full ${cfg.orderBtn} font-display font-bold text-xs uppercase tracking-wider shadow-lg transition hover:-translate-y-0.5">Enquire about this drink →</a>
+              <a href="/contact?product=${encodeURIComponent(p.name)}" class="px-7 py-4 rounded-full ${cfg.orderBtn} font-display font-bold text-xs uppercase tracking-wider shadow-lg transition hover:-translate-y-0.5">Enquire about this drink →</a>
               <a href="#product-buy" class="px-6 py-4 rounded-full ${!heroDark ? `bg-white/85 hover:bg-white text-slate-900 border ${lightBorder}` : 'bg-white/12 hover:bg-white/22 text-white border border-white/25'} font-display font-bold text-xs uppercase tracking-wider backdrop-blur-md transition">Where to buy ↓</a>
             </div>
           </div>
@@ -1276,7 +1291,7 @@
             <span class="text-xs font-extrabold uppercase tracking-[0.22em] ${cfg.kickerCls}">${siblingProducts.length ? `More From ${esc(b.name)}` : 'Similar Drinks'}</span>
             <h2 class="font-display font-black text-3xl sm:text-4xl mt-1">You Might Also Like</h2>
           </div>
-          <a href="#/products/brand/${b.id}" class="text-xs font-bold uppercase tracking-wider ${cfg.kickerCls} hover:underline">View full ${esc(b.name)} page →</a>
+          <a href="/products/brand/${b.id}" class="text-xs font-bold uppercase tracking-wider ${cfg.kickerCls} hover:underline">View full ${esc(b.name)} page →</a>
         </div>
         <div class="grid ${moreGridCols} gap-6">${moreProducts.map((item) => renderBrandCard(item, item.brand)).join('')}</div>
       </div>
@@ -1377,7 +1392,7 @@
           <div class="flex flex-wrap gap-2.5 mt-8">
             ${S.countries.map((c) => `<span class="px-4 py-2 rounded-full ${c === 'Malaysia' ? 'bg-gold-400 text-navy-950' : 'bg-white/10 border border-white/15 text-white'} text-sm font-semibold">${c}</span>`).join('')}
           </div>
-          <a href="#/partners" class="inline-block mt-10 px-7 py-4 rounded-full bg-gold-400 hover:bg-gold-300 text-navy-950 font-display font-bold text-sm transition">Become a partner</a>
+          <a href="/partners" class="inline-block mt-10 px-7 py-4 rounded-full bg-gold-400 hover:bg-gold-300 text-navy-950 font-display font-bold text-sm transition">Become a partner</a>
         </div>
         <div class="reveal relative">
           <div class="absolute -inset-4 bg-blue-600/20 blur-3xl rounded-full"></div>
@@ -1406,7 +1421,7 @@
         <h2 class="font-display font-black text-3xl mt-20 mb-8">The Range</h2>
         <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-4">
           ${S.products.map((p) => `
-            <a href="#/product/${p.slug}" class="reveal group rounded-2xl glass-product-thumb p-3 flex items-center justify-center aspect-[3/5]">
+            <a href="/product/${p.slug}" class="reveal group rounded-2xl glass-product-thumb p-3 flex items-center justify-center aspect-[3/5]">
               <img src="${p.image}" alt="${esc(p.name)}" loading="lazy" class="relative z-10 max-h-full w-auto can-shadow-glass group-hover:scale-110 transition duration-500" />
             </a>`).join('')}
         </div>
@@ -1421,7 +1436,7 @@
     const [lead, ...rest] = filtered;
     const tab = (t, label) => {
       const active = (t || '') === (activeType || '');
-      return `<a href="#/events${t ? `?type=${t}` : ''}" ${active ? 'aria-current="page"' : ''} class="px-5 py-2.5 rounded-full text-sm font-semibold transition ${active ? 'bg-navy-950 text-gold-400' : 'bg-white border border-slate-200 text-slate-700 hover:border-gold-500'}">${label}</a>`;
+      return `<a href="/events${t ? `?type=${t}` : ''}" ${active ? 'aria-current="page"' : ''} class="px-5 py-2.5 rounded-full text-sm font-semibold transition ${active ? 'bg-navy-950 text-gold-400' : 'bg-white border border-slate-200 text-slate-700 hover:border-gold-500'}">${label}</a>`;
     };
 
     return `
@@ -1461,7 +1476,7 @@
     return `
     <section class="bg-navy-glow pt-28 sm:pt-32 pb-16">
       <div class="max-w-4xl mx-auto px-6">
-        <a href="#/events" class="text-sm font-semibold text-gold-400 hover:text-gold-300 transition">← Events &amp; News</a>
+        <a href="/events" class="text-sm font-semibold text-gold-400 hover:text-gold-300 transition">← Events &amp; News</a>
         <div class="flex flex-wrap items-center gap-4 mt-6 text-sm text-slate-300">
           <span class="px-3 py-1 rounded-full bg-gold-400/15 border border-gold-400/35 text-gold-300 text-sm font-bold">${typeLabel(p)}</span>
           <span class="inline-flex items-center gap-1.5">${icon('calendar', 'w-4 h-4 text-gold-400')} ${fmtRange(p)}</span>
@@ -1502,7 +1517,7 @@
         ${isEvent ? `
           <div class="max-w-3xl mx-auto rounded-2xl bg-gold-400 text-navy-950 p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <p class="font-display font-bold text-lg">Met us at ${esc(p.venue || 'the event')}? Let's talk business.</p>
-            <a href="#/partners" class="shrink-0 px-6 py-3 rounded-full bg-navy-950 text-gold-400 font-display font-bold text-sm">Partner enquiry</a>
+            <a href="/partners" class="shrink-0 px-6 py-3 rounded-full bg-navy-950 text-gold-400 font-display font-bold text-sm">Partner enquiry</a>
           </div>` : ''}
 
         ${newsletterBanner()}
@@ -1611,7 +1626,7 @@
             <tbody>
               ${brandsWithCount.map((b) => S.products.filter((p) => p.brand === b.id).map((p) => `
                 <tr class="border-t border-slate-200">
-                  <td class="p-4"><a href="#/product/${p.slug}" class="flex items-center gap-3 font-semibold hover:text-gold-700"><img src="${p.image}" alt="" loading="lazy" class="h-12 w-auto object-contain" />${esc(p.name)}</a></td>
+                  <td class="p-4"><a href="/product/${p.slug}" class="flex items-center gap-3 font-semibold hover:text-gold-700"><img src="${p.image}" alt="" loading="lazy" class="h-12 w-auto object-contain" />${esc(p.name)}</a></td>
                   <td class="p-4" data-l="Brand">${esc(b.name)}</td>
                   <td class="p-4" data-l="Can size">${esc(p.volume)}</td>
                   <td class="p-4" data-l="Carton">${p.carton || T.cartonDefault ? esc(p.carton || T.cartonDefault) : onReq}</td>
@@ -1835,12 +1850,28 @@
   // ---------- Router ----------
   let heroCleanup = null;
 
+  const SITE_TITLE = 'Asia Big Power Sdn Bhd | Premium Malaysian Beverages';
+  const PAGE_TITLES = { products: 'Our Drinks', about: 'About Us', network: 'Global Network', gallery: 'Gallery', events: 'Events & News', blog: 'Events & News', partners: 'Distributors & Export', contact: 'Contact Us' };
+  function pageTitle(parts) {
+    let t = PAGE_TITLES[parts[0]];
+    if (parts[0] === 'product') t = S.products.find((p) => p.slug === parts[1])?.name;
+    if ((parts[0] === 'events' || parts[0] === 'blog') && parts[1]) t = S.posts.find((p) => p.slug === parts[1])?.title;
+    if (parts[0] === 'products' && parts[1] === 'brand') t = S.brands.find((b) => b.id === parts[2])?.name;
+    return t ? `${t} | Asia Big Power` : SITE_TITLE;
+  }
+
+  // Old #/ links (bookmarks, shared links) move to the matching clean address
+  if (location.hash.startsWith('#/')) history.replaceState(null, '', location.hash.slice(1) || '/');
+
+  function go(url) {
+    history.pushState(null, '', url);
+    route();
+  }
+
   function route() {
-    const raw = location.hash.replace(/^#\/?/, '');
-    const [path, query] = raw.split('?');
-    const params = new URLSearchParams(query || '');
-    const parts = path.split('/').filter(Boolean);
-    document.title = 'Asia Big Power Sdn Bhd | Premium Malaysian Beverages';
+    const params = new URLSearchParams(location.search);
+    const parts = location.pathname.split('/').filter(Boolean).map(decodeURIComponent);
+    document.title = pageTitle(parts);
 
     let html = null;
     let nav = parts[0] || 'home';
@@ -1869,6 +1900,8 @@
     app.innerHTML = `<div class="page-view">${html}</div>`;
     const heroEl = document.getElementById('hero');
     if (heroEl && window.initHero) heroCleanup = window.initHero(heroEl);
+    // Hidden spam trap: people never see or fill this field, bots usually do
+    app.querySelectorAll('form[data-form]').forEach((f) => f.insertAdjacentHTML('beforeend', '<input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">'));
     if (pageKind === 'home') wireCategoryWorlds();
     if (pageKind === 'products') wireProductsPage(parts[1] === 'brand' ? { brand: parts[2] } : parts[1]);
 
@@ -1924,14 +1957,27 @@
     target.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
   });
 
-  // Skip link: move focus to the page content without changing the hash route
+  // Site links change the page without a full reload
+  document.addEventListener('click', (e) => {
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const a = e.target.closest('a[href^="/"]');
+    if (!a || a.target || a.hasAttribute('download') || a.hasAttribute('data-skip')) return;
+    const href = a.getAttribute('href');
+    if (href.startsWith('//') || /^\/(admin|api|uploads|images|css|js)(\/|$)/.test(href) || /\.[a-z0-9]{2,5}(\?|$)/i.test(href)) return;
+    e.preventDefault();
+    if (href !== location.pathname + location.search) go(href);
+  });
+  window.addEventListener('popstate', route);
+
+  // Skip link: move focus to the page content without changing the route
   document.querySelector('[data-skip]')?.addEventListener('click', (e) => {
     e.preventDefault();
     app.focus();
   });
 
-  // Forms give clear inline confirmation and open the visitor's email app, pre-filled.
-  document.addEventListener('submit', (e) => {
+  // Forms send through the website's mail service (server.js /api/contact).
+  // If that is unavailable, they fall back to opening the visitor's email app, pre-filled.
+  document.addEventListener('submit', async (e) => {
     const form = e.target.closest('form[data-form]');
     if (!form) return;
     e.preventDefault();
@@ -1962,10 +2008,32 @@
       feedbackMsg = 'Your email app should open with your message ready to send.';
     }
     const fb = form.parentElement.querySelector('.form-feedback');
-    if (fb) {
-      fb.innerHTML = `${feedbackMsg} Nothing opened? Email us at <strong>${esc(C.email)}</strong> <button type="button" data-copy-email class="underline font-bold ml-1 hover:opacity-80">Copy address</button>`;
-      fb.classList.remove('hidden');
+    const showFeedback = (html) => { if (fb) { fb.innerHTML = html; fb.classList.remove('hidden'); } };
+    const submitBtn = form.querySelector('[type="submit"]');
+    const btnText = submitBtn?.innerHTML;
+    if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = 'Sending…'; }
+
+    let sent = false;
+    try {
+      const res = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ form: form.dataset.form, subject, body, email: d.email || '', name: d.name || '', website: d.website || '' }),
+      });
+      sent = res.ok;
+    } catch { sent = false; }
+    if (submitBtn) { submitBtn.disabled = false; submitBtn.innerHTML = btnText; }
+
+    if (sent) {
+      form.reset();
+      const thanks = { newsletter: "Thank you, you're subscribed. We'll send event and product news to your inbox.",
+        notify: "Thank you. We'll email you when the online store launches.",
+        partner: 'Thank you, your enquiry has been sent. Our trade team will be in touch soon.' }[form.dataset.form]
+        || "Thank you, your message has been sent. We'll get back to you soon.";
+      showFeedback(thanks);
+      return;
     }
+    showFeedback(`${feedbackMsg} Nothing opened? Email us at <strong>${esc(C.email)}</strong> <button type="button" data-copy-email class="underline font-bold ml-1 hover:opacity-80">Copy address</button>`);
     location.href = `mailto:${C.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
   });
 
@@ -1981,6 +2049,5 @@
   const fe = document.getElementById('footer-email'); fe.textContent = C.email; fe.href = `mailto:${C.email}`;
   document.getElementById('year').textContent = new Date().getFullYear();
 
-  window.addEventListener('hashchange', route);
   route();
 })();
