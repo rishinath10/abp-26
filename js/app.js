@@ -3,7 +3,6 @@
   const S = window.SITE;
   const C = S.company;
   const app = document.getElementById('app');
-  const EVENTS_KEY = 'abp_custom_events_v1';
 
   const cat = (id) => S.categories.find((c) => c.id === id);
   const brand = (id) => S.brands.find((b) => b.id === id);
@@ -30,71 +29,31 @@
   const icon = (name, cls = 'w-4 h-4') =>
     `<svg class="${cls} shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">${ICONS[name] || ''}</svg>`;
 
-  // ---------- Local Events & Newsletter Storage ----------
-  function readCustomEvents() {
-    try {
-      const raw = localStorage.getItem(EVENTS_KEY);
-      const parsed = raw ? JSON.parse(raw) : [];
-      return Array.isArray(parsed) ? parsed : [];
-    } catch {
-      return [];
+  // ---------- Events, exhibitions & blog posts ----------
+  // Posts live in js/data.js (SITE.posts). Dates are ISO strings: '2026-03-14'.
+  const POST_TYPES = { blog: 'Blog', event: 'Event', exhibition: 'Exhibition' };
+  const parseDate = (iso) => { const [y, m, d] = String(iso).split('-').map(Number); return new Date(y, (m || 1) - 1, d || 1); };
+  const fmtDate = (iso) => parseDate(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+  const fmtRange = (p) => {
+    if (!p.endDate || p.endDate === p.date) return fmtDate(p.date);
+    const a = parseDate(p.date), b = parseDate(p.endDate);
+    if (a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth()) {
+      return `${a.getDate()}–${fmtDate(p.endDate)}`;
     }
-  }
+    return `${fmtDate(p.date)} – ${fmtDate(p.endDate)}`;
+  };
+  const allPosts = () => [...S.posts].sort((x, y) => parseDate(y.date) - parseDate(x.date));
+  const isUpcoming = (p) => (p.type === 'event' || p.type === 'exhibition') && parseDate(p.endDate || p.date) >= new Date(new Date().toDateString());
+  const typeLabel = (p) => (isUpcoming(p) ? 'Upcoming ' + POST_TYPES[p.type].toLowerCase() : POST_TYPES[p.type] || 'Blog');
 
-  function writeCustomEvents(list) {
-    try {
-      localStorage.setItem(EVENTS_KEY, JSON.stringify(list));
-      return { ok: true };
-    } catch (err) {
-      return { ok: false, error: 'Browser storage is full. Please remove an older draft or export its snippet first.' };
-    }
-  }
-
-  function getAllEvents() {
-    return [...readCustomEvents(), ...S.posts];
-  }
-
-  function slugify(str) {
-    return String(str).toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || `event-${Date.now()}`;
-  }
-
-  function compressImageFile(file, maxDim = 1100) {
-    return new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onerror = () => reject(new Error('Could not read file'));
-      reader.onload = () => {
-        const img = new Image();
-        img.onerror = () => reject(new Error('Invalid image file'));
-        img.onload = () => {
-          const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
-          const w = Math.max(1, Math.round(img.width * scale));
-          const h = Math.max(1, Math.round(img.height * scale));
-          const canvas = document.createElement('canvas');
-          canvas.width = w;
-          canvas.height = h;
-          canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-          const webp = canvas.toDataURL('image/webp', 0.82);
-          resolve(webp.startsWith('data:image/webp') ? webp : canvas.toDataURL('image/jpeg', 0.84));
-        };
-        img.src = reader.result;
-      };
-      reader.readAsDataURL(file);
-    });
-  }
-
-  function formatSnippet(ev) {
-    const clean = {
-      slug: ev.slug,
-      title: ev.title,
-      date: ev.date,
-      category: ev.category,
-      location: ev.location || 'Malaysia',
-      image: ev.image && ev.image.startsWith('data:') ? `images/events/${ev.slug}.webp` : (ev.image || 'images/klcc-night.webp'),
-      excerpt: ev.excerpt,
-      body: ev.body,
-    };
-    return JSON.stringify(clean, null, 2) + ',';
-  }
+  // Post body: one string per paragraph. '## Heading' makes a subheading,
+  // '![Caption](images/events/photo.webp)' places a photo with a caption.
+  const renderBody = (body) => (body || []).map((block) => {
+    const img = /^!\[(.*?)\]\((.+?)\)$/.exec(block.trim());
+    if (img) return `<figure class="my-8"><img src="${esc(img[2])}" alt="${esc(img[1])}" loading="lazy" class="w-full rounded-2xl border border-slate-200" />${img[1] ? `<figcaption class="text-sm text-slate-500 mt-2">${esc(img[1])}</figcaption>` : ''}</figure>`;
+    if (block.startsWith('## ')) return `<h2 class="font-display font-black text-2xl text-navy-950 pt-4">${esc(block.slice(3))}</h2>`;
+    return `<p>${esc(block)}</p>`;
+  }).join('');
 
   // ---------- Shared building blocks ----------
   const eyebrow = (text, dark) =>
@@ -147,62 +106,38 @@
 
   const eventCard = (p, featured = false) => {
     const imgSrc = p.image || 'images/klcc-night.webp';
+    const href = `#/events/${esc(p.slug)}`;
     const mediaBox = `
-      <div class="relative overflow-hidden ${featured ? 'h-64 lg:h-full min-h-[260px]' : 'h-52'} ${p.contain ? 'bg-navy-glow' : 'bg-slate-100'} rounded-2xl">
-        <img src="${imgSrc}" alt="${esc(p.title)}" loading="lazy" class="w-full h-full ${p.contain ? 'object-contain p-5 can-shadow' : 'object-cover'} group-hover:scale-105 transition duration-700" />
-        <div class="absolute top-3 left-3 flex flex-wrap gap-1.5">
-          <span class="px-3 py-1 rounded-full bg-navy-950/85 text-gold-400 text-[10px] font-bold uppercase tracking-wider backdrop-blur-md">${esc(p.category)}</span>
-          ${p.custom ? '<span class="px-2.5 py-1 rounded-full bg-gold-400 text-navy-950 text-[10px] font-extrabold uppercase tracking-wider">Uploaded</span>' : ''}
-        </div>
+      <div class="relative overflow-hidden ${featured ? 'h-64 lg:h-full min-h-[300px]' : 'h-52'} ${p.contain ? 'bg-navy-glow' : 'bg-slate-100'} rounded-2xl">
+        <img src="${imgSrc}" alt="" loading="lazy" class="w-full h-full ${p.contain ? 'object-contain p-5 can-shadow' : 'object-cover'} group-hover:scale-105 transition duration-700" />
+        <span class="absolute top-3 left-3 px-3 py-1 rounded-full bg-navy-950/85 text-gold-400 text-xs font-bold backdrop-blur-md">${typeLabel(p)}</span>
       </div>`;
-
     const metaRow = `
-      <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500 font-semibold">
-        <span class="inline-flex items-center gap-1.5">${icon('calendar', 'w-3.5 h-3.5 text-gold-700')} ${esc(p.date)}</span>
-        ${p.location ? `<span class="inline-flex items-center gap-1.5">${icon('pin', 'w-3.5 h-3.5 text-gold-700')} ${esc(p.location)}</span>` : ''}
+      <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-slate-500">
+        <span class="inline-flex items-center gap-1.5">${icon('calendar', 'w-4 h-4 text-gold-700')} ${fmtRange(p)}</span>
+        ${p.location ? `<span class="inline-flex items-center gap-1.5">${icon('pin', 'w-4 h-4 text-gold-700')} ${esc(p.location)}</span>` : ''}
       </div>`;
-
-    const actions = p.custom ? `
-      <div class="flex items-center gap-2">
-        <button type="button" data-copy-event="${esc(p.slug)}" title="Copy JSON for js/data.js" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-gold-400/20 text-slate-700 text-[11px] font-bold transition">
-          ${icon('copy', 'w-3.5 h-3.5')} Export
-        </button>
-        <button type="button" data-delete-event="${esc(p.slug)}" title="Remove uploaded draft" class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-slate-100 hover:bg-red-100 text-slate-500 hover:text-red-600 transition" aria-label="Delete ${esc(p.title)}">
-          ${icon('trash', 'w-3.5 h-3.5')}
-        </button>
-      </div>` : '';
 
     if (featured) {
       return `
-      <article class="lift reveal group bg-white rounded-3xl p-5 sm:p-6 border border-slate-200 grid lg:grid-cols-12 gap-6 items-center">
-        <a href="#/events/${esc(p.slug)}" class="lg:col-span-6 block h-full">${mediaBox}</a>
-        <div class="lg:col-span-6 flex flex-col justify-between space-y-4 sm:px-2">
+      <article class="reveal group bg-white rounded-3xl p-5 sm:p-6 border border-slate-200 grid lg:grid-cols-12 gap-6 lg:gap-10">
+        <a href="${href}" class="lg:col-span-7 block" tabindex="-1" aria-hidden="true">${mediaBox}</a>
+        <div class="lg:col-span-5 flex flex-col justify-center gap-4 py-2">
           ${metaRow}
-          <a href="#/events/${esc(p.slug)}" class="block">
-            <h2 class="font-display font-black text-2xl sm:text-3xl text-navy-950 group-hover:text-gold-700 transition leading-tight">${esc(p.title)}</h2>
-            <p class="text-slate-600 text-sm sm:text-base leading-relaxed mt-3">${esc(p.excerpt)}</p>
-          </a>
-          <div class="pt-4 border-t border-slate-100 flex items-center justify-between gap-3">
-            <a href="#/events/${esc(p.slug)}" class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-navy-950 hover:text-gold-700 transition">Read full story →</a>
-            ${actions}
-          </div>
+          <h2 class="font-display font-black text-2xl sm:text-4xl text-navy-950 leading-tight"><a href="${href}" class="hover:text-gold-700 transition">${esc(p.title)}</a></h2>
+          <p class="text-slate-600 sm:text-lg leading-relaxed">${esc(p.excerpt)}</p>
+          <a href="${href}" class="self-start mt-2 px-6 py-3 rounded-full bg-navy-950 hover:bg-navy-800 text-gold-400 font-display font-bold text-sm transition">Read more</a>
         </div>
       </article>`;
     }
 
     return `
-    <article class="lift reveal group bg-white rounded-3xl p-5 border border-slate-200 flex flex-col">
-      <a href="#/events/${esc(p.slug)}" class="block">${mediaBox}</a>
-      <div class="pt-5 flex-1 flex flex-col">
+    <article class="reveal group bg-white rounded-3xl p-5 border border-slate-200 flex flex-col">
+      <a href="${href}" class="block" tabindex="-1" aria-hidden="true">${mediaBox}</a>
+      <div class="pt-5 flex-1 flex flex-col gap-2.5">
         ${metaRow}
-        <a href="#/events/${esc(p.slug)}" class="block mt-2.5 flex-1">
-          <h3 class="font-display font-extrabold text-xl text-navy-950 group-hover:text-gold-700 transition leading-snug">${esc(p.title)}</h3>
-          <p class="text-slate-600 text-sm leading-relaxed mt-2">${esc(p.excerpt)}</p>
-        </a>
-        <div class="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between gap-2">
-          <a href="#/events/${esc(p.slug)}" class="text-xs font-bold uppercase tracking-wider text-navy-950 hover:text-gold-700 transition">Read update →</a>
-          ${actions}
-        </div>
+        <h3 class="font-display font-extrabold text-xl text-navy-950 leading-snug"><a href="${href}" class="hover:text-gold-700 transition">${esc(p.title)}</a></h3>
+        <p class="text-slate-600 leading-relaxed">${esc(p.excerpt)}</p>
       </div>
     </article>`;
   };
@@ -252,7 +187,7 @@
   // ---------- Pages ----------
   function home() {
     const featured = S.products.filter((p) => p.featured);
-    const latestEvents = getAllEvents().slice(0, 3);
+    const latestEvents = allPosts().slice(0, 3);
     const heroItems = [
       { slug: 'big-power', name: 'Big Power', shortName: 'Big Power', subtitle: 'Energy · 300ml', cat: 'energy', image: 'images/hero/hero-splash-big-power.webp', thumb: 'images/hero/can-big-power.webp', accent: '#FF7A1A', glow: 'rgba(255, 138, 28, 0.38)' },
       { slug: 'big-bee-honey', name: 'Big Bee', shortName: 'Big Bee', subtitle: 'Sparkling Honey · 325ml', cat: 'honey', image: 'images/hero/hero-splash-big-bee.webp', thumb: 'images/hero/can-big-bee.webp', accent: '#FBBF24', glow: 'rgba(251, 191, 36, 0.36)' },
@@ -1479,152 +1414,95 @@
     </section>`;
   }
 
-  function eventsPage(activeCategory = '') {
-    const all = getAllEvents();
-    const cats = ['All', ...new Set(all.map((p) => p.category))];
-    const filtered = activeCategory && activeCategory !== 'All' ? all.filter((p) => p.category === activeCategory) : all;
+  function eventsPage(activeType = '') {
+    const all = allPosts();
+    const types = Object.keys(POST_TYPES).filter((t) => all.some((p) => (p.type || 'blog') === t));
+    const filtered = activeType ? all.filter((p) => (p.type || 'blog') === activeType) : all;
     const [lead, ...rest] = filtered;
-    const today = new Date().toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' });
-
-    // Publishing tools stay hidden from visitors; staff open #/events?upload=1
-    const staffMode = /[?&]upload=1\b/.test(location.hash);
-    const uploadBtn = !staffMode ? '' : `
-      <button type="button" id="open-event-upload" class="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-gold-400 hover:bg-gold-300 text-navy-950 font-display font-bold text-xs uppercase tracking-wider shadow-xl shadow-gold-400/20 transition hover:-translate-y-0.5">
-        ${icon('camera', 'w-4 h-4')} Upload Event &amp; Photos
-      </button>`;
+    const tab = (t, label) => {
+      const active = (t || '') === (activeType || '');
+      return `<a href="#/events${t ? `?type=${t}` : ''}" ${active ? 'aria-current="page"' : ''} class="px-5 py-2.5 rounded-full text-sm font-semibold transition ${active ? 'bg-navy-950 text-gold-400' : 'bg-white border border-slate-200 text-slate-700 hover:border-gold-500'}">${label}</a>`;
+    };
 
     return `
-    ${pageHero('Events & Newsletter', 'Moments, launches & community updates.', 'Sponsorships, roadshows, awards and product news from Asia Big Power.', uploadBtn)}
+    ${pageHero('Events & News', 'Events, exhibitions and news.', 'Trade shows we exhibit at, community events we support, and stories from the Asia Big Power team.')}
 
     <section class="bg-slate-50 text-navy-950 py-16 sm:py-20">
       <div class="max-w-7xl mx-auto px-6 space-y-10">
         <div class="flex flex-wrap items-center justify-between gap-4">
-          <div class="flex flex-wrap gap-2" role="group" aria-label="Event categories">
-            ${cats.map((c) => {
-              const active = (!activeCategory && c === 'All') || activeCategory === c;
-              return `<button type="button" data-event-cat="${esc(c)}" aria-pressed="${active}" class="px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition ${active ? 'bg-navy-950 text-gold-400' : 'bg-white border border-slate-200 text-slate-700 hover:border-gold-500'}">${esc(c)}</button>`;
-            }).join('')}
-          </div>
-          <p class="text-xs font-semibold text-slate-500">${filtered.length} ${filtered.length === 1 ? 'update' : 'updates'}</p>
+          <nav class="flex flex-wrap gap-2" aria-label="Filter posts">
+            ${tab('', 'All')}
+            ${types.map((t) => tab(t, POST_TYPES[t] + (t === 'blog' ? '' : 's'))).join('')}
+          </nav>
+          <p class="text-sm text-slate-500">${filtered.length} ${filtered.length === 1 ? 'post' : 'posts'}</p>
         </div>
 
-        ${lead ? eventCard(lead, true) : ''}
+        ${lead ? eventCard(lead, true) : '<p class="text-slate-600">Nothing here yet. Check back soon.</p>'}
         ${rest.length ? `<div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">${rest.map((ev) => eventCard(ev, false)).join('')}</div>` : ''}
         ${newsletterBanner()}
       </div>
-    </section>
-
-    <!-- Upload Event / Newsletter Modal -->
-    <div id="event-modal" class="hidden fixed inset-0 z-50 bg-navy-950/80 backdrop-blur-sm p-4 flex items-center justify-center" role="dialog" aria-modal="true" aria-labelledby="event-modal-title">
-      <div class="bg-white text-navy-950 rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 sm:p-8 shadow-2xl border border-slate-200 relative">
-        <div class="flex items-start justify-between gap-4 mb-5">
-          <div>
-            <span class="text-[11px] font-extrabold uppercase tracking-[0.2em] text-gold-700">Newsletter Publisher</span>
-            <h2 id="event-modal-title" class="font-display font-black text-2xl sm:text-3xl mt-1">Upload Latest Event</h2>
-            <p class="text-xs text-slate-500 mt-1">Publishes immediately in this browser preview; copy the generated snippet to save permanently into <code class="px-1.5 py-0.5 rounded bg-slate-100">js/data.js</code>.</p>
-          </div>
-          <button type="button" id="close-event-upload" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600 transition" aria-label="Close modal">
-            ${icon('close', 'w-4 h-4')}
-          </button>
-        </div>
-
-        <form id="event-upload-form" class="space-y-4">
-          <div>
-            <span class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Event Cover Photo &amp; Gallery</span>
-            <label id="event-dropzone" class="flex flex-col items-center justify-center gap-2 p-5 rounded-2xl border-2 border-dashed border-slate-300 hover:border-gold-500 bg-slate-50 cursor-pointer transition text-center">
-              <span class="w-10 h-10 rounded-full bg-gold-400/20 text-gold-700 flex items-center justify-center">${icon('camera', 'w-5 h-5')}</span>
-              <span class="text-sm font-semibold text-navy-950">Click or drop event photos here</span>
-              <span class="text-xs text-slate-400">PNG, JPG or WebP · First photo is the cover, additional photos appear in the story gallery</span>
-              <input id="event-photo-input" type="file" accept="image/*" multiple class="sr-only" />
-            </label>
-            <div id="event-photo-preview" class="hidden grid-cols-3 sm:grid-cols-4 gap-2.5 mt-3"></div>
-          </div>
-
-          <div class="grid sm:grid-cols-2 gap-4">
-            <label class="block"><span class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Event Title *</span>
-              <input name="title" type="text" required placeholder="e.g. Penang Bridge Marathon 2026" class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:border-gold-500" /></label>
-            <label class="block"><span class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Category</span>
-              <select name="category" class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:border-gold-500">
-                <option>Events</option>
-                <option>Community</option>
-                <option>Product Launch</option>
-                <option>Awards</option>
-                <option>Innovation</option>
-                <option>Global</option>
-              </select></label>
-          </div>
-
-          <div class="grid sm:grid-cols-2 gap-4">
-            <label class="block"><span class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Date</span>
-              <input name="date" type="text" value="${esc(today)}" class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:border-gold-500" /></label>
-            <label class="block"><span class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Location</span>
-              <input name="location" type="text" placeholder="e.g. Penang, Malaysia" class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:border-gold-500" /></label>
-          </div>
-
-          <label class="block"><span class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Short Newsletter Summary *</span>
-            <input name="excerpt" type="text" required placeholder="One-line highlight shown on the event card..." class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:border-gold-500" /></label>
-
-          <label class="block"><span class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Full Event Story *</span>
-            <textarea name="body" rows="4" required placeholder="Write the event recap or announcement (blank lines separate paragraphs)..." class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:border-gold-500"></textarea></label>
-
-          <p id="event-upload-error" class="hidden text-xs font-semibold text-red-600"></p>
-
-          <div class="flex flex-wrap items-center justify-end gap-3 pt-2">
-            <button type="button" id="cancel-event-upload" class="px-5 py-3 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-display font-bold text-xs uppercase tracking-wider transition">Cancel</button>
-            <button type="submit" class="px-6 py-3 rounded-full bg-navy-950 hover:bg-navy-800 text-gold-400 font-display font-bold text-xs uppercase tracking-wider shadow-lg transition">Publish Event</button>
-          </div>
-        </form>
-      </div>
-    </div>`;
+    </section>`;
   }
 
   function post(slug) {
-    const all = getAllEvents();
+    const all = allPosts();
     const p = all.find((x) => x.slug === slug);
     if (!p) return null;
     document.title = `${p.title} | Asia Big Power`;
     const related = all.filter((x) => x.slug !== p.slug).slice(0, 3);
     const imgSrc = p.image || 'images/klcc-night.webp';
+    const isEvent = p.type === 'event' || p.type === 'exhibition';
+    const details = [
+      ['Date', fmtRange(p)],
+      ['Venue', p.venue || p.location],
+      ['Booth', p.booth],
+    ].filter(([, v]) => v);
 
     return `
     <section class="bg-navy-glow pt-28 sm:pt-32 pb-16">
       <div class="max-w-4xl mx-auto px-6">
-        <nav aria-label="Breadcrumb" class="flex flex-wrap items-center gap-2 text-xs font-bold uppercase tracking-widest text-slate-400">
-          <a href="#/events" class="text-gold-400 hover:text-gold-300 transition">← Events &amp; News</a>
-          <span>/</span>
-          <span class="text-slate-300 truncate">${esc(p.category)}</span>
-        </nav>
+        <a href="#/events" class="text-sm font-semibold text-gold-400 hover:text-gold-300 transition">← Events &amp; News</a>
         <div class="flex flex-wrap items-center gap-4 mt-6 text-sm text-slate-300">
-          <span class="px-3 py-1 rounded-full bg-gold-400/15 border border-gold-400/35 text-gold-300 text-xs font-bold uppercase tracking-wider">${esc(p.category)}</span>
-          <span class="inline-flex items-center gap-1.5">${icon('calendar', 'w-4 h-4 text-gold-400')} ${esc(p.date)}</span>
+          <span class="px-3 py-1 rounded-full bg-gold-400/15 border border-gold-400/35 text-gold-300 text-sm font-bold">${typeLabel(p)}</span>
+          <span class="inline-flex items-center gap-1.5">${icon('calendar', 'w-4 h-4 text-gold-400')} ${fmtRange(p)}</span>
           ${p.location ? `<span class="inline-flex items-center gap-1.5">${icon('pin', 'w-4 h-4 text-gold-400')} ${esc(p.location)}</span>` : ''}
         </div>
         <h1 class="font-display font-black text-4xl sm:text-5xl text-white tracking-tight mt-4">${esc(p.title)}</h1>
+        ${p.excerpt ? `<p class="text-slate-300 text-lg leading-relaxed mt-4 max-w-3xl">${esc(p.excerpt)}</p>` : ''}
       </div>
     </section>
 
     <article class="bg-white text-slate-700 py-14 sm:py-16">
       <div class="max-w-4xl mx-auto px-6 space-y-8">
-        <div class="rounded-3xl overflow-hidden ${p.contain ? 'bg-navy-glow p-8 flex justify-center' : 'bg-slate-100'} border border-slate-200 max-h-[480px]">
-          <img src="${imgSrc}" alt="${esc(p.title)}" class="${p.contain ? 'max-h-96 w-auto can-shadow' : 'w-full h-full object-cover'}" />
+        <div class="rounded-3xl overflow-hidden ${p.contain ? 'bg-navy-glow p-8 flex justify-center' : 'bg-slate-100'} border border-slate-200">
+          <img src="${imgSrc}" alt="${esc(p.imageAlt || p.title)}" class="${p.contain ? 'max-h-96 w-auto can-shadow' : 'w-full max-h-[560px] object-cover'}" />
         </div>
 
+        ${isEvent && details.length ? `
+          <dl class="max-w-3xl mx-auto grid sm:grid-cols-3 gap-4 rounded-2xl bg-slate-50 border border-slate-200 p-5">
+            ${details.map(([k, v]) => `<div><dt class="text-sm text-slate-500">${k}</dt><dd class="font-display font-bold text-navy-950 mt-0.5">${esc(v)}</dd></div>`).join('')}
+          </dl>` : ''}
+
         <div class="max-w-3xl mx-auto space-y-5 text-lg leading-relaxed">
-          ${p.body.map((para) => `<p>${esc(para)}</p>`).join('')}
+          ${renderBody(p.body)}
         </div>
 
         ${p.gallery && p.gallery.length ? `
           <div class="pt-4">
-            <h2 class="font-display font-extrabold text-xl text-navy-950 mb-4">Event Photos</h2>
+            <h2 class="font-display font-extrabold text-2xl text-navy-950 mb-4">Photos</h2>
             <div class="grid sm:grid-cols-2 gap-4">
-              ${p.gallery.map((src, idx) => `<img src="${src}" alt="${esc(p.title)} photo ${idx + 2}" class="rounded-2xl border border-slate-200 w-full h-64 object-cover" loading="lazy" />`).join('')}
+              ${p.gallery.map((g, idx) => {
+                const src = typeof g === 'string' ? g : g.src;
+                const cap = typeof g === 'string' ? '' : g.caption || '';
+                return `<figure><a href="${esc(src)}" target="_blank" rel="noopener"><img src="${esc(src)}" alt="${esc(cap || `${p.title}, photo ${idx + 1}`)}" class="rounded-2xl border border-slate-200 w-full h-64 object-cover hover:opacity-90 transition" loading="lazy" /></a>${cap ? `<figcaption class="text-sm text-slate-500 mt-2">${esc(cap)}</figcaption>` : ''}</figure>`;
+              }).join('')}
             </div>
           </div>` : ''}
 
-        ${p.custom ? `
-          <div class="rounded-2xl bg-slate-50 border border-slate-200 p-5 flex flex-wrap items-center justify-between gap-4">
-            <p class="text-sm text-slate-600">This update is saved locally in your browser preview.</p>
-            <button type="button" data-copy-event="${esc(p.slug)}" class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-navy-950 text-gold-400 text-xs font-bold uppercase tracking-wider">${icon('copy', 'w-3.5 h-3.5')} Copy js/data.js Snippet</button>
+        ${isEvent ? `
+          <div class="max-w-3xl mx-auto rounded-2xl bg-gold-400 text-navy-950 p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <p class="font-display font-bold text-lg">Met us at ${esc(p.venue || 'the event')}? Let's talk business.</p>
+            <a href="#/partners" class="shrink-0 px-6 py-3 rounded-full bg-navy-950 text-gold-400 font-display font-bold text-sm">Partner enquiry</a>
           </div>` : ''}
 
         ${newsletterBanner()}
@@ -1634,7 +1512,7 @@
     ${related.length ? `
     <section class="bg-slate-50 text-navy-950 py-16">
       <div class="max-w-7xl mx-auto px-6">
-        <h2 class="font-display font-black text-3xl mb-8">More Events &amp; Updates</h2>
+        <h2 class="font-display font-black text-3xl mb-8">More from Events &amp; News</h2>
         <div class="grid md:grid-cols-3 gap-6">${related.map((ev) => eventCard(ev, false)).join('')}</div>
       </div>
     </section>` : ''}`;
@@ -1954,113 +1832,6 @@
     resetBtn?.addEventListener('click', () => { input.value = ''; applyFilter(); input.focus(); });
   }
 
-  function wireEventsPage(openImmediately = false) {
-    const modal = document.getElementById('event-modal');
-    const openBtn = document.getElementById('open-event-upload');
-    const closeBtn = document.getElementById('close-event-upload');
-    const cancelBtn = document.getElementById('cancel-event-upload');
-    const form = document.getElementById('event-upload-form');
-    const fileInput = document.getElementById('event-photo-input');
-    const dropzone = document.getElementById('event-dropzone');
-    const preview = document.getElementById('event-photo-preview');
-    const errEl = document.getElementById('event-upload-error');
-
-    let uploadedImages = [];
-
-    const renderPreviews = () => {
-      if (!preview) return;
-      preview.classList.toggle('hidden', uploadedImages.length === 0);
-      preview.classList.toggle('grid', uploadedImages.length > 0);
-      preview.innerHTML = uploadedImages.map((src, i) => `
-        <div class="relative rounded-xl overflow-hidden border border-slate-200 aspect-square bg-slate-100">
-          <img src="${src}" alt="Upload preview ${i + 1}" class="w-full h-full object-cover" />
-          ${i === 0 ? '<span class="absolute bottom-1 left-1 px-1.5 py-0.5 rounded bg-navy-950/85 text-gold-400 text-[9px] font-bold uppercase">Cover</span>' : ''}
-          <button type="button" data-remove-photo="${i}" class="absolute top-1 right-1 w-6 h-6 rounded-full bg-navy-950/80 text-white flex items-center justify-center text-xs hover:bg-red-600" aria-label="Remove photo">${icon('close', 'w-3 h-3')}</button>
-        </div>`).join('');
-    };
-
-    const handleFiles = async (files) => {
-      if (!files || !files.length) return;
-      errEl?.classList.add('hidden');
-      for (const file of [...files].slice(0, 5)) {
-        if (!file.type.startsWith('image/')) continue;
-        try {
-          const dataUrl = await compressImageFile(file);
-          uploadedImages.push(dataUrl);
-        } catch {
-          if (errEl) { errEl.textContent = 'One of the selected files could not be read as an image.'; errEl.classList.remove('hidden'); }
-        }
-      }
-      renderPreviews();
-    };
-
-    const openModal = () => {
-      if (!modal) return;
-      modal.classList.remove('hidden');
-      modal.querySelector('input[name="title"]')?.focus();
-    };
-    const closeModal = () => modal?.classList.add('hidden');
-
-    openBtn?.addEventListener('click', openModal);
-    closeBtn?.addEventListener('click', closeModal);
-    cancelBtn?.addEventListener('click', closeModal);
-    modal?.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
-
-    fileInput?.addEventListener('change', (e) => { handleFiles(e.target.files); e.target.value = ''; });
-    dropzone?.addEventListener('dragover', (e) => { e.preventDefault(); dropzone.classList.add('border-gold-500', 'bg-gold-400/10'); });
-    dropzone?.addEventListener('dragleave', () => { dropzone.classList.remove('border-gold-500', 'bg-gold-400/10'); });
-    dropzone?.addEventListener('drop', (e) => {
-      e.preventDefault();
-      dropzone.classList.remove('border-gold-500', 'bg-gold-400/10');
-      handleFiles(e.dataTransfer?.files);
-    });
-
-    preview?.addEventListener('click', (e) => {
-      const btn = e.target.closest('[data-remove-photo]');
-      if (!btn) return;
-      uploadedImages.splice(Number(btn.dataset.removePhoto), 1);
-      renderPreviews();
-    });
-
-    form?.addEventListener('submit', (e) => {
-      e.preventDefault();
-      const d = Object.fromEntries(new FormData(form));
-      const slug = `${slugify(d.title)}-${Date.now().toString(36).slice(-4)}`;
-      const paragraphs = String(d.body || '').split(/\n\s*\n/).map((s) => s.trim()).filter(Boolean);
-      const newEvent = {
-        slug,
-        title: String(d.title).trim(),
-        date: String(d.date || '').trim() || new Date().toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' }),
-        category: String(d.category || 'Events'),
-        location: String(d.location || '').trim(),
-        image: uploadedImages[0] || 'images/klcc-night.webp',
-        gallery: uploadedImages.slice(1),
-        excerpt: String(d.excerpt).trim(),
-        body: paragraphs.length ? paragraphs : [String(d.excerpt).trim()],
-        custom: true,
-      };
-      const existing = readCustomEvents();
-      const res = writeCustomEvents([newEvent, ...existing]);
-      if (!res.ok) {
-        if (errEl) { errEl.textContent = res.error; errEl.classList.remove('hidden'); }
-        return;
-      }
-      closeModal();
-      route();
-    });
-
-    document.querySelectorAll('[data-event-cat]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const chosen = btn.dataset.eventCat;
-        app.innerHTML = `<div class="page-view">${eventsPage(chosen === 'All' ? '' : chosen)}</div>`;
-        wireEventsPage(false);
-        observeReveals();
-      });
-    });
-
-    if (openImmediately) openModal();
-  }
-
   // ---------- Router ----------
   let heroCleanup = null;
 
@@ -2085,7 +1856,7 @@
       case 'gallery': html = gallery(); break;
       case 'events':
       case 'blog':
-        html = parts[1] ? post(parts[1]) : eventsPage();
+        html = parts[1] ? post(parts[1]) : eventsPage(POST_TYPES[params.get('type')] ? params.get('type') : '');
         nav = 'events';
         pageKind = parts[1] ? 'post' : 'events';
         break;
@@ -2100,7 +1871,6 @@
     if (heroEl && window.initHero) heroCleanup = window.initHero(heroEl);
     if (pageKind === 'home') wireCategoryWorlds();
     if (pageKind === 'products') wireProductsPage(parts[1] === 'brand' ? { brand: parts[2] } : parts[1]);
-    if (pageKind === 'events') wireEventsPage(params.get('upload') === '1');
 
     document.querySelectorAll('[data-nav]').forEach((a) => a.classList.toggle('active', a.dataset.nav === nav));
     document.getElementById('mobile-menu').classList.add('hidden');
@@ -2114,42 +1884,19 @@
   }, { threshold: 0.1 });
   function observeReveals() { document.querySelectorAll('.reveal:not(.active)').forEach((el) => observer.observe(el)); }
 
-  // Global delegated actions for Export Snippet, Delete Uploaded Event, and Copy Email
+  // Copy the company email address from form confirmations
   document.addEventListener('click', async (e) => {
-    const copyBtn = e.target.closest('[data-copy-event]');
-    if (copyBtn) {
-      const target = getAllEvents().find((x) => x.slug === copyBtn.dataset.copyEvent);
-      if (target && navigator.clipboard) {
-        await navigator.clipboard.writeText(formatSnippet(target)).catch(() => {});
-        const orig = copyBtn.innerHTML;
-        copyBtn.innerHTML = `${icon('check', 'w-3.5 h-3.5')} Copied`;
-        setTimeout(() => { copyBtn.innerHTML = orig; }, 1800);
-      }
-      return;
-    }
-
-    const delBtn = e.target.closest('[data-delete-event]');
-    if (delBtn) {
-      const slug = delBtn.dataset.deleteEvent;
-      const next = readCustomEvents().filter((x) => x.slug !== slug);
-      writeCustomEvents(next);
-      route();
-      return;
-    }
-
     const copyEmailBtn = e.target.closest('[data-copy-email]');
     if (copyEmailBtn && navigator.clipboard) {
       await navigator.clipboard.writeText(C.email).catch(() => {});
       copyEmailBtn.textContent = 'Copied!';
-      setTimeout(() => { copyEmailBtn.textContent = `Copy ${C.email}`; }, 1800);
+      setTimeout(() => { copyEmailBtn.textContent = 'Copy address'; }, 1800);
     }
   });
 
-  // Escape key closes Upload Event modal if open
-  // Escape closes the upload modal and the mobile menu
+  // Escape closes the mobile menu
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return;
-    document.getElementById('event-modal')?.classList.add('hidden');
     const menu = document.getElementById('mobile-menu');
     if (menu && !menu.classList.contains('hidden')) {
       menu.classList.add('hidden');

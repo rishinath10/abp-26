@@ -213,9 +213,26 @@ window.SITE = {
     { q: 'How can I become a distributor for Asia Big Power?', a: 'Send a partner enquiry from our Distributors & Export page with your company, market and the brands you are interested in. Our sales team in Seri Kembangan will reply with pricing and next steps.' },
   ],
 
+  // Events & News. Newest first is automatic (sorted by date).
+  // type: 'blog' | 'event' | 'exhibition'. Dates are 'YYYY-MM-DD'.
+  // For events and exhibitions you can add endDate, venue and booth.
+  // body: one string per paragraph. '## Heading' for a subheading,
+  //   '![Caption](images/events/<slug>/photo.webp)' for a photo inside the story.
+  // gallery: list of photos shown under the story, as 'path' or { src, caption }.
+  //
+  // Example exhibition:
+  // {
+  //   slug: 'sial-interfood-2026', type: 'exhibition', title: 'Meet us at SIAL Interfood Jakarta 2026',
+  //   date: '2026-11-11', endDate: '2026-11-14', location: 'Jakarta, Indonesia',
+  //   venue: 'JIExpo Kemayoran', booth: 'Hall B, Booth 123',
+  //   image: 'images/events/sial-interfood-2026/cover.webp',
+  //   excerpt: 'One line shown on the card.',
+  //   body: ['First paragraph.', '## What we showed', 'Second paragraph.'],
+  //   gallery: [{ src: 'images/events/sial-interfood-2026/booth.webp', caption: 'Our booth on day one' }],
+  // },
   posts: [
     {
-      slug: 'future-of-functional-beverages', title: 'The Future of Functional Beverages', date: 'Jan 15, 2026', category: 'Innovation',
+      slug: 'future-of-functional-beverages', title: 'The Future of Functional Beverages', date: '2026-01-15', type: 'blog', category: 'Innovation',
       location: 'Seri Kembangan R&D Lab', image: 'images/hero/hero-splash-big-power.webp', contain: true, featured: true,
       excerpt: 'How Asia Big Power is developing next-generation energy drinks that balance performance with natural wellness.',
       body: [
@@ -226,7 +243,7 @@ window.SITE = {
       ],
     },
     {
-      slug: 'benefits-of-honey', title: "Nature's Gold: The Benefits of Honey", date: 'Jan 10, 2026', category: 'Health',
+      slug: 'benefits-of-honey', title: "Nature's Gold: The Benefits of Honey", date: '2026-01-10', type: 'blog', category: 'Health',
       location: 'Big Bee Wellness Spotlight', image: 'images/hero/hero-splash-big-bee.webp', contain: true,
       excerpt: 'The science behind our honey-based drinks and why natural sweetness is the better choice for daily hydration.',
       body: [
@@ -237,7 +254,7 @@ window.SITE = {
       ],
     },
     {
-      slug: 'exporting-malaysian-quality', title: 'Exporting Malaysian Quality', date: 'Jan 05, 2026', category: 'Global',
+      slug: 'exporting-malaysian-quality', title: 'Exporting Malaysian Quality', date: '2026-01-05', type: 'blog', category: 'Global',
       location: 'Global Trade & Export', image: 'images/export-map.webp',
       excerpt: 'From Seri Kembangan to the world: how our products are making an impact in international markets.',
       body: [
@@ -248,7 +265,7 @@ window.SITE = {
       ],
     },
     {
-      slug: 'our-green-commitment', title: 'Our Green Commitment', date: 'Dec 20, 2025', category: 'Sustainability',
+      slug: 'our-green-commitment', title: 'Our Green Commitment', date: '2025-12-20', type: 'blog', category: 'Sustainability',
       location: 'Selangor Production Plant', image: 'images/manufacturing.webp',
       excerpt: 'The steps we are taking to make our manufacturing as sustainable as our beverages are refreshing.',
       body: [
@@ -259,7 +276,7 @@ window.SITE = {
       ],
     },
     {
-      slug: 'celebrating-excellence', title: 'Celebrating Excellence', date: 'Dec 15, 2025', category: 'Awards',
+      slug: 'celebrating-excellence', title: 'Celebrating Excellence', date: '2025-12-15', type: 'blog', category: 'Awards',
       location: 'Kuala Lumpur, Malaysia', image: 'images/klcc-night.webp',
       excerpt: 'Recognition for our commitment to quality and consumer trust.',
       body: [
@@ -270,7 +287,7 @@ window.SITE = {
       ],
     },
     {
-      slug: 'empowering-local-communities', title: 'Empowering Local Communities', date: 'Dec 01, 2025', category: 'Community',
+      slug: 'empowering-local-communities', title: 'Empowering Local Communities', date: '2025-12-01', type: 'blog', category: 'Community',
       location: 'Across Malaysia', image: 'images/hero/hero-splash-spoti-orange.webp', contain: true,
       excerpt: 'Our latest community initiatives and how we give back to the communities that support us.',
       body: [
