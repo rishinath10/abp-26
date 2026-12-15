@@ -8,11 +8,10 @@
     "start": "node server.js"
   },
   "engines": {
-    "node": ">=20"
+    "node": ">=10.16"
   },
   "dependencies": {
     "express": "^4.22.3",
-    "multer": "^2.5.0",
-    "nodemailer": "^10.6.7"
+    "multer": "^2.5.0"
   }
 }

@@ -10,7 +10,7 @@
 // Settings come from environment variables (cPanel → Setup Node.js App → Environment variables):
 //   ADMIN_PASSWORD   password for /admin (required for the admin to work)
 //   SESSION_SECRET   optional, any long random text; signs admin logins
-//   SMTP_HOST, SMTP_PORT (465), SMTP_USER, SMTP_PASS   the mailbox that sends form emails
+//   SMTP_HOST, SMTP_PORT (465 or 587), SMTP_USER, SMTP_PASS   the mailbox that sends form emails
 //   MAIL_TO          where form emails go (default: SMTP_USER)
 //   SITE_URL         e.g. https://bigpower.asia, used in the sitemap and link previews
 //   DATA_DIR         optional, where posts and uploads are kept
@@ -18,13 +18,13 @@
 'use strict';
 
 const fs = require('fs');
-const fsp = require('fs/promises');
+const fsp = require('fs').promises;
 const path = require('path');
 const vm = require('vm');
 const crypto = require('crypto');
 const express = require('express');
 const multer = require('multer');
-const nodemailer = require('nodemailer');
+const smtp = require('./smtp');
 
 const ROOT = __dirname;
 const env = process.env;
@@ -135,14 +135,8 @@ function limiter(max, windowMs) {
 }
 
 // ---------- Form emails ----------
-const mailer = env.SMTP_HOST && env.SMTP_USER && env.SMTP_PASS
-  ? nodemailer.createTransport({
-    host: env.SMTP_HOST,
-    port: Number(env.SMTP_PORT || 465),
-    secure: Number(env.SMTP_PORT || 465) === 465,
-    auth: { user: env.SMTP_USER, pass: env.SMTP_PASS },
-  })
-  : null;
+const mailReady = !!(env.SMTP_HOST && env.SMTP_USER && env.SMTP_PASS);
+const smtpOpts = { host: env.SMTP_HOST, port: Number(env.SMTP_PORT || 465), user: env.SMTP_USER, pass: env.SMTP_PASS };
 
 const FORM_LABELS = { contact: 'Contact', partner: 'Partner enquiry', newsletter: 'Newsletter', notify: 'Store launch' };
 const isEmail = (v) => /^[^\s@<>()",;:]+@[^\s@<>()",;:]+\.[a-z]{2,}$/i.test(v);
@@ -150,15 +144,16 @@ const isEmail = (v) => /^[^\s@<>()",;:]+@[^\s@<>()",;:]+\.[a-z]{2,}$/i.test(v);
 app.post('/api/contact', limiter(6, 10 * 60 * 1000), express.json({ limit: '20kb' }), async (req, res) => {
   const b = req.body || {};
   if (b.website) return res.json({ ok: true }); // spam trap filled: pretend success
-  if (!mailer) return res.status(503).json({ error: 'Email is not set up yet.' });
+  if (!mailReady) return res.status(503).json({ error: 'Email is not set up yet.' });
   const form = FORM_LABELS[b.form] ? b.form : 'contact';
   const email = str(b.email, 200);
   const subject = str(b.subject, 200).replace(/[\r\n]+/g, ' ');
   const body = str(b.body, 10000);
   if (!isEmail(email) || !subject) return res.status(400).json({ error: 'Please check your email address.' });
   try {
-    await mailer.sendMail({
-      from: { name: 'Big Power website', address: env.SMTP_USER },
+    await smtp.sendMail(smtpOpts, {
+      from: env.SMTP_USER,
+      fromName: 'Big Power website',
       to: env.MAIL_TO || env.SMTP_USER,
       replyTo: email,
       subject: `[Website · ${FORM_LABELS[form]}] ${subject}`,
@@ -177,7 +172,7 @@ const SECRET = env.SESSION_SECRET || crypto.createHash('sha256').update(`abp:${A
 const COOKIE = 'abp_admin';
 const SESSION_MS = 12 * 60 * 60 * 1000;
 
-const sign = (v) => crypto.createHmac('sha256', SECRET).update(v).digest('base64url');
+const sign = (v) => crypto.createHmac('sha256', SECRET).update(v).digest('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const safeEqual = (a, b) => {
   const x = Buffer.from(String(a)); const y = Buffer.from(String(b));
   return x.length === y.length && crypto.timingSafeEqual(x, y);
