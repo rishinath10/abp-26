@@ -832,38 +832,16 @@
     },
   };
 
-  const SPLASH_ART = {
-    'big-bee-honey': 'images/splashes/honey-swirl.webp',
-    'big-bee-pineapple': 'images/splashes/pineapple-fizz.webp',
-    'big-bee-aloe-vera': 'images/splashes/aloe-botanical.webp',
-    'big-bee-grass-jelly': 'images/splashes/herbal-jelly.webp',
-    'big-bee-birds-nest': 'images/splashes/birds-nest.webp',
-    'big-bee-honey-lemon-tea': 'images/splashes/honey-lemon-tea.webp',
-    'spoti-isotonic': 'images/splashes/ice-water.webp',
-    'spoti-vitamin-c-orange': 'images/splashes/orange-citrus.webp',
-    'spoti-vitamin-c-lemon': 'images/splashes/lemon-citrus.webp',
-    'spoti-mint-lemon': 'images/splashes/mint-lemon.webp',
-    'big-power': 'images/splashes/energy-amber.webp',
-    'big-power-coffee': 'images/splashes/energy-amber.webp',
-    'big-power-tongkat-ali': 'images/splashes/energy-amber.webp',
-    'tiger-power-250': 'images/splashes/energy-emerald.webp',
-    'tiger-power-325': 'images/splashes/energy-emerald.webp',
-    'all-wiins': 'images/splashes/energy-crimson.webp',
-  };
-
   function splashProfile(p) {
     return SPLASH_PROFILE[p.slug] || SPLASH_PROFILE['big-power'];
   }
 
   function renderSplashArtwork(p, large = false) {
     const sp = splashProfile(p);
-    const artImg = SPLASH_ART[p.slug] || 'images/splashes/energy-amber.webp';
-    const isLightTile = p.slug === 'big-bee-honey-lemon-tea';
     const size = large ? 'w-[350px] h-[350px] sm:w-[440px] sm:h-[440px]' : 'w-64 h-64';
     return `
       <div class="absolute inset-0 pointer-events-none flex items-center justify-center overflow-hidden" aria-hidden="true">
         <div class="${size} rounded-full blur-2xl opacity-50" style="background:radial-gradient(circle, ${sp.a} 0%, ${sp.b}44 45%, transparent 72%)"></div>
-        <img src="${artImg}" alt="" loading="lazy" class="relative ${isLightTile ? 'w-full h-full object-cover opacity-90' : `${size} object-contain opacity-95`} select-none" />
       </div>`;
   }
 
