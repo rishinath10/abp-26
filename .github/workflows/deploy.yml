@@ -1,0 +1,61 @@
+# Uploads the site to the cPanel hosting over FTP whenever the main branch changes.
+#
+# One-time setup (GitHub repo → Settings → Secrets and variables → Actions):
+#   Secrets:
+#     FTP_SERVER     e.g. ftp.bigpower.asia
+#     FTP_USERNAME   the FTP account made in cPanel → FTP Accounts
+#     FTP_PASSWORD   that account's password
+#   Variables (optional):
+#     FTP_SERVER_DIR folder to upload into. Leave unset if the FTP account
+#                    opens straight into public_html; otherwise e.g. public_html/
+#     FTP_PROTOCOL   ftps (default) or ftp if the host does not support FTPS
+#
+# Only changed files are uploaded on each run. Run it by hand from the
+# Actions tab with "Run workflow".
+name: Deploy to cPanel
+
+on:
+  push:
+    branches: [ccr-6eba22ce-sv4hiz]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check FTP settings
+        id: cfg
+        env:
+          S: ${{ secrets.FTP_SERVER }}
+          U: ${{ secrets.FTP_USERNAME }}
+          P: ${{ secrets.FTP_PASSWORD }}
+        run: |
+          if [ -z "$S" ] || [ -z "$U" ] || [ -z "$P" ]; then
+            echo "::warning::FTP secrets are not set yet, so nothing was deployed. Add FTP_SERVER, FTP_USERNAME and FTP_PASSWORD under Settings → Secrets and variables → Actions."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.cfg.outputs.ready == 'true'
+
+      - name: Upload over FTP
+        if: steps.cfg.outputs.ready == 'true'
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ${{ vars.FTP_PROTOCOL || 'ftps' }}
+          server-dir: ${{ vars.FTP_SERVER_DIR || './' }}
+          exclude: |
+            **/.git*
+            **/.git*/**
+            .github/**
+            .preview/**
+            **/*.md
