@@ -39,6 +39,17 @@
       cleanups.push(() => el.removeEventListener(ev, fn, opts));
     };
 
+    // ---------- Deferred images: only the first can loads up front ----------
+    const loadDeferred = () => {
+      section.querySelectorAll('img[data-src]').forEach((img) => { img.src = img.dataset.src; img.removeAttribute('data-src'); });
+      section.querySelectorAll('[data-mask]').forEach((el) => {
+        const url = `url('${el.dataset.mask}')`;
+        el.style.maskImage = url; el.style.webkitMaskImage = url; el.removeAttribute('data-mask');
+      });
+    };
+    if (document.readyState === 'complete') setTimeout(loadDeferred, 400);
+    else on(window, 'load', () => setTimeout(loadDeferred, 400), { once: true });
+
     // ---------- Active Product Switcher ----------
     let activeIdx = 0;
     let activeRgb = hexToRgb(canItems[0]?.dataset.accent || '#FF7A1A');
@@ -57,6 +68,7 @@
       if (userTriggered) pauseUntil = performance.now() + 12000;
       if (next === activeIdx) return;
       activeIdx = next;
+      loadDeferred();
 
       canItems.forEach((el, i) => el.classList.toggle('is-active', i === next));
       pickBtns.forEach((btn, i) => {

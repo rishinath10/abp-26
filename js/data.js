@@ -188,7 +188,7 @@ window.SITE = {
 
   domestic: [
     { value: '15+', label: 'Major retail chains' },
-    { value: '5000+', label: 'Points of sale' },
+    { value: '11', label: 'Export markets' },
     { value: '50+', label: 'Nationwide distributors' },
   ],
 
@@ -224,7 +224,7 @@ window.SITE = {
     },
     {
       slug: 'exporting-malaysian-quality', title: 'Exporting Malaysian Quality', date: 'Jan 05, 2026', category: 'Global',
-      location: 'Global Trade & Export', image: 'images/world-map.webp',
+      location: 'Global Trade & Export', image: 'images/export-map.webp',
       excerpt: 'From Seri Kembangan to the world: how our products are making an impact in international markets.',
       body: [
         'What started as a local dream in Seri Kembangan has now gone global. Asia Big Power products are now available from Southeast Asia to the Middle East.',
@@ -272,6 +272,6 @@ window.SITE = {
     { image: 'images/manufacturing.webp', title: 'Manufacturing Excellence', text: 'Our automated production lines meet the highest standards.' },
     { image: 'images/hero-can.webp', title: 'Iconic Branding', text: 'The Big Power energy drink, fuelling millions.', contain: true },
     { image: 'images/klcc-night.webp', title: 'Proudly Malaysian', text: 'Rooted in Kuala Lumpur, Selangor.' },
-    { image: 'images/world-map.webp', title: 'Export Quality', text: 'Shipping Malaysian quality across Asia, the Middle East and Africa.' },
+    { image: 'images/export-map.webp', title: 'Export Quality', text: 'Shipping Malaysian quality across Asia, the Middle East and Africa.' },
   ],
 };

@@ -98,7 +98,7 @@
 
   // ---------- Shared building blocks ----------
   const eyebrow = (text, dark) =>
-    `<span class="text-xs font-extrabold uppercase tracking-[0.22em] ${dark ? 'text-gold-400' : 'text-gold-600'}">${text}</span>`;
+    `<span class="text-xs font-extrabold uppercase tracking-[0.22em] ${dark ? 'text-gold-400' : 'text-gold-700'}">${text}</span>`;
 
   const pageHero = (kicker, title, text, extraHtml = '') => `
     <section class="bg-navy-glow relative pt-32 pb-16 sm:pb-20 overflow-hidden">
@@ -138,7 +138,7 @@
         <h3 class="font-display font-extrabold text-xl text-navy-950 mt-3">${esc(p.name)}</h3>
         <p class="text-slate-600 text-sm leading-relaxed mt-1.5 flex-1">${esc(p.shortDesc)}</p>
         <div class="mt-4 pt-4 border-t border-slate-100 flex items-center justify-between">
-          <span class="text-xs font-bold uppercase tracking-wider text-navy-950 group-hover:text-gold-600 transition">View details</span>
+          <span class="text-xs font-bold uppercase tracking-wider text-navy-950 group-hover:text-gold-700 transition">View details</span>
           <span class="w-8 h-8 rounded-full bg-navy-950 text-gold-400 flex items-center justify-center group-hover:bg-gold-400 group-hover:text-navy-950 transition">→</span>
         </div>
       </div>
@@ -158,8 +158,8 @@
 
     const metaRow = `
       <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500 font-semibold">
-        <span class="inline-flex items-center gap-1.5">${icon('calendar', 'w-3.5 h-3.5 text-gold-600')} ${esc(p.date)}</span>
-        ${p.location ? `<span class="inline-flex items-center gap-1.5">${icon('pin', 'w-3.5 h-3.5 text-gold-600')} ${esc(p.location)}</span>` : ''}
+        <span class="inline-flex items-center gap-1.5">${icon('calendar', 'w-3.5 h-3.5 text-gold-700')} ${esc(p.date)}</span>
+        ${p.location ? `<span class="inline-flex items-center gap-1.5">${icon('pin', 'w-3.5 h-3.5 text-gold-700')} ${esc(p.location)}</span>` : ''}
       </div>`;
 
     const actions = p.custom ? `
@@ -179,11 +179,11 @@
         <div class="lg:col-span-6 flex flex-col justify-between space-y-4 sm:px-2">
           ${metaRow}
           <a href="#/events/${esc(p.slug)}" class="block">
-            <h2 class="font-display font-black text-2xl sm:text-3xl text-navy-950 group-hover:text-gold-600 transition leading-tight">${esc(p.title)}</h2>
+            <h2 class="font-display font-black text-2xl sm:text-3xl text-navy-950 group-hover:text-gold-700 transition leading-tight">${esc(p.title)}</h2>
             <p class="text-slate-600 text-sm sm:text-base leading-relaxed mt-3">${esc(p.excerpt)}</p>
           </a>
           <div class="pt-4 border-t border-slate-100 flex items-center justify-between gap-3">
-            <a href="#/events/${esc(p.slug)}" class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-navy-950 hover:text-gold-600 transition">Read full story →</a>
+            <a href="#/events/${esc(p.slug)}" class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-navy-950 hover:text-gold-700 transition">Read full story →</a>
             ${actions}
           </div>
         </div>
@@ -196,11 +196,11 @@
       <div class="pt-5 flex-1 flex flex-col">
         ${metaRow}
         <a href="#/events/${esc(p.slug)}" class="block mt-2.5 flex-1">
-          <h3 class="font-display font-extrabold text-xl text-navy-950 group-hover:text-gold-600 transition leading-snug">${esc(p.title)}</h3>
+          <h3 class="font-display font-extrabold text-xl text-navy-950 group-hover:text-gold-700 transition leading-snug">${esc(p.title)}</h3>
           <p class="text-slate-600 text-sm leading-relaxed mt-2">${esc(p.excerpt)}</p>
         </a>
         <div class="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between gap-2">
-          <a href="#/events/${esc(p.slug)}" class="text-xs font-bold uppercase tracking-wider text-navy-950 hover:text-gold-600 transition">Read update →</a>
+          <a href="#/events/${esc(p.slug)}" class="text-xs font-bold uppercase tracking-wider text-navy-950 hover:text-gold-700 transition">Read update →</a>
           ${actions}
         </div>
       </div>
@@ -303,8 +303,11 @@
                 ${heroItems.map((h, i) => `
                   <a href="#/product/${h.slug}" data-hero-idx="${i}" data-accent="${h.accent}" data-glow="${h.glow}" data-slug="${h.slug}" data-name="${esc(h.name)}" data-sub="${esc(h.subtitle)}" data-cat="${h.cat}" aria-label="Explore ${esc(h.name)}"
                      class="hero-product-card ${i === 0 ? 'is-active' : ''}">
-                    <img src="${h.image}" alt="${esc(h.name)}" class="hero-product-img" draggable="false" />
-                    <span class="hero-can-specular" style="mask-image:url('${h.image}');-webkit-mask-image:url('${h.image}')" aria-hidden="true"></span>
+                    ${i === 0
+                      ? `<img src="${h.image}" alt="${esc(h.name)}" class="hero-product-img" draggable="false" fetchpriority="high" />
+                    <span class="hero-can-specular" style="mask-image:url('${h.image}');-webkit-mask-image:url('${h.image}')" aria-hidden="true"></span>`
+                      : `<img data-src="${h.image}" alt="${esc(h.name)}" class="hero-product-img" draggable="false" />
+                    <span class="hero-can-specular" data-mask="${h.image}" aria-hidden="true"></span>`}
                   </a>
                 `).join('')}
               </div>
@@ -329,7 +332,7 @@
                             data-hero-pick="${i}"
                             class="hero-pick ${i === 0 ? 'is-active' : ''}"
                             title="${esc(h.name)}">
-                      <img src="${h.thumb}" alt="${esc(h.name)}" class="h-8 w-auto object-contain" draggable="false" />
+                      <img src="${h.thumb}" alt="" class="h-8 w-auto object-contain" draggable="false" />
                       <span class="hidden sm:inline font-display font-bold text-[11px] tracking-wide">${esc(h.shortName)}</span>
                     </button>
                   `).join('')}
@@ -525,7 +528,7 @@
             ${eyebrow('Best Sellers')}
             <h2 class="font-display font-black text-4xl sm:text-5xl tracking-tight mt-2">Fan Favourites</h2>
           </div>
-          <a href="#/products" class="text-sm font-bold uppercase tracking-wider text-navy-950 hover:text-gold-600">Browse full range →</a>
+          <a href="#/products" class="text-sm font-bold uppercase tracking-wider text-navy-950 hover:text-gold-700">Browse full range →</a>
         </div>
         <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">${featured.map(productCard).join('')}</div>
       </div>
@@ -563,10 +566,7 @@
             <h2 class="font-display font-black text-4xl sm:text-5xl tracking-tight mt-2">Latest Moments &amp; Updates</h2>
           </div>
           <div class="flex flex-wrap items-center gap-3">
-            <a href="#/events?upload=1" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-gold-400 hover:bg-gold-300 text-navy-950 font-display font-bold text-xs uppercase tracking-wider transition">
-              ${icon('plus', 'w-4 h-4')} Upload Event
-            </a>
-            <a href="#/events" class="text-sm font-bold uppercase tracking-wider text-navy-950 hover:text-gold-600 px-2">All updates →</a>
+            <a href="#/events" class="text-sm font-bold uppercase tracking-wider text-navy-950 hover:text-gold-700 px-2">All updates →</a>
           </div>
         </div>
         <div class="grid md:grid-cols-3 gap-6">
@@ -636,7 +636,7 @@
       <div class="max-w-7xl mx-auto px-6 relative">
         <div class="reveal mb-10 flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div>
-            <span class="text-xs font-extrabold uppercase tracking-[0.22em] text-gold-600">Certified Quality &amp; Trust</span>
+            <span class="text-xs font-extrabold uppercase tracking-[0.22em] text-gold-700">Certified Quality &amp; Trust</span>
             <h2 class="font-display font-black text-3xl sm:text-4xl mt-2 text-navy-950">Halal Certified &amp; Crafted To Standard</h2>
           </div>
           <p class="text-xs font-bold uppercase tracking-wider text-slate-500">MS 1500 · GMP · HACCP</p>
@@ -689,7 +689,7 @@
           <div class="lg:col-span-6 space-y-5 reveal">
             <span class="text-xs font-extrabold uppercase tracking-[0.22em] ${cfg.kickerCls}">Where Listed &amp; Where To Buy</span>
             <h2 class="font-display font-black text-4xl sm:text-5xl tracking-tight ${light ? 'text-slate-900' : 'text-white'}">Find ${esc(b.name)} Across Malaysia &amp; Beyond.</h2>
-            <p class="${muted} text-base sm:text-lg leading-relaxed">Available across thousands of retail touchpoints nationwide and exported through our regional distribution partners.</p>
+            <p class="${muted} text-base sm:text-lg leading-relaxed">Stocked by retail chains and distributors across Malaysia, and exported to 11 markets through regional partners.</p>
             <div class="grid grid-cols-3 gap-4 pt-2">
               ${S.domestic.map((d) => `
                 <div class="p-4 rounded-2xl ${cardCls}">
@@ -874,7 +874,7 @@
       countryPill: 'bg-amber-100/80 text-amber-900 border border-amber-300/60',
       iconBox: 'bg-amber-500 text-white',
       orderCard: 'bg-amber-100/90 border border-amber-300 text-slate-900',
-      orderBtn: 'bg-amber-600 hover:bg-amber-500 text-white',
+      orderBtn: 'bg-amber-700 hover:bg-amber-600 text-white',
     },
     'big-power': {
       light: false,
@@ -924,7 +924,7 @@
       chipCls: 'bg-cyan-500/15 border border-sky-300/60 text-sky-900',
       heroKickerCls: 'text-sky-700',
       heroChipCls: 'bg-white/85 border border-sky-300 text-sky-900',
-      statCls: 'text-sky-600',
+      statCls: 'text-sky-700',
       countryActive: 'bg-sky-600 text-white',
       countryPill: 'bg-sky-100/85 text-sky-900 border border-sky-300/70',
       iconBox: 'bg-sky-600 text-white',
@@ -1211,7 +1211,7 @@
         <div class="flex flex-wrap gap-2 mb-10">
           ${S.brands.map((b) => `<a href="#/products/brand/${b.id}" class="flex items-center gap-2 pl-1.5 pr-3.5 py-1.5 rounded-full text-xs font-semibold transition ${filter && filter.brand === b.id ? 'bg-gold-400 text-navy-950' : 'bg-slate-50 border border-slate-200 text-slate-600 hover:border-gold-500'}"><img src="${b.logo}" alt="" class="h-6 w-6 object-contain" />${b.name}</a>`).join('')}
         </div>
-        <h2 class="font-display font-black text-3xl mb-8">${esc(title)} <span id="products-count" class="text-slate-400 font-bold text-xl">· ${baseList.length}</span></h2>
+        <h2 class="font-display font-black text-3xl mb-8">${esc(title)} <span id="products-count" class="text-slate-500 font-bold text-xl">· ${baseList.length}</span></h2>
         <div id="products-grid" class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">${baseList.map(productCard).join('')}</div>
         <div id="products-empty" class="hidden text-center py-16 rounded-3xl bg-slate-50 border border-slate-200">
           <p class="font-display font-bold text-xl text-navy-950">No matching drinks found.</p>
@@ -1375,7 +1375,7 @@
           ${S.timeline.map((t, i) => `
             <li class="reveal pl-10 relative">
               <span class="absolute -left-[19px] top-0 w-9 h-9 rounded-full bg-navy-950 text-gold-400 font-display font-black flex items-center justify-center">${i + 1}</span>
-              <p class="text-xs font-bold uppercase tracking-wider text-gold-600">${t.label}</p>
+              <p class="text-xs font-bold uppercase tracking-wider text-gold-700">${t.label}</p>
               <h3 class="font-display font-extrabold text-2xl mt-1">${t.title}</h3>
               <p class="text-slate-600 leading-relaxed mt-2">${t.text}</p>
             </li>`).join('')}
@@ -1427,7 +1427,7 @@
         <div class="grid sm:grid-cols-3 gap-5">
           ${S.domestic.map((d) => `
             <div class="reveal rounded-3xl bg-slate-50 border border-slate-200 p-8">
-              <p class="font-display font-black text-5xl text-gold-600">${d.value}</p>
+              <p class="font-display font-black text-5xl text-gold-700">${d.value}</p>
               <p class="mt-2 font-semibold text-slate-700">${d.label}</p>
             </div>`).join('')}
         </div>
@@ -1446,7 +1446,7 @@
         </div>
         <div class="reveal relative">
           <div class="absolute -inset-4 bg-blue-600/20 blur-3xl rounded-full"></div>
-          <img src="images/world-map.webp" alt="World distribution map" loading="lazy" class="relative rounded-3xl border border-white/10 w-full" />
+          <img src="images/export-map.webp" alt="Map of Asia Big Power export markets: from Malaysia to Singapore, Brunei, Indonesia, the Philippines, Vietnam, Cambodia, Myanmar, China, Sri Lanka, Dubai and Nigeria" width="2000" height="936" loading="lazy" class="relative rounded-3xl border border-white/10 w-full" />
         </div>
       </div>
     </section>
@@ -1486,21 +1486,23 @@
     const [lead, ...rest] = filtered;
     const today = new Date().toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' });
 
-    const uploadBtn = `
+    // Publishing tools stay hidden from visitors; staff open #/events?upload=1
+    const staffMode = /[?&]upload=1\b/.test(location.hash);
+    const uploadBtn = !staffMode ? '' : `
       <button type="button" id="open-event-upload" class="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-gold-400 hover:bg-gold-300 text-navy-950 font-display font-bold text-xs uppercase tracking-wider shadow-xl shadow-gold-400/20 transition hover:-translate-y-0.5">
         ${icon('camera', 'w-4 h-4')} Upload Event &amp; Photos
       </button>`;
 
     return `
-    ${pageHero('Events & Newsletter', 'Moments, launches & community updates.', 'Follow our latest sponsorships, roadshows, awards, and product stories — or upload a new pictured update anytime.', uploadBtn)}
+    ${pageHero('Events & Newsletter', 'Moments, launches & community updates.', 'Sponsorships, roadshows, awards and product news from Asia Big Power.', uploadBtn)}
 
     <section class="bg-slate-50 text-navy-950 py-16 sm:py-20">
       <div class="max-w-7xl mx-auto px-6 space-y-10">
         <div class="flex flex-wrap items-center justify-between gap-4">
-          <div class="flex flex-wrap gap-2" role="tablist" aria-label="Event categories">
+          <div class="flex flex-wrap gap-2" role="group" aria-label="Event categories">
             ${cats.map((c) => {
               const active = (!activeCategory && c === 'All') || activeCategory === c;
-              return `<button type="button" data-event-cat="${esc(c)}" class="px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition ${active ? 'bg-navy-950 text-gold-400' : 'bg-white border border-slate-200 text-slate-700 hover:border-gold-500'}">${esc(c)}</button>`;
+              return `<button type="button" data-event-cat="${esc(c)}" aria-pressed="${active}" class="px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition ${active ? 'bg-navy-950 text-gold-400' : 'bg-white border border-slate-200 text-slate-700 hover:border-gold-500'}">${esc(c)}</button>`;
             }).join('')}
           </div>
           <p class="text-xs font-semibold text-slate-500">${filtered.length} ${filtered.length === 1 ? 'update' : 'updates'}</p>
@@ -1517,7 +1519,7 @@
       <div class="bg-white text-navy-950 rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 sm:p-8 shadow-2xl border border-slate-200 relative">
         <div class="flex items-start justify-between gap-4 mb-5">
           <div>
-            <span class="text-[11px] font-extrabold uppercase tracking-[0.2em] text-gold-600">Newsletter Publisher</span>
+            <span class="text-[11px] font-extrabold uppercase tracking-[0.2em] text-gold-700">Newsletter Publisher</span>
             <h2 id="event-modal-title" class="font-display font-black text-2xl sm:text-3xl mt-1">Upload Latest Event</h2>
             <p class="text-xs text-slate-500 mt-1">Publishes immediately in this browser preview; copy the generated snippet to save permanently into <code class="px-1.5 py-0.5 rounded bg-slate-100">js/data.js</code>.</p>
           </div>
@@ -1530,7 +1532,7 @@
           <div>
             <span class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Event Cover Photo &amp; Gallery</span>
             <label id="event-dropzone" class="flex flex-col items-center justify-center gap-2 p-5 rounded-2xl border-2 border-dashed border-slate-300 hover:border-gold-500 bg-slate-50 cursor-pointer transition text-center">
-              <span class="w-10 h-10 rounded-full bg-gold-400/20 text-gold-600 flex items-center justify-center">${icon('camera', 'w-5 h-5')}</span>
+              <span class="w-10 h-10 rounded-full bg-gold-400/20 text-gold-700 flex items-center justify-center">${icon('camera', 'w-5 h-5')}</span>
               <span class="text-sm font-semibold text-navy-950">Click or drop event photos here</span>
               <span class="text-xs text-slate-400">PNG, JPG or WebP · First photo is the cover, additional photos appear in the story gallery</span>
               <input id="event-photo-input" type="file" accept="image/*" multiple class="sr-only" />
@@ -1654,10 +1656,16 @@
               <div class="w-11 h-11 rounded-xl bg-navy-950 text-gold-400 flex items-center justify-center shrink-0">${icon(ic, 'w-5 h-5')}</div>
               <div>
                 <p class="font-display font-bold">${label}</p>
-                ${href ? `<a href="${href}" class="text-sm text-slate-600 hover:text-gold-600 mt-0.5 block">${value}</a>` : `<p class="text-sm text-slate-600 mt-0.5">${value}</p>`}
+                ${href ? `<a href="${href}" class="text-sm text-slate-600 hover:text-gold-700 mt-0.5 block">${value}</a>` : `<p class="text-sm text-slate-600 mt-0.5">${value}</p>`}
               </div>
             </div>`).join('')}
-          <iframe src="${C.mapEmbed}" title="Map to Asia Big Power headquarters" class="w-full h-64 rounded-2xl border border-slate-200" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+          <div id="map-slot" class="w-full h-64 rounded-2xl border border-slate-200 bg-slate-100 overflow-hidden">
+            <button type="button" data-load-map class="w-full h-full flex flex-col items-center justify-center gap-2 text-navy-950 hover:bg-slate-200 transition">
+              ${icon('pin', 'w-6 h-6 text-gold-700')}
+              <span class="font-display font-bold">Show map</span>
+              <span class="text-sm text-slate-600">Loads Google Maps</span>
+            </button>
+          </div>
         </div>
 
         <div class="lg:col-span-7 bg-white rounded-3xl p-8 sm:p-10 border border-slate-200 shadow-xl shadow-slate-200/60">
@@ -1964,8 +1972,29 @@
   });
 
   // Escape key closes Upload Event modal if open
+  // Escape closes the upload modal and the mobile menu
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') document.getElementById('event-modal')?.classList.add('hidden');
+    if (e.key !== 'Escape') return;
+    document.getElementById('event-modal')?.classList.add('hidden');
+    const menu = document.getElementById('mobile-menu');
+    if (menu && !menu.classList.contains('hidden')) {
+      menu.classList.add('hidden');
+      mobileBtn.setAttribute('aria-expanded', 'false');
+      mobileBtn.focus();
+    }
+  });
+
+  // Contact map loads only when asked, keeping the page light
+  document.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-load-map]');
+    if (!btn) return;
+    btn.parentElement.innerHTML = `<iframe src="${C.mapEmbed}" title="Map to Asia Big Power headquarters" class="w-full h-full" referrerpolicy="no-referrer-when-downgrade"></iframe>`;
+  });
+
+  // Skip link: move focus to the page content without changing the hash route
+  document.querySelector('[data-skip]')?.addEventListener('click', (e) => {
+    e.preventDefault();
+    app.focus();
   });
 
   // Forms give clear inline confirmation and open the visitor's email app, pre-filled.
@@ -1978,19 +2007,19 @@
     if (form.dataset.form === 'notify') {
       subject = 'Notify me when the online store launches';
       body = `Please notify ${d.email} when the Asia Big Power online store launches.`;
-      feedbackMsg = `Opening your email app for ${esc(d.email)}.`;
+      feedbackMsg = 'Your email app should open with your request ready to send.';
     } else if (form.dataset.form === 'newsletter') {
       subject = 'Newsletter Subscription — Events & Updates';
       body = `Please subscribe ${d.email} to Asia Big Power events & newsletter updates.`;
-      feedbackMsg = `Subscribed ${esc(d.email)} via your email app.`;
+      feedbackMsg = 'Your email app should open with your subscription request ready to send.';
     } else {
       subject = `${d.topic} — ${d.name}`;
       body = `${d.message}\n\nName: ${d.name}${d.phone ? `\nPhone: ${d.phone}` : ''}`;
-      feedbackMsg = `Drafted message in your email app.`;
+      feedbackMsg = 'Your email app should open with your message ready to send.';
     }
     const fb = form.parentElement.querySelector('.form-feedback');
     if (fb) {
-      fb.innerHTML = `${feedbackMsg} <button type="button" data-copy-email class="underline font-bold ml-1 hover:opacity-80">Copy ${C.email}</button>`;
+      fb.innerHTML = `${feedbackMsg} Nothing opened? Email us at <strong>${esc(C.email)}</strong> <button type="button" data-copy-email class="underline font-bold ml-1 hover:opacity-80">Copy address</button>`;
       fb.classList.remove('hidden');
     }
     location.href = `mailto:${C.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
