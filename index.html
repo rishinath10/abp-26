@@ -5,56 +5,32 @@
   <base href="/" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Asia Big Power Sdn Bhd | Premium Malaysian Beverages</title>
-  <meta name="description" content="Asia Big Power Sdn Bhd is a Malaysian beverage manufacturer established in 2000, making Big Power, Tiger Power, All Wiins, Big Bee and Spoti Boost drinks. JAKIM Halal certified." />
+  <meta name="description" content="Asia Big Power Sdn Bhd is a Malaysian beverage manufacturer established in 2016, making Big Power, Tiger Power, All Wiins, Big Bee and Spoti Boost drinks. JAKIM Halal certified." />
   <link rel="icon" type="image/png" href="images/favicon.png" />
   <meta property="og:title" content="Asia Big Power Sdn Bhd" />
-  <meta property="og:description" content="Premium energy, honey, isotonic and vitamin drinks, crafted in Malaysia since 2000." />
+  <meta property="og:description" content="Premium energy, honey, isotonic and vitamin drinks, crafted in Malaysia since 2016." />
   <meta property="og:image" content="/images/hero-can.webp" />
 
-  <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/tailwind.css" />
+  <link rel="stylesheet" href="/css/site.css" />
   <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            display: ['Outfit', 'sans-serif'],
-            sans: ['Plus Jakarta Sans', 'sans-serif'],
-          },
-          colors: {
-            navy: { 950: '#030816', 900: '#061129', 800: '#0B1D42', 700: '#132B5E' },
-            gold: { 300: '#FDE047', 400: '#FACC15', 500: '#EAB308', 600: '#CA8A04', 700: '#8F6B00' },
-          },
-          animation: {
-            'float': 'float 6s ease-in-out infinite',
-            'float-delayed': 'float 6s ease-in-out 2s infinite',
-            'float-slow': 'float 8s ease-in-out 1s infinite',
-            'pulse-glow': 'pulseGlow 5s ease-in-out infinite',
-            'marquee': 'marquee 32s linear infinite',
-          },
-          keyframes: {
-            float: {
-              '0%, 100%': { transform: 'translateY(0px) rotate(0deg)' },
-              '50%': { transform: 'translateY(-16px) rotate(1.5deg)' },
-            },
-            pulseGlow: {
-              '0%, 100%': { opacity: '0.45', transform: 'scale(1)' },
-              '50%': { opacity: '0.75', transform: 'scale(1.08)' },
-            },
-            marquee: {
-              '0%': { transform: 'translateX(0%)' },
-              '100%': { transform: 'translateX(-50%)' },
-            },
-          },
-        },
-      },
-    };
+    // Show the lion preloader on the first page of each visit (hidden again by js/app.js)
+    (function () { var d = document.documentElement; try { if (!sessionStorage.getItem('abp-visited')) d.classList.add('preloading'); } catch (e) { d.classList.add('preloading'); } })();
   </script>
-  <link rel="stylesheet" href="css/site.css" />
 </head>
 <body class="font-sans antialiased selection:bg-gold-400 selection:text-navy-950">
+  <div id="preloader" aria-hidden="true">
+    <div class="pl-stage">
+      <svg class="pl-ring" viewBox="0 0 200 200"><circle cx="100" cy="100" r="94" /></svg>
+      <span class="pl-sun"></span>
+      <img class="pl-lion" src="/images/preloader-lion.webp" alt="" width="256" height="256" />
+    </div>
+    <p class="pl-word">BIG POWER</p>
+    <span class="pl-bar"><i></i></span>
+  </div>
   <!-- ==================== FLOATING GLASS NAVBAR ==================== -->
   <header class="fixed top-3 inset-x-0 z-50 px-4">
   <a href="#app" data-skip class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:px-4 focus:py-2 focus:rounded-full focus:bg-navy-950 focus:text-gold-400 focus:font-bold">Skip to content</a>
@@ -106,7 +82,7 @@
             <img src="images/logo.webp" alt="Asia Big Power" class="h-11 w-auto object-contain" />
           </a>
           <p class="font-display font-bold text-navy-950 text-base">Asia Big Power Sdn Bhd</p>
-          <p class="text-slate-600 leading-relaxed">Premium canned energy, honey, and sports beverages crafted in Seri Kembangan, Malaysia since 2000.</p>
+          <p class="text-slate-600 leading-relaxed">Premium canned energy, honey, and sports beverages crafted in Seri Kembangan, Malaysia since 2016.</p>
           <a href="mailto:enquiry@bigpower.asia" class="inline-flex items-center gap-2 text-sm font-display font-bold text-amber-700 hover:text-navy-950 transition">
             <span>enquiry@bigpower.asia</span>
             <span aria-hidden="true">→</span>
@@ -191,9 +167,9 @@
     </div>
   </footer>
 
-  <script src="js/data.js"></script>
-  <script src="js/posts.js"></script>
-  <script src="js/hero.js"></script>
-  <script src="js/app.js"></script>
+  <script src="/js/data.js"></script>
+  <script src="/js/posts.js"></script>
+  <script src="/js/hero.js"></script>
+  <script src="/js/app.js"></script>
 </body>
 </html>

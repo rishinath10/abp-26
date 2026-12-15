@@ -525,3 +525,64 @@ select.pf-input option { color: #030816; }
   .trade-table td:first-child { grid-column: 1 / -1; }
   .trade-table td:not(:first-child)::before { content: attr(data-l); display: block; font-size: 0.75rem; color: #64748b; }
 }
+
+/* ---------- Preloader (first page of each visit; see index.html and js/app.js) ---------- */
+#preloader { display: none; }
+html.preloading { overflow: hidden; }
+html.preloading #preloader {
+  position: fixed; inset: 0; z-index: 100;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.4rem;
+  background: radial-gradient(circle at 50% 42%, #0B1D42 0%, #061129 45%, #030816 100%);
+  transition: opacity .6s ease .15s, transform .7s cubic-bezier(.7, 0, .3, 1) .15s;
+  animation: plFailsafe .5s ease 6s forwards; /* never block the page if scripts fail */
+}
+html.preloaded #preloader { opacity: 0; transform: translateY(-4%); pointer-events: none; }
+.pl-stage { position: relative; width: 168px; height: 168px; }
+.pl-sun {
+  position: absolute; left: 50%; top: 50.6%; width: 66%; height: 66%; border-radius: 50%;
+  background: radial-gradient(circle at 40% 38%, #FFF47A 0%, #F9EC1F 55%, #EAB308 100%);
+  transform: translate(-50%, -50%) scale(0);
+  box-shadow: 0 0 0 0 rgba(250, 204, 21, .45);
+  animation: plSunIn .7s cubic-bezier(.2, 1.4, .4, 1) .1s forwards, plSunPulse 1.8s ease-in-out .9s infinite;
+}
+.pl-lion {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  opacity: 0; transform-origin: 30% 80%;
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, .45));
+  animation: plLeapIn .8s cubic-bezier(.25, 1.25, .45, 1) .35s forwards, plBreathe 1.8s ease-in-out 1.2s infinite;
+}
+.pl-ring { position: absolute; inset: -14px; width: calc(100% + 28px); height: calc(100% + 28px); animation: plSpin 1.4s linear infinite; }
+.pl-ring circle { fill: none; stroke: #FACC15; stroke-width: 2.5; stroke-linecap: round; stroke-dasharray: 140 460; opacity: .85; }
+.pl-word {
+  font-family: 'Outfit', sans-serif; font-weight: 900; letter-spacing: .42em; font-size: .8rem; color: #FDE047;
+  padding-left: .42em; opacity: 0; animation: plFadeUp .6s ease .7s forwards;
+}
+.pl-bar { width: 120px; height: 3px; border-radius: 3px; background: rgba(255, 255, 255, .12); overflow: hidden; }
+.pl-bar i { display: block; width: 40%; height: 100%; border-radius: 3px; background: linear-gradient(90deg, #EAB308, #FF3645); animation: plBar 1.1s ease-in-out infinite; }
+html.preloaded .pl-lion { animation: plLeapOut .55s cubic-bezier(.6, 0, .9, .4) forwards; }
+html.preloaded .pl-sun { animation: plSunOut .5s ease .1s forwards; }
+
+@keyframes plSunIn { to { transform: translate(-50%, -50%) scale(1); } }
+@keyframes plSunPulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(250, 204, 21, .45); } 50% { box-shadow: 0 0 0 18px rgba(250, 204, 21, 0); } }
+@keyframes plLeapIn {
+  0% { opacity: 0; transform: translate(-46%, 22%) rotate(-14deg) scale(.7); }
+  60% { opacity: 1; transform: translate(4%, -6%) rotate(4deg) scale(1.04); }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes plBreathe { 0%, 100% { transform: none; } 50% { transform: translateY(-3px) scale(1.02); } }
+@keyframes plLeapOut { 0% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translate(60%, -30%) rotate(10deg) scale(1.15); } }
+@keyframes plSunOut { to { transform: translate(-50%, -50%) scale(1.6); opacity: 0; } }
+@keyframes plSpin { to { transform: rotate(360deg); } }
+@keyframes plFadeUp { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes plBar { 0% { transform: translateX(-100%); } 100% { transform: translateX(250%); } }
+@keyframes plFailsafe { to { opacity: 0; visibility: hidden; pointer-events: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .pl-sun { animation: none; transform: translate(-50%, -50%); }
+  .pl-lion { animation: none; opacity: 1; }
+  .pl-ring, .pl-bar i { animation: none; }
+  .pl-word { animation: none; opacity: 1; }
+  html.preloaded .pl-lion, html.preloaded .pl-sun { animation: none; }
+  html.preloading #preloader { transition: opacity .3s ease; }
+  html.preloaded #preloader { transform: none; }
+}

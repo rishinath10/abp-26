@@ -4,7 +4,7 @@
 window.SITE = {
   company: {
     name: 'Asia Big Power Sdn Bhd',
-    founded: 2000,
+    founded: 2016,
     address: '7, Jalan Desa Serdang 3, Desa Serdang, 43300 Seri Kembangan, Selangor, Malaysia',
     phone: '+603-8944 1199',
     phoneHref: 'tel:+60389441199',
@@ -171,7 +171,7 @@ window.SITE = {
   ],
 
   timeline: [
-    { label: 'The Beginning (2000)', title: 'Foundation of Belief', text: 'Asia Big Power Sdn Bhd began with a simple belief: everyday beverages can energise lives and bring people together. Starting as a local manufacturer with a big vision — to create reliable, affordable, and great-tasting functional drinks for the masses.' },
+    { label: 'The Beginning (2016)', title: 'Foundation of Belief', text: 'Asia Big Power Sdn Bhd began with a simple belief: everyday beverages can energise lives and bring people together. Starting as a local manufacturer with a big vision — to create reliable, affordable, and great-tasting functional drinks for the masses.' },
     { label: 'Early Days & Focus', title: 'Understanding Needs', text: 'We focused on what people really needed: energy to work, play, and persevere. This led to the development of our core range — Energy, Isotonic, and Honey-based beverages — crafted to meet modern lifestyles while maintaining consistent quality.' },
     { label: 'Expansion', title: 'Building Trust', text: 'Growth was built through strong partnerships with distributors and communities. Asia Big Power steadily expanded across Malaysia, becoming a familiar name at events, exhibitions, and everyday retail shelves.' },
     { label: 'Today & Future', title: 'Proudly Malaysian', text: 'Driven by resilience and innovation, we remain committed to powering ambition, supporting partners, and delivering drinks that fuel everyday victories — one can at a time.' },

@@ -1,8 +1,12 @@
 // Asia Big Power — single-page site with clean URLs (/products, /events, /product/big-power, ...), served by server.js.
+// The same page-building code runs on the server (window.__SSR), so search engines and AI crawlers
+// get each page's full text without running JavaScript. Keep the page functions free of browser APIs.
+// The server runs this file on Node.js 10: no optional chaining (?.) or ?? here.
 (function () {
   const S = window.SITE;
   const C = S.company;
-  const app = document.getElementById('app');
+  const SSR = !!window.__SSR;
+  const app = SSR ? null : document.getElementById('app');
 
   const cat = (id) => S.categories.find((c) => c.id === id);
   const brand = (id) => S.brands.find((b) => b.id === id);
@@ -33,7 +37,8 @@
   // Posts live in js/data.js (SITE.posts). Dates are ISO strings: '2026-03-14'.
   const POST_TYPES = { blog: 'Blog', event: 'Event', exhibition: 'Exhibition' };
   const parseDate = (iso) => { const [y, m, d] = String(iso).split('-').map(Number); return new Date(y, (m || 1) - 1, d || 1); };
-  const fmtDate = (iso) => parseDate(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+  const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const fmtDate = (iso) => { const d = parseDate(iso); return `${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`; };
   const fmtRange = (p) => {
     if (!p.endDate || p.endDate === p.date) return fmtDate(p.date);
     const a = parseDate(p.date), b = parseDate(p.endDate);
@@ -204,12 +209,12 @@
     const featured = S.products.filter((p) => p.featured);
     const latestEvents = allPosts().slice(0, 3);
     const heroItems = [
-      { slug: 'big-power', name: 'Big Power', shortName: 'Big Power', subtitle: 'Energy · 300ml', cat: 'energy', image: 'images/hero/hero-splash-big-power.webp', thumb: 'images/hero/can-big-power.webp', accent: '#FF7A1A', glow: 'rgba(255, 138, 28, 0.38)' },
-      { slug: 'big-bee-honey', name: 'Big Bee', shortName: 'Big Bee', subtitle: 'Sparkling Honey · 325ml', cat: 'honey', image: 'images/hero/hero-splash-big-bee.webp', thumb: 'images/hero/can-big-bee.webp', accent: '#FBBF24', glow: 'rgba(251, 191, 36, 0.36)' },
-      { slug: 'spoti-vitamin-c-orange', name: 'Spoti Boost', shortName: 'Spoti Vit C', subtitle: 'Vitamin C · 325ml', cat: 'isotonic', image: 'images/hero/hero-splash-spoti-orange.webp', thumb: 'images/products/spoti-vitamin-c-orange.webp', accent: '#38BDF8', glow: 'rgba(56, 189, 248, 0.38)' },
-      { slug: 'tiger-power-325', name: 'Tiger Power', shortName: 'Tiger Power', subtitle: 'Energy · 325ml', cat: 'energy', image: 'images/hero/hero-splash-tiger.webp', thumb: 'images/hero/can-tiger.webp', accent: '#F59E0B', glow: 'rgba(245, 158, 11, 0.38)' },
+      { slug: 'big-power', name: 'Big Power', shortName: 'Big Power', subtitle: 'Energy · 300ml', cat: 'energy', image: 'images/hero/hero-splash-big-power.webp', thumb: 'images/hero/thumb-big-power.webp', accent: '#FF7A1A', glow: 'rgba(255, 138, 28, 0.38)' },
+      { slug: 'big-bee-honey', name: 'Big Bee', shortName: 'Big Bee', subtitle: 'Sparkling Honey · 325ml', cat: 'honey', image: 'images/hero/hero-splash-big-bee.webp', thumb: 'images/hero/thumb-big-bee.webp', accent: '#FBBF24', glow: 'rgba(251, 191, 36, 0.36)' },
+      { slug: 'spoti-vitamin-c-orange', name: 'Spoti Boost', shortName: 'Spoti Vit C', subtitle: 'Vitamin C · 325ml', cat: 'isotonic', image: 'images/hero/hero-splash-spoti-orange.webp', thumb: 'images/hero/thumb-spoti-orange.webp', accent: '#38BDF8', glow: 'rgba(56, 189, 248, 0.38)' },
+      { slug: 'tiger-power-325', name: 'Tiger Power', shortName: 'Tiger Power', subtitle: 'Energy · 325ml', cat: 'energy', image: 'images/hero/hero-splash-tiger.webp', thumb: 'images/hero/thumb-tiger.webp', accent: '#F59E0B', glow: 'rgba(245, 158, 11, 0.38)' },
     ];
-    const marquee = ['Big Power Energy', 'Tiger Power', 'All Wiins', 'Big Bee Honey Drinks', 'Spoti Boost Isotonic', 'JAKIM Halal Certified', 'Healthier Choice', 'Crafted in Malaysia since 2000'];
+    const marquee = ['Big Power Energy', 'Tiger Power', 'All Wiins', 'Big Bee Honey Drinks', 'Spoti Boost Isotonic', 'JAKIM Halal Certified', 'Healthier Choice', 'Crafted in Malaysia since 2016'];
 
     return `
     <section id="hero" class="bg-navy-glow relative min-h-screen flex items-center pt-24 pb-16 overflow-hidden">
@@ -221,7 +226,7 @@
         <div class="lg:col-span-6 space-y-6 sm:space-y-7 relative z-30">
           <div class="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-white/5 border border-gold-400/30 backdrop-blur-md">
             <span class="w-2 h-2 rounded-full bg-gold-400 animate-ping"></span>
-            <span class="text-xs font-semibold tracking-widest uppercase text-gold-300">Malaysian Beverage Manufacturer · Since 2000</span>
+            <span class="text-xs font-semibold tracking-widest uppercase text-gold-300">Malaysian Beverage Manufacturer · Since 2016</span>
           </div>
           <h1 class="font-display font-black text-5xl sm:text-6xl lg:text-7xl leading-[1.03] tracking-tight text-white">
             Quality Is Our <br />
@@ -235,7 +240,7 @@
             <a href="/events" class="px-7 py-4 rounded-full bg-white/5 hover:bg-white/10 text-white border border-white/15 font-display font-semibold text-sm uppercase tracking-wider backdrop-blur-md transition hover:-translate-y-0.5">Events &amp; News</a>
           </div>
           <div class="grid grid-cols-4 gap-4 pt-6 border-t border-white/10 max-w-lg">
-            <div><p class="font-display font-extrabold text-2xl sm:text-3xl text-gold-400">2000</p><p class="text-[11px] text-slate-400 uppercase tracking-wider mt-0.5">Established</p></div>
+            <div><p class="font-display font-extrabold text-2xl sm:text-3xl text-gold-400">${C.founded}</p><p class="text-[11px] text-slate-400 uppercase tracking-wider mt-0.5">Established</p></div>
             <div><p class="font-display font-extrabold text-2xl sm:text-3xl text-white">${S.brands.length}</p><p class="text-[11px] text-slate-400 uppercase tracking-wider mt-0.5">Brands</p></div>
             <div><p class="font-display font-extrabold text-2xl sm:text-3xl text-white">${S.products.length}</p><p class="text-[11px] text-slate-400 uppercase tracking-wider mt-0.5">Drinks</p></div>
             <div><p class="font-display font-extrabold text-2xl sm:text-3xl text-white">100%</p><p class="text-[11px] text-slate-400 uppercase tracking-wider mt-0.5">Halal</p></div>
@@ -834,10 +839,10 @@
       heroScrimBrand: 'bg-gradient-to-r from-[#091b42]/80 via-[#102963]/38 to-transparent',
       heroScrimProduct: 'bg-gradient-to-l from-[#091b42]/84 via-[#102963]/46 to-[#091b42]/18',
       fxHtml: '<div class="absolute inset-0 pointer-events-none opacity-35" style="background:repeating-linear-gradient(-30deg, rgba(250,204,21,0.08) 0px, rgba(250,204,21,0.08) 6px, transparent 6px, transparent 38px)"></div>',
-      kicker: 'Flagship Energy · Est. 2000',
+      kicker: 'Flagship Energy',
       headline: 'Unleash The<br /><span class="text-transparent bg-clip-text bg-gradient-to-r from-gold-300 via-gold-400 to-amber-500">Lion Within.</span>',
       storyTitle: 'Born in Malaysia to fuel relentless focus and endurance.',
-      storyBody: 'Since 2000, Big Power has been our flagship energy drink — combining Taurine, Inositol, and Vitamin B Complex across classic 300ml, bold roasted 300ml Coffee, and traditional 250ml Tongkat Ali blends.',
+      storyBody: 'Big Power is our flagship energy drink — combining Taurine, Inositol, and Vitamin B Complex across classic 300ml, bold roasted 300ml Coffee, and traditional 250ml Tongkat Ali blends.',
       pillars: [['Taurine & Inositol', 'Sharpens mental alertness and powers physical drive.'], ['Vitamin B Complex', 'Supports energy metabolism during long workdays.'], ['Award Winning Brand', 'Superbrand 2024 & Malaysia IP Award recipient.']],
       introBg: 'bg-[#0e2252] text-white border-t border-blue-400/20',
       certBg: 'bg-[#122a63] text-white border-t border-blue-400/20',
@@ -1027,7 +1032,6 @@
     const b = brand(brandId);
     if (!b) return null;
     const list = S.products.filter((p) => p.brand === brandId);
-    document.title = `${b.name} | Asia Big Power`;
 
     const cfg = BRAND_CFG[brandId] || BRAND_CFG['big-power'];
     const heroProducts = list.slice(0, 3);
@@ -1188,7 +1192,6 @@
     const moreGridCols = moreProducts.length === 1 ? 'max-w-3xl' : moreProducts.length === 2 ? 'sm:grid-cols-2 max-w-4xl' : moreProducts.length === 3 ? 'sm:grid-cols-2 lg:grid-cols-3' : 'sm:grid-cols-2 lg:grid-cols-4';
     const bigPowerHero = p.brand === 'big-power';
     const lightBorder = cfg.lightBorder || 'border-amber-300/60';
-    document.title = `${p.name} | ${b.name} | Asia Big Power`;
 
     return `
     <!-- 1. Brand-Themed Product Hero + Flavor-Specific Splash + Nano Banana Backdrop -->
@@ -1304,7 +1307,7 @@
 
   function about() {
     return `
-    ${pageHero('About Asia Big Power', 'From humble beginnings to a global Malaysian brand.', 'Our journey since 2000 has been defined by resilience and innovation.')}
+    ${pageHero('About Asia Big Power', 'From humble beginnings to a global Malaysian brand.', 'Our journey since 2016 has been defined by resilience and innovation.')}
     <section class="bg-white text-navy-950 py-20">
       <div class="max-w-7xl mx-auto px-6 grid md:grid-cols-2 gap-6">
         <div class="reveal rounded-3xl bg-navy-950 text-white p-10">
@@ -1463,7 +1466,6 @@
     const all = allPosts();
     const p = all.find((x) => x.slug === slug);
     if (!p) return null;
-    document.title = `${p.title} | Asia Big Power`;
     const related = all.filter((x) => x.slug !== p.slug).slice(0, 3);
     const imgSrc = p.image || 'images/klcc-night.webp';
     const isEvent = p.type === 'event' || p.type === 'exhibition';
@@ -1773,7 +1775,7 @@
     if (!stage) return () => {};
     const tabs = [...document.querySelectorAll('[data-world-tab]')];
     const panes = [...stage.querySelectorAll('[data-world-pane]')];
-    let activeId = tabs[0]?.dataset.worldTab || 'energy';
+    let activeId = (tabs[0] && tabs[0].dataset.worldTab) || 'energy';
 
     const activateCategory = (id) => {
       if (!id || id === activeId) return;
@@ -1838,13 +1840,13 @@
         : baseList;
       grid.innerHTML = matched.map(productCard).join('');
       if (countEl) countEl.textContent = `· ${matched.length}`;
-      emptyEl?.classList.toggle('hidden', matched.length > 0);
+      if (emptyEl) emptyEl.classList.toggle('hidden', matched.length > 0);
       grid.classList.toggle('hidden', matched.length === 0);
       observeReveals();
     };
 
     input.addEventListener('input', applyFilter);
-    resetBtn?.addEventListener('click', () => { input.value = ''; applyFilter(); input.focus(); });
+    if (resetBtn) resetBtn.addEventListener('click', () => { input.value = ''; applyFilter(); input.focus(); });
   }
 
   // ---------- Router ----------
@@ -1852,27 +1854,39 @@
 
   const SITE_TITLE = 'Asia Big Power Sdn Bhd | Premium Malaysian Beverages';
   const PAGE_TITLES = { products: 'Our Drinks', about: 'About Us', network: 'Global Network', gallery: 'Gallery', events: 'Events & News', blog: 'Events & News', partners: 'Distributors & Export', contact: 'Contact Us' };
+  const nameOf = (x, key) => (x ? x[key] : undefined);
+  // "Big Power" + "Energy Drink" + "300ml" → "Big Power Energy Drink 300ml" (words already in the name are not repeated)
+  function productTitle(p) {
+    const inName = (w) => p.name.toLowerCase().split(/\s+/).includes(w.toLowerCase());
+    const extra = String(p.type || '').split(/\s+/).filter((w) => w && !inName(w));
+    if (p.volume && !p.name.includes(p.volume)) extra.push(p.volume);
+    return [p.name].concat(extra).join(' ');
+  }
   function pageTitle(parts) {
     let t = PAGE_TITLES[parts[0]];
-    if (parts[0] === 'product') t = S.products.find((p) => p.slug === parts[1])?.name;
-    if ((parts[0] === 'events' || parts[0] === 'blog') && parts[1]) t = S.posts.find((p) => p.slug === parts[1])?.title;
-    if (parts[0] === 'products' && parts[1] === 'brand') t = S.brands.find((b) => b.id === parts[2])?.name;
+    if (parts[0] === 'product') { const p = S.products.find((x) => x.slug === parts[1]); t = p && productTitle(p); }
+    if ((parts[0] === 'events' || parts[0] === 'blog') && parts[1]) t = nameOf(S.posts.find((p) => p.slug === parts[1]), 'title');
+    if (parts[0] === 'products' && parts[1] === 'brand') t = nameOf(S.brands.find((b) => b.id === parts[2]), 'name');
+    else if (parts[0] === 'products' && parts[1]) t = nameOf(cat(parts[1]), 'name');
     return t ? `${t} | Asia Big Power` : SITE_TITLE;
   }
 
-  // Old #/ links (bookmarks, shared links) move to the matching clean address
-  if (location.hash.startsWith('#/')) history.replaceState(null, '', location.hash.slice(1) || '/');
-
-  function go(url) {
-    history.pushState(null, '', url);
-    route();
+  function notFound() {
+    return `
+    ${pageHero('Error 404', 'Page not found', 'The page you were looking for has moved or no longer exists.')}
+    <section class="py-16 bg-white">
+      <div class="max-w-3xl mx-auto px-6 flex flex-wrap gap-3 justify-center">
+        <a href="/" class="px-6 py-3 rounded-full bg-navy-950 text-gold-400 font-display font-bold text-sm uppercase tracking-wider">Home</a>
+        <a href="/products" class="px-6 py-3 rounded-full border border-slate-300 text-navy-950 font-display font-bold text-sm uppercase tracking-wider">Our drinks</a>
+        <a href="/contact" class="px-6 py-3 rounded-full border border-slate-300 text-navy-950 font-display font-bold text-sm uppercase tracking-wider">Contact us</a>
+      </div>
+    </section>`;
   }
 
-  function route() {
-    const params = new URLSearchParams(location.search);
-    const parts = location.pathname.split('/').filter(Boolean).map(decodeURIComponent);
-    document.title = pageTitle(parts);
-
+  // Builds a page from its address. Used in the browser and on the server.
+  function renderRoute(pathname, search) {
+    const params = new URLSearchParams(search || '');
+    const parts = pathname.split('/').filter(Boolean).map((s) => { try { return decodeURIComponent(s); } catch (e) { return s; } });
     let html = null;
     let nav = parts[0] || 'home';
     let pageKind = nav;
@@ -1894,10 +1908,35 @@
       case 'partners': html = partners(); break;
       case 'contact': html = contact(params); break;
     }
-    if (html === null) { html = home(); nav = 'home'; pageKind = 'home'; }
+    const found = html !== null;
+    if (!found) { html = notFound(); nav = ''; pageKind = 'notfound'; }
+    return { html, nav, pageKind, parts, found, title: found ? pageTitle(parts) : `Page not found | Asia Big Power` };
+  }
 
+  // Server side: hand the page builder to server.js and stop here.
+  if (SSR) { window.renderRoute = renderRoute; return; }
+
+  // Old #/ links (bookmarks, shared links) move to the matching clean address
+  if (location.hash.startsWith('#/')) history.replaceState(null, '', location.hash.slice(1) || '/');
+
+  function go(url) {
+    history.pushState(null, '', url);
+    route();
+  }
+
+  // The first page arrives already built by the server; keep it instead of building it again.
+  let firstRender = !!(app && app.dataset.ssr);
+  function route() {
+    const r = renderRoute(location.pathname, location.search);
+    const { html, parts, pageKind } = r;
+    const nav = r.nav;
+    document.title = r.title;
+
+    const keep = firstRender && app.dataset.ssr === location.pathname + location.search;
+    firstRender = false;
     if (heroCleanup) { heroCleanup(); heroCleanup = null; }
-    app.innerHTML = `<div class="page-view">${html}</div>`;
+    if (!keep) app.innerHTML = `<div class="page-view">${html}</div>`;
+    delete app.dataset.ssr;
     const heroEl = document.getElementById('hero');
     if (heroEl && window.initHero) heroCleanup = window.initHero(heroEl);
     // Hidden spam trap: people never see or fill this field, bots usually do
@@ -1907,7 +1946,7 @@
 
     document.querySelectorAll('[data-nav]').forEach((a) => a.classList.toggle('active', a.dataset.nav === nav));
     document.getElementById('mobile-menu').classList.add('hidden');
-    window.scrollTo({ top: 0, behavior: 'instant' });
+    if (!keep) window.scrollTo({ top: 0, behavior: 'instant' });
     observeReveals();
   }
 
@@ -1970,7 +2009,8 @@
   window.addEventListener('popstate', route);
 
   // Skip link: move focus to the page content without changing the route
-  document.querySelector('[data-skip]')?.addEventListener('click', (e) => {
+  const skip = document.querySelector('[data-skip]');
+  if (skip) skip.addEventListener('click', (e) => {
     e.preventDefault();
     app.focus();
   });
@@ -2010,7 +2050,7 @@
     const fb = form.parentElement.querySelector('.form-feedback');
     const showFeedback = (html) => { if (fb) { fb.innerHTML = html; fb.classList.remove('hidden'); } };
     const submitBtn = form.querySelector('[type="submit"]');
-    const btnText = submitBtn?.innerHTML;
+    const btnText = submitBtn ? submitBtn.innerHTML : '';
     if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = 'Sending…'; }
 
     let sent = false;
@@ -2050,4 +2090,21 @@
   document.getElementById('year').textContent = new Date().getFullYear();
 
   route();
+
+  // Lion preloader: stays at least 1.3 s so the leap can play, leaves once the page has loaded (3.5 s at most).
+  const preloader = document.getElementById('preloader');
+  if (preloader && document.documentElement.classList.contains('preloading')) {
+    let done = false;
+    const finish = () => {
+      if (done) return;
+      done = true;
+      try { sessionStorage.setItem('abp-visited', '1'); } catch (e) { /* private mode */ }
+      setTimeout(() => {
+        document.documentElement.classList.add('preloaded');
+        setTimeout(() => { document.documentElement.classList.remove('preloading', 'preloaded'); preloader.remove(); }, 800);
+      }, Math.max(0, 1300 - performance.now()));
+    };
+    if (document.readyState === 'complete') finish(); else window.addEventListener('load', finish);
+    setTimeout(finish, 3500);
+  } else if (preloader) preloader.remove();
 })();

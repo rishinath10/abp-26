@@ -22,6 +22,7 @@ const fsp = require('fs').promises;
 const path = require('path');
 const vm = require('vm');
 const crypto = require('crypto');
+const zlib = require('zlib');
 const express = require('express');
 const multer = require('multer');
 const smtp = require('./smtp');
@@ -37,13 +38,13 @@ const POST_TYPES = ['blog', 'event', 'exhibition'];
 
 fs.mkdirSync(UPLOAD_DIR, { recursive: true });
 
-// ---------- Site data (products, brands) from js/data.js ----------
-function loadSite() {
-  const ctx = { window: {} };
-  vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'js/data.js'), 'utf8'), ctx);
-  return ctx.window.SITE;
-}
-const SITE = loadSite();
+// ---------- Site data and page builder ----------
+// js/data.js (products, brands) and js/app.js (page builder) run here too, so every page is sent
+// fully written out: search engines and AI crawlers see the text without running JavaScript.
+const render = vm.createContext({ window: { __SSR: true }, URLSearchParams });
+vm.runInContext(fs.readFileSync(path.join(ROOT, 'js/data.js'), 'utf8'), render, { filename: 'js/data.js' });
+vm.runInContext(fs.readFileSync(path.join(ROOT, 'js/app.js'), 'utf8'), render, { filename: 'js/app.js' });
+const SITE = render.window.SITE;
 
 // ---------- Posts store ----------
 let posts = [];
@@ -96,6 +97,31 @@ function cleanPost(input) {
   return { post: p, errors };
 }
 
+// ---------- Compression and caching ----------
+const wantsGzip = (req) => /\bgzip\b/.test(req.headers['accept-encoding'] || '');
+function sendText(req, res, body, type, gz) {
+  const buf = Buffer.isBuffer(body) ? body : Buffer.from(body);
+  res.type(type).vary('Accept-Encoding');
+  if (buf.length > 1024 && wantsGzip(req)) {
+    res.set('Content-Encoding', 'gzip');
+    return res.send(gz || zlib.gzipSync(buf));
+  }
+  res.send(buf);
+}
+
+// CSS and JS files are read once at start-up and kept compressed. Pages link them as file.css?v=<hash>,
+// so browsers can keep them for a year and still get new ones as soon as a file changes.
+const ASSETS = {};
+['css', 'js'].forEach((dir) => {
+  fs.readdirSync(path.join(ROOT, dir)).filter((f) => /\.(css|js)$/.test(f)).forEach((f) => {
+    const raw = fs.readFileSync(path.join(ROOT, dir, f));
+    ASSETS[`/${dir}/${f}`] = {
+      raw, gz: zlib.gzipSync(raw, { level: 9 }), type: path.extname(f),
+      hash: crypto.createHash('md5').update(raw).digest('hex').slice(0, 10),
+    };
+  });
+});
+
 // ---------- App ----------
 const app = express();
 app.disable('x-powered-by');
@@ -110,16 +136,26 @@ app.use((req, res, next) => {
   next();
 });
 
-const staticOpts = { maxAge: '1h', index: false, dotfiles: 'deny' };
-app.use('/css', express.static(path.join(ROOT, 'css'), staticOpts));
-app.use('/js', express.static(path.join(ROOT, 'js'), staticOpts));
-app.use('/images', express.static(path.join(ROOT, 'images'), staticOpts));
-app.use('/uploads', express.static(UPLOAD_DIR, { ...staticOpts, maxAge: '30d', immutable: true }));
+// Old addresses from the previous website
+const OLD_PAGES = { '/index.html': '/', '/about.html': '/about', '/blog.html': '/events', '/contact.html': '/contact',
+  '/gallery.html': '/gallery', '/network.html': '/network', '/products.html': '/products', '/product-detail.html': '/products' };
+app.get(Object.keys(OLD_PAGES), (req, res) => res.redirect(301, OLD_PAGES[req.path]));
 
 app.get('/js/posts.js', (req, res) => {
-  res.type('application/javascript').set('Cache-Control', 'no-cache');
-  res.send(`window.SITE.posts = ${JSON.stringify(posts).replace(/</g, '\\u003c')};\n`);
+  res.set('Cache-Control', 'no-cache');
+  sendText(req, res, `window.SITE.posts = ${JSON.stringify(posts).replace(/</g, '\\u003c')};\n`, 'application/javascript');
 });
+
+app.get(/^\/(css|js)\/[\w.-]+$/, (req, res, next) => {
+  const a = ASSETS[req.path];
+  if (!a) return next();
+  res.set('Cache-Control', req.query.v === a.hash ? 'public, max-age=31536000, immutable' : 'public, max-age=3600');
+  sendText(req, res, a.raw, a.type, a.gz);
+});
+
+const staticOpts = { maxAge: '7d', index: false, dotfiles: 'deny' };
+app.use('/images', express.static(path.join(ROOT, 'images'), staticOpts));
+app.use('/uploads', express.static(UPLOAD_DIR, { ...staticOpts, maxAge: '30d', immutable: true }));
 
 // ---------- Simple per-IP rate limits ----------
 function limiter(max, windowMs) {
@@ -275,8 +311,15 @@ app.use('/api', (req, res) => res.status(404).json({ error: 'Not found' }));
 app.use('/admin', (req, res, next) => { res.set('X-Robots-Tag', 'noindex'); next(); },
   express.static(path.join(ROOT, 'admin'), { ...staticOpts, maxAge: 0, index: 'index.html' }));
 
-// ---------- Search engines ----------
-const absolute = (p) => `${SITE_URL || ''}${p}`;
+// ---------- Search engines and AI assistants ----------
+const C = SITE.company;
+const baseUrl = (req) => SITE_URL || `${req.protocol}://${req.get('host')}`;
+const imgPath = (src) => (src ? (src.startsWith('/') ? src : `/${src}`) : '');
+const productTitle = (p) => render.window.renderRoute(`/product/${p.slug}`).title.replace(/ \| Asia Big Power$/, '');
+const postDate = (p) => p.endDate || p.date;
+const sortedPosts = () => posts.slice().sort((x, y) => (x.date < y.date ? 1 : -1));
+const plainText = (body) => String(body || '').replace(/!\[[^\]]*\]\([^)]*\)/g, '').replace(/^## /gm, '').replace(/\s+/g, ' ').trim();
+
 function sitePaths() {
   return [
     '/', '/products', '/about', '/network', '/partners', '/events', '/gallery', '/contact',
@@ -287,71 +330,221 @@ function sitePaths() {
   ];
 }
 app.get('/robots.txt', (req, res) => {
-  res.type('text/plain').send(`User-agent: *\nDisallow: /admin\nDisallow: /api/\n${SITE_URL ? `Sitemap: ${SITE_URL}/sitemap.xml\n` : ''}`);
+  res.type('text/plain').send(`User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api/\n\nSitemap: ${baseUrl(req)}/sitemap.xml\n`);
 });
 app.get('/sitemap.xml', (req, res) => {
-  const base = SITE_URL || `${req.protocol}://${req.get('host')}`;
-  const urls = sitePaths().map((p) => `  <url><loc>${base}${p}</loc></url>`).join('\n');
+  const base = baseUrl(req);
+  const lastmod = Object.assign({}, ...posts.map((p) => ({ [`/events/${p.slug}`]: p.date })));
+  const urls = sitePaths().map((p) => `  <url><loc>${base}${p}</loc>${lastmod[p] ? `<lastmod>${lastmod[p]}</lastmod>` : ''}</url>`).join('\n');
   res.type('application/xml').send(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`);
+});
+
+// A plain-text summary of the company and site for AI assistants (llmstxt.org).
+app.get('/llms.txt', (req, res) => {
+  const b = baseUrl(req);
+  const lines = [
+    `# ${C.name}`, '',
+    `> ${C.name} is a Malaysian beverage manufacturer founded in ${C.founded}, based in Seri Kembangan, Selangor. `
+      + `It makes ${SITE.brands.map((x) => x.name).join(', ')} drinks: energy, honey, isotonic and vitamin drinks in cans. `
+      + `The factory is JAKIM Halal certified, and the drinks are sold across Malaysia and exported to ${SITE.countries.length - 1} markets.`, '',
+    '## Company facts', '',
+    `- Legal name: ${C.name}`,
+    `- Founded: ${C.founded}`,
+    `- Address: ${C.address}`,
+    `- Phone: ${C.phone}`,
+    `- Email: ${C.email}`,
+    `- Vision: ${C.vision}`,
+    `- Mission: ${C.mission}`,
+    `- Markets: ${SITE.countries.join(', ')}`,
+    `- Certificates: ${SITE.trade.certificates.map((x) => `${x.name} (${x.detail})`).join('; ')}`,
+    ...SITE.awards.map((a) => `- Award: ${a.title}. ${a.text}`), '',
+    '## Main pages', '',
+    `- [About us](${b}/about): history, vision, mission and awards`,
+    `- [Our drinks](${b}/products): all ${SITE.products.length} drinks`,
+    `- [Distributors & export](${b}/partners): how to become a distributor in Malaysia or an importer abroad`,
+    `- [Global network](${b}/network): export markets`,
+    `- [Events & news](${b}/events): exhibitions, sponsorships and company news`,
+    `- [Contact](${b}/contact): address, phone, email and enquiry form`, '',
+    '## Brands', '',
+    ...SITE.brands.map((x) => `- [${x.name}](${b}/products/brand/${x.id}): ${x.blurb || ''}`), '',
+    '## Drinks', '',
+    ...SITE.products.map((p) => `- [${productTitle(p)}](${b}/product/${p.slug}): ${p.shortDesc || p.description}${p.halal ? ' Halal.' : ''}${p.healthierChoice ? ' Healthier Choice logo.' : ''}`), '',
+    '## Events & news', '',
+    ...sortedPosts().map((p) => `- [${p.title}](${b}/events/${p.slug}) (${p.date}${p.endDate && p.endDate !== p.date ? ` to ${p.endDate}` : ''}): ${p.excerpt || ''}`), '',
+    '## Frequently asked questions', '',
+    ...SITE.faqs.map((f) => `- **${f.q}** ${f.a}`), '',
+  ];
+  res.set('Cache-Control', 'public, max-age=3600');
+  sendText(req, res, lines.join('\n'), 'text/plain; charset=utf-8');
 });
 
 // ---------- Pages ----------
 const escHtml = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const TITLES = {
-  products: ['Our Drinks', 'Energy, honey, isotonic and vitamin drinks from Big Power, Tiger Power, All Wiins, Big Bee and Spoti Boost.'],
-  about: ['About Us', 'Asia Big Power Sdn Bhd has made drinks in Malaysia since 2000.'],
-  network: ['Global Network', 'Big Power drinks are sold across Malaysia and exported to 11 markets.'],
-  partners: ['Distributors & Export', 'Become a Big Power distributor in Malaysia or an importer abroad. Trade specs, certificates and enquiry form.'],
-  events: ['Events & News', 'Exhibitions, events and news from Asia Big Power.'],
-  blog: ['Events & News', 'Exhibitions, events and news from Asia Big Power.'],
-  gallery: ['Gallery', 'Photos of Asia Big Power drinks and brands.'],
-  contact: ['Contact Us', 'Contact Asia Big Power Sdn Bhd in Seri Kembangan, Selangor.'],
+const DEFAULT_DESCRIPTION = `${C.name} is a Malaysian beverage manufacturer founded in ${C.founded}, making Big Power, Tiger Power, All Wiins, Big Bee and Spoti Boost drinks. JAKIM Halal certified.`;
+const DESCRIPTIONS = {
+  products: 'Energy, honey, isotonic and vitamin drinks from Big Power, Tiger Power, All Wiins, Big Bee and Spoti Boost.',
+  about: `${C.name} has made drinks in Seri Kembangan, Malaysia since ${C.founded}. Our story, vision, mission and awards.`,
+  network: `Big Power drinks are sold across Malaysia and exported to ${SITE.countries.length - 1} markets.`,
+  partners: 'Become a Big Power distributor in Malaysia or an importer abroad. Trade specs, certificates and enquiry form.',
+  events: 'Exhibitions, events and news from Asia Big Power.',
+  blog: 'Exhibitions, events and news from Asia Big Power.',
+  gallery: 'Photos of Asia Big Power drinks and brands.',
+  contact: `Contact ${C.name} in Seri Kembangan, Selangor: ${C.phone}, ${C.email}.`,
 };
+const SECTION_NAMES = { products: 'Our Drinks', about: 'About Us', network: 'Global Network', partners: 'Distributors & Export', events: 'Events & News', blog: 'Events & News', gallery: 'Gallery', contact: 'Contact Us' };
 
-// Works out the title, description and preview image for a page, or null if the page does not exist.
-function pageMeta(parts) {
+// Description, preview image and structured data (schema.org JSON-LD) for a page.
+function pageInfo(parts, base) {
   const [a, b, c] = parts;
-  if (!a) return {};
+  const url = (p) => `${base}${p}`;
+  const org = { '@id': `${base}/#organization` };
+  const crumbs = [['Home', '/']];
+  const graph = [];
+  let description = DEFAULT_DESCRIPTION;
+  let image = '/images/hero-can.webp';
+  let type = 'website';
+  if (a && SECTION_NAMES[a]) crumbs.push([SECTION_NAMES[a], a === 'blog' ? '/events' : `/${a}`]);
+  if (a && DESCRIPTIONS[a]) description = DESCRIPTIONS[a];
+
+  const productNode = (p) => {
+    const br = SITE.brands.find((x) => x.id === p.brand);
+    const cat = SITE.categories.find((x) => x.id === p.category);
+    return {
+      '@type': 'Product', '@id': url(`/product/${p.slug}#product`), name: productTitle(p), url: url(`/product/${p.slug}`),
+      image: url(imgPath(p.image)), description: p.description, category: cat ? cat.name : p.type,
+      brand: br ? { '@type': 'Brand', name: br.name } : undefined, manufacturer: org,
+      size: p.volume, countryOfOrigin: { '@type': 'Country', name: 'Malaysia' },
+      additionalProperty: [
+        p.halal && { '@type': 'PropertyValue', name: 'Halal certification', value: 'JAKIM Halal (MS 1500)' },
+        p.healthierChoice && { '@type': 'PropertyValue', name: 'Healthier Choice', value: 'Healthier Choice logo, Ministry of Health Malaysia' },
+      ].filter(Boolean),
+    };
+  };
+  const itemList = (list) => ({ '@type': 'ItemList', itemListElement: list.map((p, i) => ({ '@type': 'ListItem', position: i + 1, url: url(`/product/${p.slug}`), name: productTitle(p) })) });
+
   if (a === 'product') {
     const p = SITE.products.find((x) => x.slug === b);
-    return p && !c ? { title: p.name, description: p.shortDesc || p.description, image: p.image } : null;
-  }
-  if ((a === 'events' || a === 'blog') && b) {
+    if (p) {
+      const br = SITE.brands.find((x) => x.id === p.brand);
+      if (br) crumbs.push([br.name, `/products/brand/${br.id}`]);
+      crumbs.push([productTitle(p), `/product/${p.slug}`]);
+      description = p.shortDesc || p.description; image = p.image;
+      graph.push(productNode(p));
+    }
+  } else if ((a === 'events' || a === 'blog') && b) {
     const p = posts.find((x) => x.slug === b);
-    return p && !c ? { title: p.title, description: p.excerpt, image: p.image, type: 'article' } : null;
-  }
-  if (a === 'products' && b === 'brand') {
+    if (p) {
+      crumbs.push([p.title, `/events/${p.slug}`]);
+      description = p.excerpt || description; image = p.image || image; type = 'article';
+      const images = [p.image].concat((p.gallery || []).map((g) => g.src)).filter(Boolean).map((s) => url(imgPath(s)));
+      const article = {
+        '@type': p.type === 'blog' ? 'BlogPosting' : 'NewsArticle', '@id': url(`/events/${p.slug}#article`),
+        headline: p.title, description: p.excerpt, image: images, datePublished: p.date,
+        articleBody: plainText(p.body).slice(0, 5000), author: org, publisher: org, mainEntityOfPage: url(`/events/${p.slug}`),
+      };
+      graph.push(article);
+      if (p.type === 'event' || p.type === 'exhibition') {
+        const where = [p.venue, p.location].filter(Boolean).join(', ');
+        graph.push({
+          '@type': p.type === 'exhibition' ? 'ExhibitionEvent' : 'Event', name: p.title, description: p.excerpt,
+          startDate: p.date, endDate: p.endDate || p.date, image: images.slice(0, 3),
+          eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode', eventStatus: 'https://schema.org/EventScheduled',
+          location: where ? { '@type': 'Place', name: p.venue || p.location, address: where } : undefined,
+          url: url(`/events/${p.slug}`),
+        });
+        article.about = { '@type': 'Event', name: p.title, startDate: p.date };
+      }
+    }
+  } else if (a === 'products' && b === 'brand') {
     const br = SITE.brands.find((x) => x.id === c);
-    return br && parts.length === 3 ? { title: br.name, description: br.blurb, image: br.logo } : null;
-  }
-  if (a === 'products' && b) {
+    if (br) {
+      crumbs.push([br.name, `/products/brand/${br.id}`]);
+      description = br.blurb || description; image = br.logo || image;
+      graph.push(Object.assign({ '@type': 'Brand', name: br.name, description: br.blurb, logo: br.logo ? url(imgPath(br.logo)) : undefined }),
+        itemList(SITE.products.filter((p) => p.brand === br.id)));
+    }
+  } else if (a === 'products' && b) {
     const cat = SITE.categories.find((x) => x.id === b);
-    return cat && !c ? { title: cat.name, description: cat.blurb || TITLES.products[1] } : null;
+    if (cat) {
+      crumbs.push([cat.name, `/products/${cat.id}`]);
+      description = cat.blurb || description;
+      graph.push(itemList(SITE.products.filter((p) => p.category === cat.id)));
+    }
+  } else if (a === 'products') {
+    graph.push(itemList(SITE.products));
   }
-  if (TITLES[a] && !b) return { title: TITLES[a][0], description: TITLES[a][1] };
-  return null;
+  if (!a || a === 'contact') {
+    graph.push({ '@type': 'FAQPage', mainEntity: SITE.faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) });
+  }
+  if (a === 'about' || a === 'contact') graph.push({ '@type': a === 'about' ? 'AboutPage' : 'ContactPage', url: url(`/${a}`), about: org });
+  if (crumbs.length > 1) {
+    graph.push({ '@type': 'BreadcrumbList', itemListElement: crumbs.map(([name, p], i) => ({ '@type': 'ListItem', position: i + 1, name, item: url(p) })) });
+  }
+  return { description, image, type, graph };
 }
 
+// The company, on every page.
+function orgNodes(base) {
+  const postal = /(\d{5})\s+([^,]+)/.exec(C.address) || [];
+  return [{
+    '@type': 'Organization', '@id': `${base}/#organization`, name: C.name, alternateName: ['Asia Big Power', 'Big Power'],
+    url: `${base}/`, logo: `${base}/images/logo.webp`, image: `${base}/images/hero-can.webp`,
+    description: DEFAULT_DESCRIPTION, foundingDate: String(C.founded), email: C.email, telephone: C.phone,
+    address: { '@type': 'PostalAddress', streetAddress: '7, Jalan Desa Serdang 3, Desa Serdang', postalCode: postal[1], addressLocality: postal[2], addressRegion: 'Selangor', addressCountry: 'MY' },
+    contactPoint: [{ '@type': 'ContactPoint', telephone: C.phone, email: C.email, contactType: 'sales', areaServed: 'Worldwide', availableLanguage: ['English', 'Malay'] }],
+    brand: SITE.brands.map((b) => ({ '@type': 'Brand', name: b.name })),
+    award: SITE.awards.map((a) => `${a.title}: ${a.text}`),
+    areaServed: SITE.countries.map((n) => ({ '@type': 'Country', name: n.replace(/\s*\(.*\)$/, '') })),
+    knowsAbout: ['Energy drinks', 'Honey drinks', 'Isotonic drinks', 'Vitamin drinks', 'Halal beverage manufacturing', 'Beverage export'],
+  }, {
+    '@type': 'WebSite', '@id': `${base}/#website`, url: `${base}/`, name: 'Asia Big Power', publisher: { '@id': `${base}/#organization` }, inLanguage: 'en',
+  }];
+}
+
+const INDEX_HTML = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8')
+  .replace(/(href|src)="\/?((?:css|js)\/[\w.-]+\.(?:css|js))"/g, (m, attr, file) => {
+    const a = ASSETS[`/${file}`];
+    return a ? `${attr}="/${file}?v=${a.hash}"` : `${attr}="/${file}"`;
+  })
+  .replace('<li id="footer-address" class="leading-relaxed"></li>', `<li id="footer-address" class="leading-relaxed">${escHtml(C.address)}</li>`)
+  .replace('<a id="footer-phone" class="footer-link font-semibold text-navy-950"></a>', `<a id="footer-phone" href="${escHtml(C.phoneHref)}" class="footer-link font-semibold text-navy-950">${escHtml(C.phone)}</a>`)
+  .replace('<a id="footer-email" class="footer-link font-semibold text-amber-700"></a>', `<a id="footer-email" href="mailto:${escHtml(C.email)}" class="footer-link font-semibold text-amber-700">${escHtml(C.email)}</a>`);
+
 app.get('*', (req, res) => {
-  const parts = req.path.split('/').filter(Boolean).map((s) => { try { return decodeURIComponent(s); } catch { return s; } });
-  const meta = pageMeta(parts);
-  let html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
-  if (!meta) res.status(404);
-  const m = meta || {};
-  const title = m.title ? `${m.title} | Asia Big Power` : 'Asia Big Power Sdn Bhd | Premium Malaysian Beverages';
-  const description = m.description || 'Asia Big Power Sdn Bhd is a Malaysian beverage manufacturer established in 2000, making Big Power, Tiger Power, All Wiins, Big Bee and Spoti Boost drinks. JAKIM Halal certified.';
-  const image = absolute(m.image ? (m.image.startsWith('/') ? m.image : `/${m.image}`) : '/images/hero-can.webp');
-  const url = absolute(req.path);
-  html = html
+  const base = baseUrl(req);
+  render.window.SITE.posts = posts;
+  let page;
+  try {
+    page = render.window.renderRoute(req.path, req.url.includes('?') ? req.url.slice(req.url.indexOf('?')) : '');
+  } catch (err) {
+    console.error(new Date().toISOString(), 'Page render failed:', req.path, err && err.stack);
+    page = null; // the browser builds the page instead
+  }
+  const found = !page || page.found;
+  const info = pageInfo(page ? page.parts : [], base);
+  const title = page ? page.title : 'Asia Big Power Sdn Bhd | Premium Malaysian Beverages';
+  const image = `${base}${imgPath(info.image)}`;
+  const url = `${base}${req.path === '/' ? '/' : req.path.replace(/\/+$/, '')}`;
+  const ld = JSON.stringify({ '@context': 'https://schema.org', '@graph': orgNodes(base).concat(found ? info.graph : []) }, (k, v) => (v === undefined || (Array.isArray(v) && !v.length) ? undefined : v))
+    .replace(/</g, '\\u003c');
+  if (!found) res.status(404);
+  const html = INDEX_HTML
     .replace(/<title>[^<]*<\/title>/, `<title>${escHtml(title)}</title>`)
-    .replace(/<meta name="description" content="[^"]*" \/>/, `<meta name="description" content="${escHtml(description)}" />`)
+    .replace(/<meta name="description" content="[^"]*" \/>/, `<meta name="description" content="${escHtml(info.description)}" />`)
     .replace(/<meta property="og:title" content="[^"]*" \/>/, `<meta property="og:title" content="${escHtml(title)}" />`)
-    .replace(/<meta property="og:description" content="[^"]*" \/>/, `<meta property="og:description" content="${escHtml(description)}" />`)
+    .replace(/<meta property="og:description" content="[^"]*" \/>/, `<meta property="og:description" content="${escHtml(info.description)}" />`)
     .replace(/<meta property="og:image" content="[^"]*" \/>/, `<meta property="og:image" content="${escHtml(image)}" />
-  <meta property="og:type" content="${m.type || 'website'}" />${SITE_URL && meta ? `
+  <meta property="og:type" content="${info.type}" />
+  <meta property="og:site_name" content="Asia Big Power" />
+  <meta name="twitter:card" content="summary_large_image" />${found ? `
   <meta property="og:url" content="${escHtml(url)}" />
-  <link rel="canonical" href="${escHtml(url)}" />` : ''}${meta ? '' : '\n  <meta name="robots" content="noindex" />'}`);
-  res.set('Cache-Control', 'no-cache').type('html').send(html);
+  <link rel="canonical" href="${escHtml(url)}" />` : '\n  <meta name="robots" content="noindex" />'}
+  <script type="application/ld+json">${ld}</script>`)
+    .replace('<main id="app" class="min-h-screen" tabindex="-1"></main>', page
+      ? `<main id="app" class="min-h-screen" tabindex="-1" data-ssr="${escHtml(req.url)}"><div class="page-view">${page.html}</div></main>`
+      : '<main id="app" class="min-h-screen" tabindex="-1"></main>');
+  res.set('Cache-Control', 'no-cache');
+  sendText(req, res, html, 'html');
 });
 
 app.use((err, req, res, next) => { // eslint-disable-line no-unused-vars
