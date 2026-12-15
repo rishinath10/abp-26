@@ -39,6 +39,10 @@ function buildMessage({ from, fromName, to, replyTo, subject, text }) {
 
 function sendMail(opts, msg) {
   const port = Number(opts.port || 465);
+  // On the same machine (localhost) the certificate is issued for the public name, not "localhost",
+  // and the connection never leaves the server, so the name check is skipped only there.
+  const local = /^(localhost|127\.0\.0\.1|::1)$/i.test(opts.host);
+  const tlsExtra = local ? { rejectUnauthorized: false } : {};
   const timeoutMs = opts.timeout || 20000;
   return new Promise((resolve, reject) => {
     let socket;
@@ -81,7 +85,7 @@ function sendMail(opts, msg) {
     (async () => {
       const name = os.hostname() || 'localhost';
       if (port === 465) {
-        attach(tls.connect({ host: opts.host, port, servername: opts.host }));
+        attach(tls.connect(Object.assign({ host: opts.host, port, servername: local ? undefined : opts.host }, tlsExtra)));
       } else {
         attach(net.connect({ host: opts.host, port }));
       }
@@ -91,7 +95,7 @@ function sendMail(opts, msg) {
         await cmd('STARTTLS', ['220']);
         const plain = socket;
         plain.removeListener('data', onData);
-        attach(tls.connect({ socket: plain, servername: opts.host }));
+        attach(tls.connect(Object.assign({ socket: plain, servername: local ? undefined : opts.host }, tlsExtra)));
         ehlo = await cmd(`EHLO ${name}`, ['250']);
       }
       if (opts.user) {

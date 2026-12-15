@@ -161,7 +161,7 @@ app.post('/api/contact', limiter(6, 10 * 60 * 1000), express.json({ limit: '20kb
     });
     res.json({ ok: true });
   } catch (err) {
-    console.error('Form email failed:', err.message);
+    console.error(new Date().toISOString(), 'Form email failed:', err.code || '', err.message);
     res.status(502).json({ error: 'Could not send right now.' });
   }
 });
