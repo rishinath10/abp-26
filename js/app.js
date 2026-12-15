@@ -368,106 +368,152 @@
       </div>
     </section>
 
-    <!-- Kinetic Expanding Drink Worlds -->
+    <!-- World Switcher Bar + Interactive Stage & Flavor Dock -->
     <section id="drinks-worlds" class="bg-navy-950 text-white py-24 relative overflow-hidden">
       <div class="absolute inset-0 bg-[radial-gradient(circle_at_50%_0%,rgba(250,204,21,0.08),transparent_55%)] pointer-events-none"></div>
       <div class="max-w-7xl mx-auto px-6 relative">
-        <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12 reveal">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10 reveal">
           <div>
             ${eyebrow('Our Drinks', true)}
             <h2 class="font-display font-black text-4xl sm:text-5xl tracking-tight mt-2 text-white">Engineered for performance,<br class="hidden sm:block" /> taste and vitality.</h2>
           </div>
-          <div class="flex flex-wrap items-center gap-4">
-            <div class="flex lg:hidden items-center gap-1.5 bg-white/5 border border-white/10 rounded-full p-1" role="tablist" aria-label="Drink categories">
-              ${S.categories.map((c, idx) => `
-                <button type="button" data-world-tab="${c.id}" class="world-tab px-3.5 py-1.5 rounded-full text-xs font-bold transition ${idx === 0 ? 'is-active' : ''}">${c.id === 'isotonic' ? 'Isotonic' : c.name.replace(' Drinks', '')}</button>
-              `).join('')}
-            </div>
-            <a href="#/products" class="text-sm font-bold uppercase tracking-wider text-gold-400 hover:text-gold-300 transition">View all ${S.products.length} drinks →</a>
-          </div>
+          <a href="#/products" class="text-sm font-bold uppercase tracking-wider text-gold-400 hover:text-gold-300 transition shrink-0">View all ${S.products.length} drinks →</a>
         </div>
 
-        <div id="worlds-stage" class="worlds-stage flex flex-col lg:flex-row gap-4">
-          ${[
+        ${(() => {
+          const worlds = [
             {
-              id: 'energy', num: '01',
-              tagline: 'Explosive Focus & Endurance',
+              id: 'energy', num: '01', tagline: 'Explosive Focus & Endurance',
               pills: ['Taurine & B-Vitamins', 'Clean Kick', 'Halal Certified'],
-              lead: { slug: 'big-power', name: 'Big Power', img: 'images/hero/hero-splash-big-power.webp' },
-              left: { slug: 'big-power-coffee', name: 'Big Power Coffee', img: 'images/products/big-power-coffee.webp' },
-              right: { slug: 'tiger-power-325', name: 'Tiger Power 325ml', img: 'images/products/tiger-power-325.webp' },
+              scene: 'images/brands/scenes/big-power.webp', light: false,
+              wrapCls: 'bg-[#09193d] text-white border border-blue-400/25',
+              scrim: 'bg-gradient-to-r from-[#091b42]/88 via-[#102963]/58 to-transparent',
+              kickerCls: 'text-gold-300', pillCls: 'bg-white/10 border-white/20 text-white',
+              primaryBtn: 'bg-gold-400 hover:bg-gold-300 text-navy-950',
+              secondaryBtn: 'bg-white/12 hover:bg-white/22 text-white border border-white/25',
+              dockBg: 'border-white/15', chipIdle: 'bg-white/8 border-white/15 text-white hover:bg-white/15',
             },
             {
-              id: 'honey', num: '02',
-              tagline: 'Natural Golden Refreshment',
-              pills: ['Pure Honey Goodness', 'Crisp & Soothing', 'Healthier Choice'],
-              lead: { slug: 'big-bee-honey', name: 'Big Bee Honey', img: 'images/hero/hero-splash-big-bee.webp' },
-              left: { slug: 'big-bee-pineapple', name: 'Big Bee Pineapple', img: 'images/products/big-bee-pineapple.webp' },
-              right: { slug: 'big-bee-aloe-vera', name: 'Big Bee Aloe Vera', img: 'images/products/big-bee-aloe-vera.webp' },
+              id: 'honey', num: '02', tagline: 'Pure Honey · Golden Fun',
+              pills: ['Pure Honey Nectar', 'Botanical Blends', 'Healthier Choice'],
+              scene: 'images/brands/scenes/big-bee.webp', light: true,
+              wrapCls: 'bg-[#FFFDF5] text-slate-900 border border-amber-300/60',
+              scrim: 'bg-gradient-to-r from-[#FFFDF5]/95 via-[#FEF3C7]/82 to-transparent',
+              kickerCls: 'text-amber-700', pillCls: 'bg-white/85 border-amber-300/70 text-amber-950',
+              primaryBtn: 'bg-amber-500 hover:bg-amber-400 text-white',
+              secondaryBtn: 'bg-white/90 hover:bg-white text-slate-900 border border-amber-300',
+              dockBg: 'border-amber-200/80', chipIdle: 'bg-white/75 border-amber-200/80 text-slate-900 hover:bg-white',
             },
             {
-              id: 'isotonic', num: '03',
-              tagline: 'Rapid Hydration & Vitamin C',
-              pills: ['Electrolyte Recovery', '1000mg Vitamin C', 'Lower in Sugar'],
-              lead: { slug: 'spoti-vitamin-c-orange', name: 'Spoti Vit C Orange', img: 'images/hero/hero-splash-spoti-orange.webp' },
-              left: { slug: 'spoti-isotonic', name: 'Spoti Isotonic', img: 'images/products/spoti-isotonic.webp' },
-              right: { slug: 'spoti-mint-lemon', name: 'Spoti Mint & Lemon', img: 'images/products/spoti-mint-lemon.webp' },
+              id: 'isotonic', num: '03', tagline: 'Icy Cold Hydration & Vitamin C',
+              pills: ['Electrolyte Recovery', 'Mint, Lemon & Orange', 'Lower in Sugar'],
+              scene: 'images/brands/scenes/spoti-boost.webp', light: true,
+              wrapCls: 'bg-[#F0F9FF] text-navy-950 border border-sky-300/60',
+              scrim: 'bg-gradient-to-r from-[#F0F9FF]/96 via-[#E0F2FE]/86 to-transparent',
+              kickerCls: 'text-sky-700', pillCls: 'bg-white/85 border-sky-300/70 text-sky-950',
+              primaryBtn: 'bg-sky-950 hover:bg-sky-800 text-cyan-200',
+              secondaryBtn: 'bg-white/90 hover:bg-white text-sky-950 border border-sky-300',
+              dockBg: 'border-sky-200/80', chipIdle: 'bg-white/80 border-sky-200/80 text-navy-950 hover:bg-white',
             },
-          ].map((w, idx) => {
+          ];
+          const switchTabs = worlds.map((w, idx) => {
             const c = cat(w.id);
-            const count = S.products.filter((p) => p.category === w.id).length;
-            const active = idx === 0;
+            const list = S.products.filter((p) => p.category === w.id);
+            const lead = list[0];
             return `
-            <div class="world-panel world-${w.id} ${active ? 'is-active' : ''}" data-world="${w.id}" tabindex="0" role="region" aria-label="${c.name}">
-              <div class="world-fx" aria-hidden="true"></div>
-              <div class="world-glow" aria-hidden="true"></div>
-
-              <!-- Collapsed spine view (desktop) -->
-              <div class="world-spine">
-                <span class="font-display font-black text-xs tracking-[0.25em] text-white/55">${w.num}</span>
-                <span class="world-spine-title font-display font-black text-2xl tracking-tight text-white">${c.name}</span>
-                <span class="px-3 py-1 rounded-full bg-white/10 border border-white/15 text-[10px] font-bold uppercase tracking-wider text-white/85">${count} Drinks</span>
+            <button type="button" role="tab" aria-selected="${idx === 0 ? 'true' : 'false'}" data-world-tab="${w.id}"
+                    class="world-switch-btn ${idx === 0 ? 'is-active' : ''} flex items-center justify-between gap-3 p-4 sm:p-5 rounded-2xl bg-white/[0.06] border border-white/15 text-left text-white cursor-pointer">
+              <div class="min-w-0">
+                <div class="flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-[0.2em] opacity-75">
+                  <span>${w.num}</span>
+                  <span aria-hidden="true">·</span>
+                  <span>${list.length} Drinks</span>
+                </div>
+                <p class="font-display font-black text-lg sm:text-xl tracking-tight mt-1 truncate">${esc(c.name)}</p>
+                <p class="world-switch-sub text-xs text-slate-300 mt-0.5 truncate">${esc(w.tagline)}</p>
               </div>
+              <img src="${splashSrc(lead)}" alt="" class="h-14 w-auto object-contain shrink-0" />
+            </button>`;
+          }).join('');
 
-              <!-- Expanded full-stage view -->
-              <div class="world-body">
-                <div class="world-info">
-                  <div class="inline-flex items-center gap-2.5">
-                    <span class="font-display font-black text-xs tracking-[0.25em] text-gold-300">${w.num}</span>
-                    <span class="w-6 h-px bg-white/30"></span>
-                    <span class="text-xs font-bold uppercase tracking-[0.18em] text-white/75">${w.tagline}</span>
+          const panes = worlds.map((w, idx) => {
+            const c = cat(w.id);
+            const list = S.products.filter((p) => p.category === w.id);
+            const lead = list[0];
+            const sp = splashProfile(lead);
+            const isEnergy = w.id === 'energy';
+            return `
+            <div class="world-stage-pane ${idx === 0 ? 'is-active' : ''} relative rounded-3xl overflow-hidden shadow-2xl ${w.wrapCls}" data-world-pane="${w.id}">
+              <img src="${w.scene}" alt="" aria-hidden="true" class="absolute inset-0 w-full h-full object-cover ${isEnergy ? 'object-right opacity-95' : 'opacity-90'} pointer-events-none select-none" />
+              <div class="absolute inset-0 ${w.scrim} pointer-events-none" aria-hidden="true"></div>
+
+              <div class="relative z-10 p-6 sm:p-10 lg:p-12">
+                <div class="grid lg:grid-cols-12 gap-6 lg:gap-8 items-center">
+                  <div class="${isEnergy ? 'lg:col-span-5' : 'lg:col-span-6'} space-y-5">
+                    <div class="inline-flex items-center gap-2.5">
+                      <span class="font-display font-black text-xs tracking-[0.22em] ${w.kickerCls}">${w.num}</span>
+                      <span class="w-6 h-px ${w.light ? 'bg-slate-400/60' : 'bg-white/30'}"></span>
+                      <span class="text-xs font-extrabold uppercase tracking-[0.18em] ${w.kickerCls}">${esc(w.tagline)}</span>
+                    </div>
+                    <h3 class="font-display font-black text-3xl sm:text-5xl tracking-tight leading-tight">${esc(c.name)}</h3>
+                    <p class="${w.light ? 'text-slate-700' : 'text-slate-100/90'} text-base sm:text-lg leading-relaxed max-w-lg">${esc(c.blurb)}</p>
+                    <div class="flex flex-wrap gap-2">
+                      ${w.pills.map((pill) => `<span class="px-3 py-1 rounded-full border text-xs font-semibold backdrop-blur-sm ${w.pillCls}">${pill}</span>`).join('')}
+                    </div>
+                    <div class="pt-2 flex flex-wrap items-center gap-3">
+                      <a data-stage-drink-link href="#/product/${lead.slug}" class="inline-flex items-center gap-2 px-6 py-3.5 rounded-full ${w.primaryBtn} font-display font-bold text-xs uppercase tracking-wider shadow-lg transition hover:-translate-y-0.5">
+                        View <span data-stage-drink-btn>${esc(lead.name)}</span> →
+                      </a>
+                      <a href="#/products/${w.id}" class="inline-flex items-center gap-2 px-6 py-3.5 rounded-full ${w.secondaryBtn} font-display font-bold text-xs uppercase tracking-wider backdrop-blur-md transition">
+                        Explore ${list.length} Drinks →
+                      </a>
+                    </div>
                   </div>
-                  <h3 class="font-display font-black text-3xl sm:text-4xl text-white tracking-tight mt-3">${c.name}</h3>
-                  <p class="text-slate-200/90 text-sm sm:text-base leading-relaxed mt-3 max-w-md">${c.blurb}</p>
-                  <div class="flex flex-wrap gap-2 mt-5">
-                    ${w.pills.map((pill) => `<span class="px-3 py-1 rounded-full bg-white/10 border border-white/15 text-[11px] font-semibold text-white/95 backdrop-blur-sm">${pill}</span>`).join('')}
-                  </div>
-                  <div class="mt-7 flex flex-wrap items-center gap-4">
-                    <a href="#/products/${w.id}" class="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-gold-400 hover:bg-gold-300 text-navy-950 font-display font-bold text-xs uppercase tracking-wider shadow-xl shadow-black/25 transition hover:-translate-y-0.5">
-                      Explore ${count} Drinks →
+
+                  <div class="${isEnergy ? 'lg:col-span-3 lg:self-end' : 'lg:col-span-6'} flex flex-col items-center justify-center relative py-2">
+                    <a data-stage-can-link href="#/product/${lead.slug}" class="group relative flex items-center justify-center">
+                      <img data-stage-hero-img src="${splashSrc(lead)}" alt="${esc(lead.name)}" class="${isEnergy ? 'h-[205px] sm:h-[230px]' : 'h-[260px] sm:h-[320px]'} w-auto object-contain ${w.light ? 'can-shadow-glass' : 'can-shadow'} transition duration-300 group-hover:scale-105" />
                     </a>
+                    <div class="mt-2 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full ${w.light ? 'bg-white/90 border border-slate-200 text-navy-950' : 'bg-navy-950/75 border border-white/20 text-white'} shadow-sm backdrop-blur-md text-xs font-bold">
+                      <span data-stage-hero-name>${esc(lead.name)}</span>
+                      <span class="opacity-50" aria-hidden="true">·</span>
+                      <span data-stage-hero-vol class="${w.kickerCls}">${lead.volume}</span>
+                    </div>
                   </div>
+                  ${isEnergy ? '<div class="hidden lg:block lg:col-span-4" aria-hidden="true"></div>' : ''}
                 </div>
 
-                <!-- Kinetic Can Constellation (fanned out smoothly in 3D space) -->
-                <div class="world-cans">
-                  <a href="#/product/${w.left.slug}" class="world-can world-can-left" aria-label="${esc(w.left.name)}">
-                    <img src="${w.left.img}" alt="${esc(w.left.name)}" loading="lazy" />
-                    <span class="world-can-tag">${esc(w.left.name)}</span>
-                  </a>
-                  <a href="#/product/${w.right.slug}" class="world-can world-can-right" aria-label="${esc(w.right.name)}">
-                    <img src="${w.right.img}" alt="${esc(w.right.name)}" loading="lazy" />
-                    <span class="world-can-tag">${esc(w.right.name)}</span>
-                  </a>
-                  <a href="#/product/${w.lead.slug}" class="world-can world-can-lead" aria-label="${esc(w.lead.name)}">
-                    <img src="${w.lead.img}" alt="${esc(w.lead.name)}" loading="lazy" />
-                    <span class="world-can-tag">${esc(w.lead.name)}</span>
-                  </a>
+                <!-- Live Flavor Dock: One-click access to every drink inside this category -->
+                <div class="mt-8 pt-6 border-t ${w.dockBg}">
+                  <p class="text-[11px] font-extrabold uppercase tracking-[0.2em] ${w.light ? 'text-slate-500' : 'text-slate-300/85'} mb-3">
+                    Quick Flavor Preview · Click a drink to inspect (${list.length} Available)
+                  </p>
+                  <div class="grid grid-cols-2 sm:grid-cols-3 ${list.length === 4 ? 'lg:grid-cols-4' : 'lg:grid-cols-6'} gap-2.5">
+                    ${list.map((p, pIdx) => `
+                      <button type="button"
+                              data-flavor-pick="${p.slug}"
+                              data-hero-src="${splashSrc(p)}"
+                              data-name="${esc(p.name)}"
+                              data-vol="${p.volume}"
+                              data-href="#/product/${p.slug}"
+                              class="world-flavor-chip ${pIdx === 0 ? 'is-active' : ''} flex items-center gap-2.5 p-2.5 rounded-2xl border backdrop-blur-md transition text-left cursor-pointer ${w.chipIdle}">
+                        <img src="${p.image}" alt="" loading="lazy" class="h-11 w-auto object-contain shrink-0" />
+                        <div class="min-w-0">
+                          <p class="font-display font-bold text-xs leading-tight truncate">${esc(p.name.replace('Big Bee ', '').replace('Spoti Boost ', ''))}</p>
+                          <p class="text-[10px] font-semibold opacity-75 mt-0.5">${p.volume}</p>
+                        </div>
+                      </button>
+                    `).join('')}
+                  </div>
                 </div>
               </div>
             </div>`;
-          }).join('')}
-        </div>
+          }).join('');
+
+          return `
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5 mb-5" role="tablist" aria-label="Drink categories">${switchTabs}</div>
+            <div id="worlds-stage">${panes}</div>`;
+        })()}
       </div>
     </section>
 
@@ -1673,30 +1719,51 @@
   function wireCategoryWorlds() {
     const stage = document.getElementById('worlds-stage');
     if (!stage) return () => {};
-    const panels = [...stage.querySelectorAll('.world-panel')];
     const tabs = [...document.querySelectorAll('[data-world-tab]')];
-    let activeId = panels[0]?.dataset.world || 'energy';
+    const panes = [...stage.querySelectorAll('[data-world-pane]')];
+    let activeId = tabs[0]?.dataset.worldTab || 'energy';
 
-    const activate = (id) => {
+    const activateCategory = (id) => {
       if (!id || id === activeId) return;
       activeId = id;
-      panels.forEach((p) => p.classList.toggle('is-active', p.dataset.world === id));
-      tabs.forEach((t) => t.classList.toggle('is-active', t.dataset.worldTab === id));
+      tabs.forEach((t) => {
+        const on = t.dataset.worldTab === id;
+        t.classList.toggle('is-active', on);
+        t.setAttribute('aria-selected', on ? 'true' : 'false');
+      });
+      panes.forEach((p) => p.classList.toggle('is-active', p.dataset.worldPane === id));
     };
 
-    panels.forEach((p) => {
-      p.addEventListener('pointerenter', (e) => {
-        if (e.pointerType === 'mouse') activate(p.dataset.world);
+    tabs.forEach((t) => t.addEventListener('click', () => activateCategory(t.dataset.worldTab)));
+
+    panes.forEach((pane) => {
+      const heroImg = pane.querySelector('[data-stage-hero-img]');
+      const heroName = pane.querySelector('[data-stage-hero-name]');
+      const heroVol = pane.querySelector('[data-stage-hero-vol]');
+      const canLink = pane.querySelector('[data-stage-can-link]');
+      const drinkLink = pane.querySelector('[data-stage-drink-link]');
+      const drinkBtn = pane.querySelector('[data-stage-drink-btn]');
+      const chips = [...pane.querySelectorAll('[data-flavor-pick]')];
+
+      const pickFlavor = (chip) => {
+        chips.forEach((c) => c.classList.toggle('is-active', c === chip));
+        const { heroSrc, name, vol, href } = chip.dataset;
+        if (heroImg && heroSrc) { heroImg.src = heroSrc; heroImg.alt = name; }
+        if (heroName) heroName.textContent = name;
+        if (heroVol) heroVol.textContent = vol;
+        if (canLink) canLink.href = href;
+        if (drinkLink) drinkLink.href = href;
+        if (drinkBtn) drinkBtn.textContent = name;
+      };
+
+      chips.forEach((chip) => {
+        chip.addEventListener('click', () => pickFlavor(chip));
+        chip.addEventListener('pointerenter', (e) => {
+          if (e.pointerType === 'mouse') pickFlavor(chip);
+        });
       });
-      p.addEventListener('click', (e) => {
-        if (e.target.closest('a') && p.classList.contains('is-active')) return;
-        e.preventDefault();
-        activate(p.dataset.world);
-      });
-      p.addEventListener('focus', () => activate(p.dataset.world));
     });
 
-    tabs.forEach((t) => t.addEventListener('click', () => activate(t.dataset.worldTab)));
     return () => {};
   }
 
