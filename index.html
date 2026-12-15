@@ -56,45 +56,39 @@
 <body class="font-sans antialiased selection:bg-gold-400 selection:text-navy-950">
 
   <!-- ==================== FLOATING GLASS NAVBAR ==================== -->
-  <header class="fixed top-4 inset-x-0 z-50 px-4">
-    <nav class="glass-pill max-w-6xl mx-auto rounded-full pl-3 pr-3 sm:pl-4 py-2 flex items-center justify-between gap-3">
-      <a href="#/" class="flex items-center gap-3 shrink-0" aria-label="Asia Big Power home">
-        <span class="bg-white rounded-full px-3 py-1.5 flex items-center shadow-lg shadow-gold-400/20">
-          <img src="images/logo.webp" alt="Big Power" class="h-6 sm:h-7 w-auto" />
-        </span>
-        <span class="hidden lg:block leading-none">
-          <span class="font-display font-extrabold tracking-tight text-white text-sm block">ASIA BIG POWER</span>
-          <span class="text-[10px] tracking-[0.2em] text-gold-400 uppercase font-semibold">Sdn Bhd</span>
-        </span>
+  <header class="fixed top-3 inset-x-0 z-50 px-4">
+    <nav class="glass-pill max-w-4xl mx-auto rounded-full pl-3 pr-2 py-1.5 flex items-center justify-between gap-2">
+      <a href="#/" class="flex items-center shrink-0 pl-1.5" aria-label="Asia Big Power home">
+        <img src="images/logo.webp" alt="Big Power" class="h-7 w-auto" />
       </a>
 
-      <div id="nav-links" class="hidden md:flex items-center gap-0.5 bg-white/5 rounded-full p-1 border border-white/10">
+      <div id="nav-links" class="hidden md:flex items-center gap-0.5 bg-navy-950/10 rounded-full p-0.5 border border-navy-950/10">
         <a href="#/" data-nav="home" class="nav-link">Home</a>
         <a href="#/products" data-nav="products" class="nav-link">Products</a>
         <a href="#/about" data-nav="about" class="nav-link">About</a>
         <a href="#/network" data-nav="network" class="nav-link">Network</a>
         <a href="#/gallery" data-nav="gallery" class="nav-link">Gallery</a>
-        <a href="#/blog" data-nav="blog" class="nav-link">Blog</a>
+        <a href="#/events" data-nav="events" class="nav-link">Events</a>
       </div>
 
       <div class="flex items-center gap-2">
-        <a href="#/contact" class="hidden sm:inline-flex items-center gap-2 px-4 py-2 rounded-full bg-gold-400 hover:bg-gold-300 text-navy-950 font-display font-bold text-xs uppercase tracking-wider shadow-lg shadow-gold-400/25 transition hover:scale-105">
+        <a href="#/contact" class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-navy-950 hover:bg-navy-800 text-gold-400 font-display font-bold text-xs uppercase tracking-wider transition hover:scale-105">
           Contact Us
         </a>
-        <button id="mobile-menu-btn" class="md:hidden w-9 h-9 rounded-full bg-white/10 flex items-center justify-center text-gold-400" aria-label="Open menu" aria-expanded="false">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+        <button id="mobile-menu-btn" class="md:hidden w-9 h-9 rounded-full bg-navy-950/15 flex items-center justify-center text-navy-950" aria-label="Open menu" aria-expanded="false">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
         </button>
       </div>
     </nav>
 
-    <div id="mobile-menu" class="hidden md:hidden max-w-6xl mx-auto mt-2 glass-pill rounded-3xl p-3 grid grid-cols-2 gap-1 text-center">
+    <div id="mobile-menu" class="hidden md:hidden max-w-4xl mx-auto mt-2 glass-pill rounded-3xl p-3 grid grid-cols-2 gap-1 text-center">
       <a href="#/" class="mobile-link">Home</a>
       <a href="#/products" class="mobile-link">Products</a>
       <a href="#/about" class="mobile-link">About</a>
       <a href="#/network" class="mobile-link">Network</a>
       <a href="#/gallery" class="mobile-link">Gallery</a>
-      <a href="#/blog" class="mobile-link">Blog</a>
-      <a href="#/contact" class="mobile-link col-span-2 !bg-gold-400 !text-navy-950">Contact Us</a>
+      <a href="#/events" class="mobile-link">Events</a>
+      <a href="#/contact" class="mobile-link col-span-2 !bg-navy-950 !text-gold-400">Contact Us</a>
     </div>
   </header>
 
@@ -120,7 +114,7 @@
           <li><a href="#/about" class="footer-link">About Us</a></li>
           <li><a href="#/network" class="footer-link">Network</a></li>
           <li><a href="#/gallery" class="footer-link">Gallery</a></li>
-          <li><a href="#/blog" class="footer-link">Blog</a></li>
+          <li><a href="#/events" class="footer-link">Events &amp; News</a></li>
         </ul>
       </div>
       <div class="md:col-span-2">

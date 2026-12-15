@@ -19,17 +19,19 @@ window.SITE = {
       id: 'energy',
       name: 'Energy Drinks',
       blurb: 'Maximum kick for peak performance. Designed to keep you alert and focused.',
-      tile: 'from-red-600 via-orange-600 to-navy-950',
-      glow: 'rgba(239,68,68,0.45)',
+      tile: 'from-orange-600 via-[#7c2d12] to-[#180904]',
+      tileClass: 'tile-energy',
+      glow: 'rgba(250, 204, 21, 0.42)',
       liquid: '#FF7A1A',
-      chip: 'bg-red-100 text-red-800',
+      chip: 'bg-amber-100 text-amber-900',
     },
     {
       id: 'honey',
       name: 'Honey Drinks',
       blurb: 'Natural sweetness and soothing refreshment, packed with natural goodness.',
-      tile: 'from-gold-400 via-amber-600 to-navy-950',
-      glow: 'rgba(250,204,21,0.45)',
+      tile: 'from-[#451a03] via-[#78350f] to-[#1c0a00]',
+      tileClass: 'tile-honeycomb',
+      glow: 'rgba(251, 191, 36, 0.36)',
       liquid: '#FBBF24',
       chip: 'bg-amber-100 text-amber-800',
     },
@@ -37,9 +39,10 @@ window.SITE = {
       id: 'isotonic',
       name: 'Isotonic & Vitamin Drinks',
       blurb: 'Rehydrate and replenish electrolytes instantly. The perfect recovery companion.',
-      tile: 'from-cyan-500 via-blue-700 to-navy-950',
-      glow: 'rgba(6,182,212,0.45)',
-      liquid: '#67E8F9',
+      tile: 'from-cyan-600 via-blue-800 to-[#061433]',
+      tileClass: 'tile-refresh',
+      glow: 'rgba(56, 189, 248, 0.44)',
+      liquid: '#38BDF8',
       chip: 'bg-cyan-100 text-cyan-800',
     },
   ],
@@ -199,6 +202,7 @@ window.SITE = {
   posts: [
     {
       slug: 'future-of-functional-beverages', title: 'The Future of Functional Beverages', date: 'Jan 15, 2026', category: 'Innovation',
+      location: 'Seri Kembangan R&D Lab', image: 'images/hero/hero-splash-big-power.webp', contain: true, featured: true,
       excerpt: 'How Asia Big Power is developing next-generation energy drinks that balance performance with natural wellness.',
       body: [
         'The beverage industry is undergoing a seismic shift. Consumers are no longer satisfied with just sugar and caffeine; they demand functional benefits that align with their health-conscious lifestyles.',
@@ -209,6 +213,7 @@ window.SITE = {
     },
     {
       slug: 'benefits-of-honey', title: "Nature's Gold: The Benefits of Honey", date: 'Jan 10, 2026', category: 'Health',
+      location: 'Big Bee Wellness Spotlight', image: 'images/hero/hero-splash-big-bee.webp', contain: true,
       excerpt: 'The science behind our honey-based drinks and why natural sweetness is the better choice for daily hydration.',
       body: [
         'Honey has been revered for centuries not just as a sweetener, but as a medicine. It is packed with antioxidants, enzymes, and minerals that processed sugar simply cannot match.',
@@ -219,6 +224,7 @@ window.SITE = {
     },
     {
       slug: 'exporting-malaysian-quality', title: 'Exporting Malaysian Quality', date: 'Jan 05, 2026', category: 'Global',
+      location: 'Global Trade & Export', image: 'images/world-map.webp',
       excerpt: 'From Seri Kembangan to the world: how our products are making an impact in international markets.',
       body: [
         'What started as a local dream in Seri Kembangan has now gone global. Asia Big Power products are now available from Southeast Asia to the Middle East.',
@@ -229,6 +235,7 @@ window.SITE = {
     },
     {
       slug: 'our-green-commitment', title: 'Our Green Commitment', date: 'Dec 20, 2025', category: 'Sustainability',
+      location: 'Selangor Production Plant', image: 'images/manufacturing.webp',
       excerpt: 'The steps we are taking to make our manufacturing as sustainable as our beverages are refreshing.',
       body: [
         'Sustainability is no longer an option; it is a responsibility. At Asia Big Power, we are overhauling our supply chain to minimise our environmental footprint.',
@@ -239,6 +246,7 @@ window.SITE = {
     },
     {
       slug: 'celebrating-excellence', title: 'Celebrating Excellence', date: 'Dec 15, 2025', category: 'Awards',
+      location: 'Kuala Lumpur, Malaysia', image: 'images/klcc-night.webp',
       excerpt: 'Recognition for our commitment to quality and consumer trust.',
       body: [
         'We are humbled to announce that Asia Big Power has been awarded the prestigious Malaysian Brand Award. This accolade recognises brands that demonstrate exceptional quality, innovation, and market leadership.',
@@ -249,6 +257,7 @@ window.SITE = {
     },
     {
       slug: 'empowering-local-communities', title: 'Empowering Local Communities', date: 'Dec 01, 2025', category: 'Community',
+      location: 'Across Malaysia', image: 'images/hero/hero-splash-spoti-orange.webp', contain: true,
       excerpt: 'Our latest community initiatives and how we give back to the communities that support us.',
       body: [
         "Business is about people. This year, we launched our 'Powering Communities' initiative, aimed at supporting grassroots sports and youth development.",
