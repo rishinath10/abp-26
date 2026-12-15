@@ -505,3 +505,23 @@ details[open] .faq-icon { transform: rotate(45deg); }
   100% { transform: scale(1.09) translate3d(-1.5%, -1%, 0); }
 }
 #app:focus { outline: none; }
+
+/* Distributors & Export: enquiry form */
+.pf-label { display: block; font-size: 0.875rem; font-weight: 600; color: #cbd5e1; margin-bottom: 0.5rem; }
+.pf-input { width: 100%; padding: 0.85rem 1rem; border-radius: 0.75rem; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.2); color: #fff; font-size: 1rem; }
+.pf-input::placeholder { color: #94a3b8; }
+.pf-input:focus { outline: 2px solid #FACC15; outline-offset: 1px; border-color: transparent; }
+select.pf-input option { color: #030816; }
+.pf-chip { cursor: pointer; }
+.pf-chip span { display: inline-flex; align-items: center; min-height: 44px; padding: 0 1.1rem; border-radius: 999px; border: 1px solid rgba(255,255,255,0.25); color: #fff; font-weight: 600; font-size: 0.9rem; transition: background .15s, color .15s; }
+.pf-chip input:checked + span { background: #FACC15; color: #030816; border-color: #FACC15; }
+.pf-chip input:focus-visible + span { outline: 2px solid #FACC15; outline-offset: 2px; }
+
+/* Trade table stacks into labelled rows on phones */
+@media (max-width: 640px) {
+  .trade-table thead { display: none; }
+  .trade-table tr { display: grid; grid-template-columns: 1fr 1fr; padding: 0.75rem 0.5rem; }
+  .trade-table td { padding: 0.35rem 0.5rem; }
+  .trade-table td:first-child { grid-column: 1 / -1; }
+  .trade-table td:not(:first-child)::before { content: attr(data-l); display: block; font-size: 0.75rem; color: #64748b; }
+}

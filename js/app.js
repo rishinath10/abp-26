@@ -226,7 +226,7 @@
           <h2 class="font-display font-black text-3xl sm:text-4xl tracking-tight">Become a distribution partner.</h2>
           <p class="mt-2 text-navy-900/80 max-w-xl">Retail, wholesale or export: talk to our sales team in Seri Kembangan.</p>
         </div>
-        <a href="#/contact" class="px-7 py-4 rounded-full bg-navy-950 hover:bg-navy-800 text-gold-400 font-display font-bold text-sm uppercase tracking-wider shadow-xl transition hover:-translate-y-0.5">Get in Touch →</a>
+        <a href="#/partners" class="px-7 py-4 rounded-full bg-navy-950 hover:bg-navy-800 text-gold-400 font-display font-bold text-sm shadow-xl transition hover:-translate-y-0.5">Partner with us</a>
       </div>
     </section>`;
 
@@ -1442,7 +1442,7 @@
           <div class="flex flex-wrap gap-2.5 mt-8">
             ${S.countries.map((c) => `<span class="px-4 py-2 rounded-full ${c === 'Malaysia' ? 'bg-gold-400 text-navy-950' : 'bg-white/10 border border-white/15 text-white'} text-sm font-semibold">${c}</span>`).join('')}
           </div>
-          <a href="#/contact" class="inline-block mt-10 px-7 py-4 rounded-full bg-gold-400 hover:bg-gold-300 text-navy-950 font-display font-bold text-sm uppercase tracking-wider transition">Become a Partner</a>
+          <a href="#/partners" class="inline-block mt-10 px-7 py-4 rounded-full bg-gold-400 hover:bg-gold-300 text-navy-950 font-display font-bold text-sm transition">Become a partner</a>
         </div>
         <div class="reveal relative">
           <div class="absolute -inset-4 bg-blue-600/20 blur-3xl rounded-full"></div>
@@ -1638,6 +1638,179 @@
         <div class="grid md:grid-cols-3 gap-6">${related.map((ev) => eventCard(ev, false)).join('')}</div>
       </div>
     </section>` : ''}`;
+  }
+
+  // ---------- Distributors & Export ----------
+  function partners() {
+    const T = S.trade;
+    const onReq = '<span class="text-slate-500">On request</span>';
+    const exportMarkets = S.countries.filter((c) => c !== 'Malaysia');
+    const facts = [
+      [String(new Date().getFullYear() - C.founded) + ' years', 'Manufacturing in Seri Kembangan since ' + C.founded],
+      [String(S.brands.length) + ' brands', S.products.length + ' drinks across energy, honey and isotonic'],
+      [String(exportMarkets.length) + ' markets', 'Exported across Asia, the Middle East and Africa'],
+      ['JAKIM Halal', 'MS 1500 certified, with GMP and HACCP'],
+    ];
+    const steps = [
+      ['Send an enquiry', 'Tell us your company, market and the brands you want to carry.'],
+      ['Get pricing', 'Our sales team replies with a price list, pack details and certificates.'],
+      ['Agree terms', 'We confirm order volume, labelling and delivery or shipping terms.'],
+      ['First order', 'Production is scheduled and stock is delivered or shipped to you.'],
+    ];
+    const brandsWithCount = S.brands.map((b) => ({ ...b, n: S.products.filter((p) => p.brand === b.id).length }));
+    return `
+    <section class="bg-navy-glow relative pt-32 pb-16 sm:pb-20 overflow-hidden text-white">
+      <div class="max-w-7xl mx-auto px-6 relative grid lg:grid-cols-12 gap-10 items-center">
+        <div class="lg:col-span-7">
+          ${eyebrow('Distributors & Export', true)}
+          <h1 class="font-display font-black text-4xl sm:text-6xl tracking-tight mt-3">Carry Malaysia's energy, honey and isotonic drinks.</h1>
+          <p class="text-slate-300 text-lg leading-relaxed mt-5 max-w-2xl">Asia Big Power supplies distributors and wholesalers across Malaysia and importers in ${exportMarkets.length} export markets. Halal-certified, made in Seri Kembangan since ${C.founded}.</p>
+          <div class="flex flex-wrap gap-3 mt-8">
+            <a href="#partner-enquiry" class="px-7 py-4 rounded-full bg-gold-400 hover:bg-gold-300 text-navy-950 font-display font-bold text-sm transition">Send a partner enquiry</a>
+            <a href="#partner-range" class="px-7 py-4 rounded-full bg-white/10 hover:bg-white/20 border border-white/25 text-white font-display font-bold text-sm transition">See the range</a>
+          </div>
+        </div>
+        <div class="lg:col-span-5 flex items-end justify-center gap-1" aria-hidden="true">
+          ${['tiger-power-325', 'big-power', 'big-bee-honey', 'spoti-vitamin-c-orange'].map((slug, i) => {
+            const p = S.products.find((x) => x.slug === slug);
+            return p ? `<img src="${p.image}" alt="" class="${i === 1 ? 'h-56 sm:h-72' : 'h-44 sm:h-56'} w-auto object-contain can-shadow ${i === 0 ? '-rotate-6 -mr-3' : i === 3 ? 'rotate-6 -ml-3' : ''}" />` : '';
+          }).join('')}
+        </div>
+      </div>
+    </section>
+
+    <section class="bg-white text-navy-950 py-16">
+      <div class="max-w-7xl mx-auto px-6 grid grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-10">
+        ${facts.map(([big, small]) => `
+          <div class="border-t-4 border-gold-400 pt-5">
+            <p class="font-display font-black text-3xl sm:text-4xl tracking-tight">${big}</p>
+            <p class="text-slate-600 mt-2 leading-snug">${small}</p>
+          </div>`).join('')}
+      </div>
+    </section>
+
+    <section class="bg-slate-50 text-navy-950 py-20">
+      <div class="max-w-7xl mx-auto px-6 grid lg:grid-cols-2 gap-6">
+        <div class="rounded-3xl bg-white border border-slate-200 p-8 sm:p-10">
+          <p class="font-display font-bold text-gold-700">For Malaysia</p>
+          <h2 class="font-display font-black text-3xl mt-2">Distributors &amp; wholesalers</h2>
+          <p class="text-slate-600 leading-relaxed mt-4">Supply sundry shops, mamak stalls, petrol stations, gyms and regional retailers with brands Malaysians already know. Stock ships from our plant in Seri Kembangan.</p>
+          <ul class="mt-6 space-y-3 text-slate-700">
+            <li class="flex gap-3">${icon('check', 'w-5 h-5 text-gold-700 shrink-0 mt-0.5')} Five brands across energy, honey and isotonic, so one supplier covers the chiller</li>
+            <li class="flex gap-3">${icon('check', 'w-5 h-5 text-gold-700 shrink-0 mt-0.5')} JAKIM Halal on every drink; Healthier Choice on selected drinks</li>
+            <li class="flex gap-3">${icon('check', 'w-5 h-5 text-gold-700 shrink-0 mt-0.5')} Direct line to our sales team for pricing and stock</li>
+          </ul>
+        </div>
+        <div class="rounded-3xl bg-navy-950 text-white p-8 sm:p-10 relative overflow-hidden">
+          <img src="images/export-map.webp" alt="" aria-hidden="true" class="absolute inset-0 w-full h-full object-cover opacity-30 pointer-events-none" />
+          <div class="relative">
+            <p class="font-display font-bold text-gold-400">For export</p>
+            <h2 class="font-display font-black text-3xl mt-2">Importers &amp; overseas distributors</h2>
+            <p class="text-slate-300 leading-relaxed mt-4">Our drinks already reach ${exportMarkets.length} markets. We work with importers who want Halal-certified Malaysian beverages for their region.</p>
+            <div class="flex flex-wrap gap-2 mt-6">
+              ${exportMarkets.map((c) => `<span class="px-3 py-1.5 rounded-full bg-white/10 border border-white/20 text-sm">${esc(c)}</span>`).join('')}
+            </div>
+            <p class="text-slate-300 mt-6">Your country not listed? We welcome enquiries from new markets.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="partner-range" class="bg-white text-navy-950 py-20">
+      <div class="max-w-7xl mx-auto px-6">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+          <div>
+            <h2 class="font-display font-black text-3xl sm:text-4xl tracking-tight">The range for trade</h2>
+            <p class="text-slate-600 mt-2 max-w-2xl">${S.products.length} drinks in ${S.brands.length} brands. Pack and shelf-life details are confirmed with every price list.</p>
+          </div>
+          <p class="text-sm text-slate-600"><strong class="text-navy-950">Minimum order:</strong> ${T.moq ? esc(T.moq) : 'on request'}</p>
+        </div>
+        <div class="overflow-x-auto rounded-2xl border border-slate-200">
+          <table class="trade-table w-full text-left text-sm">
+            <thead class="bg-slate-50 text-slate-600">
+              <tr><th class="p-4 font-semibold">Drink</th><th class="p-4 font-semibold">Brand</th><th class="p-4 font-semibold">Can size</th><th class="p-4 font-semibold">Carton</th><th class="p-4 font-semibold">Shelf life</th><th class="p-4 font-semibold">Marks</th></tr>
+            </thead>
+            <tbody>
+              ${brandsWithCount.map((b) => S.products.filter((p) => p.brand === b.id).map((p) => `
+                <tr class="border-t border-slate-200">
+                  <td class="p-4"><a href="#/product/${p.slug}" class="flex items-center gap-3 font-semibold hover:text-gold-700"><img src="${p.image}" alt="" loading="lazy" class="h-12 w-auto object-contain" />${esc(p.name)}</a></td>
+                  <td class="p-4" data-l="Brand">${esc(b.name)}</td>
+                  <td class="p-4" data-l="Can size">${esc(p.volume)}</td>
+                  <td class="p-4" data-l="Carton">${p.carton || T.cartonDefault ? esc(p.carton || T.cartonDefault) : onReq}</td>
+                  <td class="p-4" data-l="Shelf life">${p.shelfLife || T.shelfLifeDefault ? esc(p.shelfLife || T.shelfLifeDefault) : onReq}</td>
+                  <td class="p-4" data-l="Marks">${[p.halal ? 'Halal' : '', p.healthierChoice ? 'Healthier Choice' : ''].filter(Boolean).join(' · ') || '—'}</td>
+                </tr>`).join('')).join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="bg-slate-50 text-navy-950 py-20">
+      <div class="max-w-7xl mx-auto px-6 grid lg:grid-cols-2 gap-12">
+        <div>
+          <h2 class="font-display font-black text-3xl sm:text-4xl tracking-tight">Certificates</h2>
+          <p class="text-slate-600 mt-2">Copies are sent with every price list. Tick "Certificates" in the enquiry form to receive them.</p>
+          <div class="grid sm:grid-cols-2 gap-4 mt-8">
+            ${T.certificates.map((c) => `
+              <div class="rounded-2xl bg-white border border-slate-200 p-5 flex items-center gap-4">
+                ${c.logo ? `<img src="${c.logo}" alt="" class="h-12 w-12 object-contain shrink-0" />` : `<span class="h-12 w-12 rounded-full bg-navy-950 text-gold-400 flex items-center justify-center shrink-0">${icon('check', 'w-5 h-5')}</span>`}
+                <div>
+                  <p class="font-display font-bold">${esc(c.name)}</p>
+                  <p class="text-sm text-slate-600">${esc(c.detail)}</p>
+                  ${c.pdf ? `<a href="${c.pdf}" class="text-sm font-semibold text-gold-700 hover:underline">Download PDF</a>` : ''}
+                </div>
+              </div>`).join('')}
+          </div>
+        </div>
+        <div>
+          <h2 class="font-display font-black text-3xl sm:text-4xl tracking-tight">How it works</h2>
+          <ol class="mt-8 space-y-6">
+            ${steps.map(([t, d], i) => `
+              <li class="flex gap-5">
+                <span class="w-10 h-10 rounded-full bg-gold-400 text-navy-950 font-display font-black flex items-center justify-center shrink-0">${i + 1}</span>
+                <div><p class="font-display font-bold text-lg">${t}</p><p class="text-slate-600 mt-1">${d}</p></div>
+              </li>`).join('')}
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <section id="partner-enquiry" class="bg-navy-950 text-white py-20">
+      <div class="max-w-4xl mx-auto px-6">
+        <h2 class="font-display font-black text-3xl sm:text-4xl tracking-tight">Send a partner enquiry</h2>
+        <p class="text-slate-300 mt-2">Our sales team replies by email or WhatsApp. This form prepares an email to ${esc(C.email)}.</p>
+        <form data-form="partner" class="partner-form mt-8 grid sm:grid-cols-2 gap-5">
+          <label class="block"><span class="pf-label">Company name</span><input name="company" required autocomplete="organization" class="pf-input" /></label>
+          <label class="block"><span class="pf-label">Your name</span><input name="name" required autocomplete="name" class="pf-input" /></label>
+          <label class="block"><span class="pf-label">Email</span><input name="email" type="email" required autocomplete="email" class="pf-input" /></label>
+          <label class="block"><span class="pf-label">Phone or WhatsApp</span><input name="phone" type="tel" autocomplete="tel" class="pf-input" /></label>
+          <label class="block"><span class="pf-label">Country</span><input name="country" required autocomplete="country-name" value="Malaysia" class="pf-input" /></label>
+          <label class="block"><span class="pf-label">Business type</span>
+            <select name="business" class="pf-input">
+              <option>Distributor</option><option>Wholesaler</option><option>Importer</option><option>Retail chain</option><option>Other</option>
+            </select></label>
+          <fieldset class="sm:col-span-2">
+            <legend class="pf-label">Brands you are interested in</legend>
+            <div class="flex flex-wrap gap-2">
+              ${S.brands.map((b) => `<label class="pf-chip"><input type="checkbox" name="brands" value="${esc(b.name)}" class="sr-only peer" /><span>${esc(b.name)}</span></label>`).join('')}
+            </div>
+          </fieldset>
+          <fieldset class="sm:col-span-2">
+            <legend class="pf-label">Please send me</legend>
+            <div class="flex flex-wrap gap-2">
+              ${['Price list', 'Certificates', 'Samples'].map((x) => `<label class="pf-chip"><input type="checkbox" name="wants" value="${x}" class="sr-only peer" ${x === 'Price list' ? 'checked' : ''} /><span>${x}</span></label>`).join('')}
+            </div>
+          </fieldset>
+          <label class="block sm:col-span-2"><span class="pf-label">Expected monthly volume (optional)</span><input name="volume" placeholder="e.g. 500 cartons or 1 container" class="pf-input" /></label>
+          <label class="block sm:col-span-2"><span class="pf-label">Message (optional)</span><textarea name="message" rows="4" class="pf-input" placeholder="Where you sell, current brands you carry, delivery location"></textarea></label>
+          <div class="sm:col-span-2">
+            <button type="submit" class="w-full sm:w-auto px-8 py-4 rounded-full bg-gold-400 hover:bg-gold-300 text-navy-950 font-display font-bold transition">Prepare enquiry email</button>
+            <p class="form-feedback hidden mt-4 text-sm text-navy-950 bg-gold-400 rounded-2xl px-4 py-3 font-medium"></p>
+          </div>
+        </form>
+      </div>
+    </section>`;
   }
 
   function contact(params) {
@@ -1916,6 +2089,7 @@
         nav = 'events';
         pageKind = parts[1] ? 'post' : 'events';
         break;
+      case 'partners': html = partners(); break;
       case 'contact': html = contact(params); break;
     }
     if (html === null) { html = home(); nav = 'home'; pageKind = 'home'; }
@@ -1991,6 +2165,18 @@
     btn.parentElement.innerHTML = `<iframe src="${C.mapEmbed}" title="Map to Asia Big Power headquarters" class="w-full h-full" referrerpolicy="no-referrer-when-downgrade"></iframe>`;
   });
 
+  // In-page links like #partner-enquiry scroll to the section instead of changing the route
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest('a[href^="#"]');
+    if (!a) return;
+    const href = a.getAttribute('href');
+    if (href.startsWith('#/') || href === '#') return;
+    const target = document.getElementById(href.slice(1));
+    if (!target) return;
+    e.preventDefault();
+    target.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+  });
+
   // Skip link: move focus to the page content without changing the hash route
   document.querySelector('[data-skip]')?.addEventListener('click', (e) => {
     e.preventDefault();
@@ -2012,6 +2198,17 @@
       subject = 'Newsletter Subscription — Events & Updates';
       body = `Please subscribe ${d.email} to Asia Big Power events & newsletter updates.`;
       feedbackMsg = 'Your email app should open with your subscription request ready to send.';
+    } else if (form.dataset.form === 'partner') {
+      const fd = new FormData(form);
+      const brands = fd.getAll('brands').join(', ') || 'Not specified';
+      const wants = fd.getAll('wants').join(', ') || 'Not specified';
+      subject = `Partner enquiry: ${d.company} (${d.country}, ${d.business})`;
+      body = [
+        `Company: ${d.company}`, `Contact: ${d.name}`, `Email: ${d.email}`, d.phone ? `Phone/WhatsApp: ${d.phone}` : '',
+        `Country: ${d.country}`, `Business type: ${d.business}`, `Brands: ${brands}`, `Please send: ${wants}`,
+        d.volume ? `Expected monthly volume: ${d.volume}` : '', '', d.message || '',
+      ].filter((l, i, a) => l !== '' || (i > 0 && a[i - 1] !== '')).join('\n');
+      feedbackMsg = 'Your email app should open with your enquiry ready to send.';
     } else {
       subject = `${d.topic} — ${d.name}`;
       body = `${d.message}\n\nName: ${d.name}${d.phone ? `\nPhone: ${d.phone}` : ''}`;

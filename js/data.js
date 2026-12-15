@@ -192,11 +192,25 @@ window.SITE = {
     { value: '50+', label: 'Nationwide distributors' },
   ],
 
+  // Trade details for the Distributors & Export page.
+  // Leave a value as null to show "On request" until the company confirms it.
+  trade: {
+    moq: null,            // e.g. '1 x 20ft container (mixed SKUs)'
+    cartonDefault: null,  // e.g. '24 cans per carton'
+    shelfLifeDefault: null, // e.g. '18 months'
+    certificates: [
+      { name: 'JAKIM Halal', detail: 'MS 1500', logo: 'images/halal-malaysia.webp', pdf: null },
+      { name: 'Healthier Choice', detail: 'Ministry of Health Malaysia, on selected drinks', logo: 'images/healthier-choice-malaysia.webp', pdf: null },
+      { name: 'GMP', detail: 'Good Manufacturing Practice', logo: null, pdf: null },
+      { name: 'HACCP', detail: 'Food safety management', logo: null, pdf: null },
+    ],
+  },
+
   faqs: [
     { q: 'What types of beverages does Asia Big Power manufacture?', a: 'We specialise in premium canned beverages, including Tiger Power Energy, Big Power Energy, Big Bee honey drinks and Spoti Boost isotonic and vitamin drinks — all formulated for performance and refreshing taste.' },
     { q: 'Are your production facilities Halal certified?', a: 'Yes, 100%. Our factory is fully certified by JAKIM Malaysia. We adhere to the strictest Halal standards in both our sourcing of ingredients and our manufacturing processes.' },
     { q: 'Do you provide international shipping and export?', a: 'Yes. We export across Southeast Asia, the Middle East and beyond, with a logistics network capable of handling large-scale international distribution.' },
-    { q: 'How can I become a distributor for Asia Big Power?', a: 'We are always looking for dynamic partners. Reach out to our sales team through the Contact page, or visit our headquarters in Seri Kembangan for a consultation.' },
+    { q: 'How can I become a distributor for Asia Big Power?', a: 'Send a partner enquiry from our Distributors & Export page with your company, market and the brands you are interested in. Our sales team in Seri Kembangan will reply with pricing and next steps.' },
   ],
 
   posts: [
