@@ -95,47 +95,97 @@
   <!-- ==================== PAGE CONTENT (rendered by js/app.js) ==================== -->
   <main id="app" class="min-h-screen"></main>
 
-  <!-- ==================== FOOTER ==================== -->
-  <footer class="bg-navy-950 border-t border-white/10 text-slate-400 text-sm">
-    <div class="max-w-7xl mx-auto px-6 py-14 grid gap-10 md:grid-cols-12">
-      <div class="md:col-span-4 space-y-4">
-        <span class="inline-flex bg-white rounded-full px-4 py-2"><img src="images/logo.webp" alt="Big Power" class="h-8 w-auto" /></span>
-        <p class="font-display font-bold text-white">Asia Big Power Sdn Bhd</p>
-        <p class="leading-relaxed">Premium beverages for a dynamic world. Crafted in Malaysia since 2000.</p>
-        <div class="flex items-center gap-3 pt-1">
-          <img src="images/halal-malaysia.webp" alt="JAKIM Halal Malaysia" class="h-12 w-12 bg-white rounded-full p-1" />
-          <img src="images/healthier-choice-malaysia.webp" alt="Healthier Choice Malaysia" class="h-12 bg-white rounded-xl p-1" />
+  <!-- ==================== FOOTER (Two-Tier Champagne-Slate Editorial + Navy Legal Ribbon) ==================== -->
+  <footer class="bg-gradient-to-b from-[#FAF8F2] via-[#F8FAFC] to-white border-t border-slate-200 text-slate-600 text-sm">
+    <div class="max-w-7xl mx-auto px-6 py-12 lg:py-14 space-y-10">
+      <!-- Top Signature Strip: Bare Borderless Logo + 5 Brands & Certs -->
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-8 pb-10 border-b border-slate-200/80">
+        <div class="space-y-3 max-w-md">
+          <a href="#/" class="inline-block" aria-label="Asia Big Power Home">
+            <img src="images/logo.webp" alt="Asia Big Power" class="h-11 w-auto object-contain" />
+          </a>
+          <p class="font-display font-bold text-navy-950 text-base">Asia Big Power Sdn Bhd</p>
+          <p class="text-slate-600 leading-relaxed">Premium canned energy, honey, and sports beverages crafted in Seri Kembangan, Malaysia since 2000.</p>
+          <a href="mailto:enquiry@bigpower.asia" class="inline-flex items-center gap-2 text-sm font-display font-bold text-amber-700 hover:text-navy-950 transition">
+            <span>enquiry@bigpower.asia</span>
+            <span aria-hidden="true">→</span>
+          </a>
+        </div>
+
+        <div class="flex flex-col items-start lg:items-end gap-4">
+          <span class="text-[11px] font-extrabold uppercase tracking-[0.2em] text-slate-400">Our Brands &amp; Quality Marks</span>
+          <div class="flex flex-wrap items-center gap-4 sm:gap-6">
+            <a href="#/products/brand/big-power" class="opacity-90 hover:opacity-100 hover:scale-105 transition" title="Big Power">
+              <img src="images/brands/big-power.webp" alt="Big Power" class="h-10 w-auto object-contain" />
+            </a>
+            <a href="#/products/brand/all-wiins" class="opacity-90 hover:opacity-100 hover:scale-105 transition" title="All Wiins">
+              <img src="images/brands/all-wiins.webp" alt="All Wiins" class="h-10 w-auto object-contain" />
+            </a>
+            <a href="#/products/brand/tiger-power" class="opacity-90 hover:opacity-100 hover:scale-105 transition" title="Tiger Power">
+              <img src="images/brands/tiger-power.webp" alt="Tiger Power" class="h-10 w-auto object-contain" />
+            </a>
+            <a href="#/products/brand/big-bee" class="opacity-90 hover:opacity-100 hover:scale-105 transition" title="Big Bee">
+              <img src="images/brands/big-bee.webp" alt="Big Bee" class="h-10 w-auto object-contain" />
+            </a>
+            <a href="#/products/brand/spoti-boost" class="opacity-90 hover:opacity-100 hover:scale-105 transition" title="Spoti Boost">
+              <img src="images/brands/spoti-boost.webp" alt="Spoti Boost" class="h-10 w-auto object-contain" />
+            </a>
+            <span class="hidden sm:inline-block w-px h-8 bg-slate-200" aria-hidden="true"></span>
+            <img src="images/halal-malaysia.webp" alt="JAKIM Halal Malaysia" class="h-12 w-12 object-contain" />
+            <img src="images/healthier-choice-malaysia.webp" alt="Healthier Choice Malaysia" class="h-10 w-auto object-contain" />
+            <img src="images/healthier-choice-sg.webp" alt="Healthier Choice Singapore" class="h-10 w-auto object-contain" />
+          </div>
         </div>
       </div>
-      <div class="md:col-span-2">
-        <p class="footer-head">Explore</p>
-        <ul class="space-y-2">
-          <li><a href="#/products" class="footer-link">Products</a></li>
-          <li><a href="#/about" class="footer-link">About Us</a></li>
-          <li><a href="#/network" class="footer-link">Network</a></li>
-          <li><a href="#/gallery" class="footer-link">Gallery</a></li>
-          <li><a href="#/events" class="footer-link">Events &amp; News</a></li>
-        </ul>
-      </div>
-      <div class="md:col-span-2">
-        <p class="footer-head">Drinks</p>
-        <ul class="space-y-2">
-          <li><a href="#/products/energy" class="footer-link">Energy</a></li>
-          <li><a href="#/products/honey" class="footer-link">Honey</a></li>
-          <li><a href="#/products/isotonic" class="footer-link">Isotonic &amp; Vitamin</a></li>
-        </ul>
-      </div>
-      <div class="md:col-span-4">
-        <p class="footer-head">Contact</p>
-        <ul class="space-y-2.5">
-          <li id="footer-address"></li>
-          <li><a id="footer-phone" class="footer-link"></a></li>
-          <li><a id="footer-email" class="footer-link"></a></li>
-        </ul>
+
+      <!-- Concise 4-Column Directory Row -->
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-8">
+        <div>
+          <p class="footer-head">Our Brands</p>
+          <ul class="space-y-2">
+            <li><a href="#/products/brand/big-power" class="footer-link">Big Power</a></li>
+            <li><a href="#/products/brand/all-wiins" class="footer-link">All Wiins</a></li>
+            <li><a href="#/products/brand/tiger-power" class="footer-link">Tiger Power</a></li>
+            <li><a href="#/products/brand/big-bee" class="footer-link">Big Bee</a></li>
+            <li><a href="#/products/brand/spoti-boost" class="footer-link">Spoti Boost</a></li>
+          </ul>
+        </div>
+        <div>
+          <p class="footer-head">Drink Ranges</p>
+          <ul class="space-y-2">
+            <li><a href="#/products" class="footer-link">All Drinks</a></li>
+            <li><a href="#/products/energy" class="footer-link">Energy Drinks</a></li>
+            <li><a href="#/products/honey" class="footer-link">Honey Drinks</a></li>
+            <li><a href="#/products/isotonic" class="footer-link">Isotonic &amp; Vitamin</a></li>
+          </ul>
+        </div>
+        <div>
+          <p class="footer-head">Company</p>
+          <ul class="space-y-2">
+            <li><a href="#/about" class="footer-link">About Us</a></li>
+            <li><a href="#/network" class="footer-link">Global Network</a></li>
+            <li><a href="#/gallery" class="footer-link">Gallery</a></li>
+            <li><a href="#/events" class="footer-link">Events &amp; News</a></li>
+            <li><a href="#/contact" class="footer-link">Contact Us</a></li>
+          </ul>
+        </div>
+        <div class="col-span-2 sm:col-span-1">
+          <p class="footer-head">Seri Kembangan HQ</p>
+          <ul class="space-y-2.5 text-slate-600">
+            <li id="footer-address" class="leading-relaxed"></li>
+            <li><a id="footer-phone" class="footer-link font-semibold text-navy-950"></a></li>
+            <li><a id="footer-email" class="footer-link font-semibold text-amber-700"></a></li>
+          </ul>
+        </div>
       </div>
     </div>
-    <div class="border-t border-white/10">
-      <p class="max-w-7xl mx-auto px-6 py-6 text-xs text-slate-500">© <span id="year"></span> Asia Big Power Sdn Bhd. All rights reserved.</p>
+
+    <!-- Slim Navy Legal Ribbon -->
+    <div class="bg-navy-950 text-slate-300 text-xs">
+      <div class="max-w-7xl mx-auto px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-2">
+        <p>© <span id="year"></span> Asia Big Power Sdn Bhd. All rights reserved.</p>
+        <p class="text-slate-400">JAKIM Halal MS 1500 · GMP &amp; HACCP Certified</p>
+      </div>
     </div>
   </footer>
 

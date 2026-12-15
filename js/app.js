@@ -114,8 +114,10 @@
     </section>`;
 
   const badges = (p, size = 'h-9') => `
-    ${p.halal ? `<img src="images/halal-malaysia.webp" alt="JAKIM Halal" title="JAKIM Halal certified" class="${size} w-auto bg-white rounded-full p-0.5" />` : ''}
-    ${p.healthierChoice ? `<img src="images/healthier-choice-malaysia.webp" alt="Healthier Choice" title="Healthier Choice Malaysia" class="${size} w-auto bg-white rounded-lg p-0.5" />` : ''}`;
+    ${p.halal ? `<img src="images/halal-malaysia.webp" alt="JAKIM Halal" title="JAKIM Halal certified" class="${size} w-auto object-contain" />` : ''}
+    ${p.healthierChoice ? `<img src="images/healthier-choice-malaysia.webp" alt="Healthier Choice" title="Healthier Choice Malaysia" class="${size} w-auto object-contain" />` : ''}`;
+
+  const canHeightCls = (p) => (p.volume === '250ml' ? 'h-[194px]' : p.volume === '300ml' ? 'h-[214px]' : 'h-56');
 
   const productCard = (p) => {
     const c = cat(p.category);
@@ -128,7 +130,7 @@
     <a href="#/product/${p.slug}" class="lift reveal group bg-white rounded-3xl p-5 border border-slate-200 flex flex-col">
       <div class="glass-product-thumb ${c.id === 'honey' ? 'glass-thumb-honey' : ''} h-64 rounded-2xl relative overflow-hidden flex items-center justify-center">
         <div class="absolute inset-0 pointer-events-none" style="background:${tintMap[c.id] || tintMap.energy}"></div>
-        <img src="${p.image}" alt="${esc(p.name)} can" loading="lazy" class="relative z-10 h-56 w-auto object-contain can-shadow-glass group-hover:scale-110 group-hover:-rotate-3 transition duration-500" />
+        <img src="${p.image}" alt="${esc(p.name)} can" loading="lazy" class="relative z-10 ${canHeightCls(p)} w-auto object-contain can-shadow-glass group-hover:scale-110 group-hover:-rotate-3 transition duration-500" />
         <span class="absolute top-3 right-3 z-10 px-2.5 py-1 rounded-full bg-white/85 text-navy-950 border border-slate-200/90 shadow-sm text-[10px] font-bold uppercase tracking-wider backdrop-blur-md">${p.volume}</span>
       </div>
       <div class="pt-5 flex-1 flex flex-col">
@@ -261,6 +263,8 @@
 
     return `
     <section id="hero" class="bg-navy-glow relative min-h-screen flex items-center pt-24 pb-16 overflow-hidden">
+      <img src="images/hero/cinematic-arena.webp" alt="" aria-hidden="true" class="brand-scene-img absolute inset-0 w-full h-full object-cover opacity-90 pointer-events-none select-none" />
+      <div class="absolute inset-0 bg-gradient-to-r from-[#030816]/92 via-[#040e27]/72 to-[#030816]/25 pointer-events-none" aria-hidden="true"></div>
       <div class="absolute top-20 left-10 w-80 h-80 bg-blue-600/20 rounded-full blur-[110px] animate-pulse-glow pointer-events-none"></div>
 
       <div class="max-w-7xl mx-auto px-6 grid lg:grid-cols-12 gap-8 lg:gap-10 items-center relative z-20 w-full">
@@ -578,40 +582,36 @@
 
   function brandCertSection(b, list, cfg) {
     const hasHcl = list.some((p) => p.healthierChoice);
-    const light = cfg.light;
-    const lightBorder = cfg.lightBorder || 'border-amber-300/45';
-    const cardCls = light
-      ? `bg-white/90 border ${lightBorder} shadow-lg shadow-slate-900/5 text-slate-900`
-      : 'bg-white/[0.08] border border-white/18 backdrop-blur-md text-white';
-    const subText = light ? 'text-slate-600' : 'text-slate-200/85';
+    const cardCls = 'bg-white border border-slate-200 shadow-sm text-navy-950';
+    const subText = 'text-slate-600';
 
     return `
-    <section class="${cfg.certBg} py-20 relative overflow-hidden">
+    <section class="bg-white text-navy-950 border-t border-slate-100 py-20 relative overflow-hidden">
       <div class="max-w-7xl mx-auto px-6 relative">
         <div class="reveal mb-10 flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div>
-            <span class="text-xs font-extrabold uppercase tracking-[0.22em] ${cfg.kickerCls}">Certified Quality &amp; Trust</span>
-            <h2 class="font-display font-black text-3xl sm:text-4xl mt-2 ${light ? 'text-slate-900' : 'text-white'}">Halal Certified &amp; Crafted To Standard</h2>
+            <span class="text-xs font-extrabold uppercase tracking-[0.22em] text-gold-600">Certified Quality &amp; Trust</span>
+            <h2 class="font-display font-black text-3xl sm:text-4xl mt-2 text-navy-950">Halal Certified &amp; Crafted To Standard</h2>
           </div>
-          <p class="text-xs font-bold uppercase tracking-wider ${subText}">MS 1500 · GMP · HACCP</p>
+          <p class="text-xs font-bold uppercase tracking-wider text-slate-500">MS 1500 · GMP · HACCP</p>
         </div>
         <div class="grid md:grid-cols-2 gap-6">
-          <div class="reveal rounded-3xl p-7 sm:p-8 flex flex-col sm:flex-row gap-6 items-start ${cardCls}">
-            <img src="images/halal-malaysia.webp" alt="JAKIM Halal Malaysia" loading="lazy" class="h-24 w-24 shrink-0 bg-white rounded-full p-1.5 shadow-md" />
+          <div class="reveal rounded-3xl p-7 sm:p-8 flex flex-col sm:flex-row gap-6 items-center sm:items-start ${cardCls}">
+            <img src="images/halal-malaysia.webp" alt="JAKIM Halal Malaysia" loading="lazy" class="h-24 w-24 shrink-0 object-contain" />
             <div>
-              <span class="inline-flex px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-400 ${light ? '!text-emerald-700 !bg-emerald-100' : ''} text-[10px] font-extrabold uppercase tracking-wider">100% Certified</span>
+              <span class="inline-flex px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700 text-[10px] font-extrabold uppercase tracking-wider">100% Certified</span>
               <h3 class="font-display font-extrabold text-2xl mt-2">JAKIM Halal Malaysia</h3>
               <p class="${subText} text-sm leading-relaxed mt-2">Every ${esc(b.name)} drink is produced in our JAKIM Halal certified facility in Seri Kembangan under strict Shariah, hygiene, and MS 1500 quality controls.</p>
             </div>
           </div>
 
-          <div class="reveal rounded-3xl p-7 sm:p-8 flex flex-col sm:flex-row gap-6 items-start ${cardCls}">
-            <div class="flex items-center gap-2.5 shrink-0">
-              <img src="images/healthier-choice-malaysia.webp" alt="Healthier Choice Malaysia" loading="lazy" class="h-20 w-auto bg-white rounded-2xl p-1.5 shadow-md" />
-              <img src="images/healthier-choice-sg.webp" alt="Healthier Choice Singapore" loading="lazy" class="h-20 w-auto bg-white rounded-2xl p-1.5 shadow-md" />
+          <div class="reveal rounded-3xl p-7 sm:p-8 flex flex-col sm:flex-row gap-6 items-center sm:items-start ${cardCls}">
+            <div class="flex items-center gap-3 shrink-0">
+              <img src="images/healthier-choice-malaysia.webp" alt="Healthier Choice Malaysia" loading="lazy" class="h-16 sm:h-20 w-auto object-contain" />
+              <img src="images/healthier-choice-sg.webp" alt="Healthier Choice Singapore" loading="lazy" class="h-16 sm:h-20 w-auto object-contain" />
             </div>
             <div>
-              <span class="inline-flex px-2.5 py-1 rounded-full ${cfg.chipCls} text-[10px] font-extrabold uppercase tracking-wider">${hasHcl ? 'Lower In Sugar' : 'Quality Tested'}</span>
+              <span class="inline-flex px-2.5 py-1 rounded-full bg-amber-100 text-amber-900 text-[10px] font-extrabold uppercase tracking-wider">${hasHcl ? 'Lower In Sugar' : 'Quality Tested'}</span>
               <h3 class="font-display font-extrabold text-2xl mt-2">${hasHcl ? 'Healthier Choice Logo' : 'Balanced Functional Formula'}</h3>
               <p class="${subText} text-sm leading-relaxed mt-2">${hasHcl
                 ? `${esc(b.name)} features formulations certified with the Ministry of Health Healthier Choice logo — crafted for refreshing flavour with lower sugar levels.`
@@ -786,42 +786,38 @@
     },
   };
 
+  const SPLASH_ART = {
+    'big-bee-honey': 'images/splashes/honey-swirl.webp',
+    'big-bee-pineapple': 'images/splashes/pineapple-fizz.webp',
+    'big-bee-aloe-vera': 'images/splashes/aloe-botanical.webp',
+    'big-bee-grass-jelly': 'images/splashes/herbal-jelly.webp',
+    'big-bee-birds-nest': 'images/splashes/birds-nest.webp',
+    'big-bee-honey-lemon-tea': 'images/splashes/honey-lemon-tea.webp',
+    'spoti-isotonic': 'images/splashes/ice-water.webp',
+    'spoti-vitamin-c-orange': 'images/splashes/orange-citrus.webp',
+    'spoti-vitamin-c-lemon': 'images/splashes/lemon-citrus.webp',
+    'spoti-mint-lemon': 'images/splashes/mint-lemon.webp',
+    'big-power': 'images/splashes/energy-amber.webp',
+    'big-power-coffee': 'images/splashes/energy-amber.webp',
+    'big-power-tongkat-ali': 'images/splashes/energy-amber.webp',
+    'tiger-power-250': 'images/splashes/energy-emerald.webp',
+    'tiger-power-325': 'images/splashes/energy-emerald.webp',
+    'all-wiins': 'images/splashes/energy-crimson.webp',
+  };
+
   function splashProfile(p) {
     return SPLASH_PROFILE[p.slug] || SPLASH_PROFILE['big-power'];
   }
 
   function renderSplashArtwork(p, large = false) {
     const sp = splashProfile(p);
-    const uid = `${p.slug}-${large ? 'hero' : 'card'}`;
-    const size = large ? 'w-[340px] h-[340px] sm:w-[440px] sm:h-[440px]' : 'w-60 h-60';
+    const artImg = SPLASH_ART[p.slug] || 'images/splashes/energy-amber.webp';
+    const isLightTile = p.slug === 'big-bee-honey-lemon-tea';
+    const size = large ? 'w-[350px] h-[350px] sm:w-[440px] sm:h-[440px]' : 'w-64 h-64';
     return `
       <div class="absolute inset-0 pointer-events-none flex items-center justify-center overflow-hidden" aria-hidden="true">
-        <div class="${size} rounded-full blur-2xl opacity-55" style="background:radial-gradient(circle, ${sp.a} 0%, ${sp.b}44 45%, transparent 72%)"></div>
-        <svg viewBox="0 0 260 260" class="absolute ${size} opacity-85" fill="none">
-          <defs>
-            <linearGradient id="sp-${uid}" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stop-color="${sp.a}" stop-opacity="0.72"/>
-              <stop offset="100%" stop-color="${sp.b}" stop-opacity="0.22"/>
-            </linearGradient>
-          </defs>
-          <path d="M56 172C26 142 30 90 66 64C42 104 54 148 92 178C76 184 64 180 56 172Z" fill="url(#sp-${uid})"/>
-          <path d="M204 88C234 118 230 170 194 196C218 156 206 112 168 82C184 76 196 80 204 88Z" fill="url(#sp-${uid})"/>
-          <circle cx="48" cy="84" r="7" fill="${sp.a}" fill-opacity="0.72"/>
-          <circle cx="212" cy="176" r="8" fill="${sp.b}" fill-opacity="0.65"/>
-          <circle cx="78" cy="48" r="4.5" fill="${sp.c}" fill-opacity="0.85"/>
-          <circle cx="192" cy="56" r="5" fill="${sp.a}" fill-opacity="0.78"/>
-          <circle cx="42" cy="148" r="4" fill="${sp.c}" fill-opacity="0.8"/>
-          <circle cx="222" cy="118" r="5" fill="${sp.a}" fill-opacity="0.75"/>
-          ${sp.flavor === 'ice' || sp.flavor === 'citrus' ? `
-            <polygon points="34,116 44,104 54,116 44,128" fill="#E0F2FE" fill-opacity="0.75"/>
-            <polygon points="214,72 224,62 232,74 220,84" fill="#BAE6FD" fill-opacity="0.7"/>` : ''}
-          ${sp.flavor === 'botanical' ? `
-            <path d="M196 48C214 44 224 58 214 74C198 76 190 62 196 48Z" fill="#34D399" fill-opacity="0.65"/>
-            <path d="M40 184C58 178 68 192 58 208C42 210 34 196 40 184Z" fill="#10B981" fill-opacity="0.58"/>` : ''}
-          ${sp.flavor === 'honey' ? `
-            <polygon points="44,58 54,52 64,58 64,70 54,76 44,70" stroke="#F59E0B" stroke-opacity="0.48" stroke-width="2" fill="#FDE68A" fill-opacity="0.35"/>
-            <polygon points="198,184 208,178 218,184 218,196 208,202 198,196" stroke="#F59E0B" stroke-opacity="0.48" stroke-width="2" fill="#FDE68A" fill-opacity="0.35"/>` : ''}
-        </svg>
+        <div class="${size} rounded-full blur-2xl opacity-50" style="background:radial-gradient(circle, ${sp.a} 0%, ${sp.b}44 45%, transparent 72%)"></div>
+        <img src="${artImg}" alt="" loading="lazy" class="relative ${isLightTile ? 'w-full h-full object-cover opacity-90' : `${size} object-contain opacity-95`} select-none" />
       </div>`;
   }
 
@@ -860,14 +856,14 @@
       light: false,
       heroCls: 'brand-lion-hero text-white',
       scene: 'images/brands/scenes/big-power.webp',
-      sceneOpacity: 'opacity-75',
-      heroScrimBrand: 'bg-gradient-to-r from-[#091b42]/82 via-[#102963]/50 to-transparent',
-      heroScrimProduct: 'bg-gradient-to-l from-[#091b42]/86 via-[#102963]/56 to-[#091b42]/20',
+      sceneOpacity: 'opacity-95',
+      heroScrimBrand: 'bg-gradient-to-r from-[#091b42]/80 via-[#102963]/38 to-transparent',
+      heroScrimProduct: 'bg-gradient-to-l from-[#091b42]/84 via-[#102963]/46 to-[#091b42]/18',
       fxHtml: '<div class="absolute inset-0 pointer-events-none opacity-35" style="background:repeating-linear-gradient(-30deg, rgba(250,204,21,0.08) 0px, rgba(250,204,21,0.08) 6px, transparent 6px, transparent 38px)"></div>',
       kicker: 'Flagship Energy · Est. 2000',
       headline: 'Unleash The<br /><span class="text-transparent bg-clip-text bg-gradient-to-r from-gold-300 via-gold-400 to-amber-500">Lion Within.</span>',
       storyTitle: 'Born in Malaysia to fuel relentless focus and endurance.',
-      storyBody: 'Since 2000, Big Power has been our flagship energy drink — combining Taurine, Inositol, and Vitamin B Complex across classic 300ml, bold roasted Coffee, and traditional Tongkat Ali blends.',
+      storyBody: 'Since 2000, Big Power has been our flagship energy drink — combining Taurine, Inositol, and Vitamin B Complex across classic 300ml, bold roasted 300ml Coffee, and traditional 250ml Tongkat Ali blends.',
       pillars: [['Taurine & Inositol', 'Sharpens mental alertness and powers physical drive.'], ['Vitamin B Complex', 'Supports energy metabolism during long workdays.'], ['Award Winning Brand', 'Superbrand 2024 & Malaysia IP Award recipient.']],
       introBg: 'bg-[#0e2252] text-white border-t border-blue-400/20',
       certBg: 'bg-[#122a63] text-white border-t border-blue-400/20',
@@ -888,11 +884,11 @@
       heroCls: 'brand-spoti-hero text-navy-950',
       scene: 'images/brands/scenes/spoti-boost.webp',
       sceneOpacity: 'opacity-90',
-      heroScrimBrand: 'bg-gradient-to-r from-[#F0F9FF]/92 via-[#E0F2FE]/66 to-transparent',
-      heroScrimProduct: 'bg-gradient-to-l from-[#F0F9FF]/92 via-[#E0F2FE]/68 to-transparent',
+      heroScrimBrand: 'bg-gradient-to-r from-[#F0F9FF] via-[#E0F2FE]/92 via-45% to-transparent',
+      heroScrimProduct: 'bg-gradient-to-l from-[#F0F9FF] via-[#E0F2FE]/92 via-45% to-transparent',
       fxHtml: '<div class="spoti-track-lines absolute inset-0 pointer-events-none"></div><div class="spoti-condensation absolute inset-0 pointer-events-none"></div>',
       kicker: 'Ice-Cold Hydration · All 4 Variants',
-      headline: 'Icy Fresh.<br /><span class="text-transparent bg-clip-text bg-gradient-to-r from-sky-600 via-cyan-500 to-emerald-500">Mint &amp; Citrus Chill.</span>',
+      headline: 'Icy Fresh.<br /><span class="text-transparent bg-clip-text bg-gradient-to-r from-sky-800 via-cyan-700 to-emerald-600">Mint &amp; Citrus Chill.</span>',
       storyTitle: 'Freezing-cold electrolyte recovery with zesty orange, lemon & cool mint.',
       storyBody: 'Poured ice-cold with crisp water condensation, Spoti Boost rapidly replenishes electrolytes with Himalayan rock salt while delivering refreshing Valencia orange, frozen lemon, and spearmint chill.',
       pillars: [['Cold Condensation Chill', 'Electrolyte replenishment with crisp glacial finish.'], ['Mint, Lemon & Orange', 'Vibrant fruit & cooling botanical Vitamin C hits.'], ['Healthier Choice', 'Lower in sugar across all 4 Spoti Boost drinks.']],
@@ -968,15 +964,15 @@
     if (brandId === 'big-bee') {
       return `
       <a href="#/product/${p.slug}" class="lift reveal group honey-card rounded-3xl p-5 flex flex-col">
-        <div class="honey-card-stage rounded-2xl h-72 relative overflow-hidden flex items-center justify-center p-4">
+        <div class="honey-card-stage rounded-2xl h-64 relative overflow-hidden flex items-center justify-center p-4">
           <div class="brand-honey-grid absolute inset-0 opacity-65 pointer-events-none"></div>
           ${renderSplashArtwork(p)}
-          <img src="${splashSrc(p)}" alt="${esc(p.name)}" loading="lazy" class="relative z-10 h-60 w-auto object-contain can-shadow-glass group-hover:scale-110 group-hover:-rotate-3 transition duration-500" />
-          <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full ${sp.badgeCls} border text-[10px] font-bold tracking-wide z-20">${sp.tag}</span>
+          <img src="${splashSrc(p)}" alt="${esc(p.name)}" loading="lazy" class="relative z-10 ${canHeightCls(p)} w-auto object-contain can-shadow-glass group-hover:scale-110 group-hover:-rotate-3 transition duration-500" />
           <span class="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-white/95 text-amber-800 border border-amber-300/60 shadow-sm text-[10px] font-extrabold uppercase tracking-wider z-20">${p.volume}</span>
         </div>
-        <div class="pt-5 flex-1 flex flex-col">
-          <h3 class="font-display font-extrabold text-xl text-slate-900">${esc(p.name)}</h3>
+        <div class="pt-4 flex-1 flex flex-col">
+          <span class="self-start px-2.5 py-0.5 rounded-full ${sp.badgeCls} border text-[10px] font-bold tracking-wide">${sp.tag}</span>
+          <h3 class="font-display font-extrabold text-xl text-slate-900 mt-2.5">${esc(p.name)}</h3>
           <p class="text-slate-600 text-sm leading-relaxed mt-1.5 flex-1">${esc(p.shortDesc)}</p>
           <div class="mt-4 pt-4 border-t border-amber-200/70 flex items-center justify-between">
             <span class="text-xs font-bold uppercase tracking-wider text-amber-800 group-hover:text-amber-600 transition">View details</span>
@@ -988,16 +984,18 @@
     if (brandId === 'spoti-boost') {
       return `
       <a href="#/product/${p.slug}" class="lift reveal group spoti-ice-card rounded-3xl p-5 flex flex-col">
-        <div class="h-68 rounded-2xl relative overflow-hidden flex items-center justify-center p-4 bg-[radial-gradient(circle_at_50%_55%,rgba(56,189,248,0.28),rgba(224,242,254,0.45)_58%,rgba(255,255,255,0.75)_100%)] border border-white">
+        <div class="h-64 rounded-2xl relative overflow-hidden flex items-center justify-center p-4 bg-[radial-gradient(circle_at_50%_55%,rgba(56,189,248,0.28),rgba(224,242,254,0.45)_58%,rgba(255,255,255,0.75)_100%)] border border-white">
           <div class="spoti-condensation absolute inset-0 opacity-75 pointer-events-none"></div>
           ${renderSplashArtwork(p)}
-          <img src="${splashSrc(p)}" alt="${esc(p.name)}" loading="lazy" class="relative z-10 h-56 w-auto object-contain can-shadow-glass group-hover:scale-110 group-hover:-rotate-3 transition duration-500" />
-          <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full ${sp.badgeCls} border text-[10px] font-bold tracking-wide z-20">${sp.tag}</span>
+          <img src="${splashSrc(p)}" alt="${esc(p.name)}" loading="lazy" class="relative z-10 ${canHeightCls(p)} w-auto object-contain can-shadow-glass group-hover:scale-110 group-hover:-rotate-3 transition duration-500" />
           <span class="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-sky-950 text-cyan-200 text-[10px] font-bold uppercase tracking-wider z-20">${p.volume}</span>
         </div>
-        <div class="pt-5 flex-1 flex flex-col">
-          <span class="self-start px-2.5 py-1 rounded-full bg-cyan-100 text-sky-900 text-[10px] font-bold uppercase tracking-wider">${p.type}</span>
-          <h3 class="font-display font-extrabold text-xl text-navy-950 mt-3">${esc(p.name)}</h3>
+        <div class="pt-4 flex-1 flex flex-col">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="px-2.5 py-0.5 rounded-full bg-cyan-100 text-sky-900 text-[10px] font-bold uppercase tracking-wider">${p.type}</span>
+            <span class="px-2.5 py-0.5 rounded-full ${sp.badgeCls} border text-[10px] font-bold tracking-wide">${sp.tag}</span>
+          </div>
+          <h3 class="font-display font-extrabold text-xl text-navy-950 mt-2.5">${esc(p.name)}</h3>
           <p class="text-slate-600 text-sm leading-relaxed mt-1.5 flex-1">${esc(p.shortDesc)}</p>
           <div class="mt-4 pt-4 border-t border-sky-200/70 flex items-center justify-between text-xs font-bold uppercase tracking-wider text-sky-900">
             <span>View details</span>
@@ -1008,13 +1006,13 @@
     }
     return `
     <a href="#/product/${p.slug}" class="lift reveal group rounded-3xl bg-white/[0.08] border border-white/18 p-6 flex flex-col">
-      <div class="h-72 rounded-2xl relative overflow-hidden flex items-center justify-center bg-[radial-gradient(circle_at_50%_55%,rgba(255,255,255,0.14),rgba(255,255,255,0.03)_58%,transparent_80%)]">
+      <div class="h-64 rounded-2xl relative overflow-hidden flex items-center justify-center bg-[radial-gradient(circle_at_50%_55%,rgba(255,255,255,0.14),rgba(255,255,255,0.03)_58%,transparent_80%)]">
         ${renderSplashArtwork(p)}
-        <img src="${splashSrc(p)}" alt="${esc(p.name)}" loading="lazy" class="relative z-10 h-64 w-auto object-contain can-shadow group-hover:scale-110 group-hover:-rotate-3 transition duration-500" />
-        <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full ${sp.badgeCls} border text-[10px] font-bold tracking-wide z-20">${sp.tag}</span>
+        <img src="${splashSrc(p)}" alt="${esc(p.name)}" loading="lazy" class="relative z-10 ${canHeightCls(p)} w-auto object-contain can-shadow group-hover:scale-110 group-hover:-rotate-3 transition duration-500" />
         <span class="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-gold-400 text-navy-950 text-[10px] font-extrabold uppercase tracking-wider z-20">${p.volume}</span>
       </div>
-      <h3 class="font-display font-extrabold text-2xl text-white mt-5">${esc(p.name)}</h3>
+      <span class="self-start mt-4 px-2.5 py-0.5 rounded-full ${sp.badgeCls} border text-[10px] font-bold tracking-wide">${sp.tag}</span>
+      <h3 class="font-display font-extrabold text-2xl text-white mt-2.5">${esc(p.name)}</h3>
       <p class="text-slate-200/90 text-sm leading-relaxed mt-2 flex-1">${esc(p.shortDesc)}</p>
       <div class="mt-5 pt-4 border-t border-white/15 flex items-center justify-between text-xs font-bold uppercase tracking-wider text-gold-300">
         <span>View full specs</span>
@@ -1025,21 +1023,27 @@
 
   function renderSpotiFourHero(list) {
     const order = ['spoti-isotonic', 'spoti-vitamin-c-orange', 'spoti-vitamin-c-lemon', 'spoti-mint-lemon'];
+    const labels = {
+      'spoti-isotonic': 'Isotonic',
+      'spoti-vitamin-c-orange': 'Vit C Orange',
+      'spoti-vitamin-c-lemon': 'Vit C Lemon',
+      'spoti-mint-lemon': 'Mint & Lemon',
+    };
     const four = order.map((s) => list.find((p) => p.slug === s)).filter(Boolean);
     const items = four.length ? four : list;
     const offsets = [
-      'sm:translate-y-4 sm:-rotate-6 z-10 sm:-mr-5',
-      'sm:-translate-y-3 sm:-rotate-2 z-20 sm:-mr-4',
-      'sm:-translate-y-3 sm:rotate-2 z-30 sm:-ml-4',
-      'sm:translate-y-4 sm:rotate-6 z-10 sm:-ml-5',
+      'sm:translate-y-4 sm:-rotate-6 z-10 sm:-mr-2',
+      'sm:-translate-y-2 sm:-rotate-2 z-20 sm:-mx-1',
+      'sm:-translate-y-2 sm:rotate-2 z-30 sm:-mx-1',
+      'sm:translate-y-4 sm:rotate-6 z-10 sm:-ml-2',
     ];
     return `
       <div class="relative w-full py-4">
-        <div class="grid grid-cols-2 sm:flex sm:items-end sm:justify-center gap-4 sm:gap-0 relative z-20">
+        <div class="grid grid-cols-2 sm:flex sm:items-end sm:justify-center gap-4 sm:gap-1 relative z-20">
           ${items.map((item, idx) => `
             <a href="#/product/${item.slug}" class="group flex flex-col items-center relative ${offsets[idx] || ''}" aria-label="${esc(item.name)}">
-              <img src="${splashSrc(item)}" alt="${esc(item.name)}" class="h-[195px] sm:h-[270px] lg:h-[305px] w-auto object-contain can-shadow-glass transition duration-500 group-hover:scale-110 group-hover:-translate-y-2" />
-              <span class="mt-1 px-2.5 py-0.5 rounded-full bg-white/85 border border-sky-300 text-sky-950 text-[10px] font-bold shadow-sm backdrop-blur-sm">${esc(item.name.replace('Spoti ', ''))}</span>
+              <img src="${splashSrc(item)}" alt="${esc(item.name)}" class="h-[195px] sm:h-[260px] lg:h-[295px] w-auto object-contain can-shadow-glass transition duration-500 group-hover:scale-110 group-hover:-translate-y-2" />
+              <span class="mt-2 whitespace-nowrap px-2.5 py-0.5 rounded-full bg-white/95 border border-sky-300 text-sky-950 text-[10px] font-bold shadow-sm">${labels[item.slug] || esc(item.name.replace('Spoti ', ''))}</span>
             </a>`).join('')}
         </div>
       </div>`;
@@ -1071,7 +1075,7 @@
       <div class="max-w-7xl mx-auto px-6 relative z-10 w-full">
         <div class="mb-8">${brandSwitcher(brandId, heroDark)}</div>
         <div class="grid lg:grid-cols-12 gap-10 items-center">
-          <div class="lg:col-span-5 space-y-6">
+          <div class="${brandId === 'big-power' ? 'lg:col-span-6' : 'lg:col-span-5'} space-y-6">
             <div class="inline-flex items-center gap-3 px-4 py-2 rounded-full ${!heroDark ? 'bg-white/85 border border-sky-200/80 text-slate-900' : 'bg-white/12 border border-white/25 text-gold-300'} ${brandId === 'big-bee' ? 'border-amber-400/50 text-amber-800' : ''} backdrop-blur-md shadow-sm">
               <img src="${b.logo}" alt="${b.name}" class="h-9 w-auto bg-white rounded-full p-0.5" />
               <span class="text-xs font-extrabold uppercase tracking-[0.18em]">${cfg.kicker}</span>
@@ -1082,16 +1086,17 @@
               <a href="#brand-lineup" class="px-7 py-3.5 rounded-full ${cfg.orderBtn} font-display font-bold text-xs uppercase tracking-wider shadow-xl transition hover:-translate-y-0.5">Explore ${list.length} ${list.length === 1 ? 'Drink' : 'Drinks'} ↓</a>
               <a href="#brand-buy" class="px-7 py-3.5 rounded-full ${!heroDark ? 'bg-white/85 hover:bg-white text-slate-900 border border-slate-300/70' : 'bg-white/12 hover:bg-white/22 text-white border border-white/25'} font-display font-bold text-xs uppercase tracking-wider backdrop-blur-md transition">Where To Buy</a>
             </div>
+            ${brandId === 'big-power' ? `
+            <div class="flex items-end gap-3 pt-3">
+              ${leftCan ? `<a href="#/product/${leftCan.slug}" class="hover:-translate-y-1.5 transition"><img src="${splashSrc(leftCan)}" alt="${esc(leftCan.name)}" class="h-[145px] sm:h-[170px] w-auto object-contain can-shadow -rotate-6" /></a>` : ''}
+              ${leadCan ? `<a href="#/product/${leadCan.slug}" class="hover:-translate-y-1.5 transition"><img src="${splashSrc(leadCan)}" alt="${esc(leadCan.name)}" class="h-[185px] sm:h-[215px] w-auto object-contain can-shadow" /></a>` : ''}
+              ${rightCan ? `<a href="#/product/${rightCan.slug}" class="hover:-translate-y-1.5 transition"><img src="${splashSrc(rightCan)}" alt="${esc(rightCan.name)}" class="h-[145px] sm:h-[170px] w-auto object-contain can-shadow rotate-6" /></a>` : ''}
+            </div>` : ''}
           </div>
 
-          <!-- Multi-Can Splash Display (All 4 cans for Spoti Boost; Big Power positioned clear of the lion face; flagship trio for others) -->
+          <!-- Multi-Can Splash Display (All 4 cans for Spoti Boost; Big Power keeps right 50% open for lion face; trio for others) -->
           ${brandId === 'big-power' ? `
-          <div class="lg:col-span-4 flex items-end justify-center relative min-h-[280px] sm:min-h-[340px] lg:self-end lg:pt-20">
-            ${leftCan ? `<img src="${splashSrc(leftCan)}" alt="${esc(leftCan.name)}" class="hidden sm:block relative z-10 h-[175px] lg:h-[195px] w-auto object-contain can-shadow -rotate-12 -mr-8 opacity-95" />` : ''}
-            ${leadCan ? `<img src="${splashSrc(leadCan)}" alt="${esc(leadCan.name)}" class="relative z-20 h-[250px] sm:h-[285px] w-auto object-contain can-shadow animate-float" />` : ''}
-            ${rightCan ? `<img src="${splashSrc(rightCan)}" alt="${esc(rightCan.name)}" class="hidden sm:block relative z-10 h-[175px] lg:h-[195px] w-auto object-contain can-shadow rotate-12 -ml-8 opacity-95" />` : ''}
-          </div>
-          <div class="hidden lg:block lg:col-span-3" aria-hidden="true"></div>` : `
+          <div class="hidden lg:block lg:col-span-6" aria-hidden="true"></div>` : `
           <div class="lg:col-span-7 flex items-center justify-center relative min-h-[340px] sm:min-h-[430px]">
             ${brandId === 'spoti-boost'
               ? renderSpotiFourHero(list)
@@ -1228,13 +1233,17 @@
         </nav>
 
         <div class="grid lg:grid-cols-12 gap-8 lg:gap-10 items-center">
-          <div class="${bigPowerHero ? 'lg:col-span-4 lg:order-2 flex items-end justify-start lg:self-end lg:pt-16 min-h-[280px] sm:min-h-[340px]' : 'lg:col-span-5 flex items-center justify-center min-h-[380px] sm:min-h-[460px]'} relative py-4">
-            ${renderSplashArtwork(p, !bigPowerHero)}
-            <img src="${splashSrc(p)}" alt="${esc(p.name)} can" class="relative z-10 ${bigPowerHero ? 'h-[270px] sm:h-[310px]' : 'h-[360px] sm:h-[460px]'} w-auto object-contain ${!heroDark ? 'can-shadow-glass' : 'can-shadow'} animate-float" />
-          </div>
-          ${bigPowerHero ? '<div class="hidden lg:block lg:col-span-2 lg:order-3" aria-hidden="true"></div>' : ''}
+          ${bigPowerHero ? '' : `
+          <div class="lg:col-span-5 flex items-center justify-center min-h-[380px] sm:min-h-[460px] relative py-4">
+            ${renderSplashArtwork(p, true)}
+            <img src="${splashSrc(p)}" alt="${esc(p.name)} can" class="relative z-10 h-[360px] sm:h-[460px] w-auto object-contain ${!heroDark ? 'can-shadow-glass' : 'can-shadow'} animate-float" />
+          </div>`}
 
-          <div class="${bigPowerHero ? 'lg:col-span-6 lg:order-1' : 'lg:col-span-7'} space-y-6">
+          <div class="${bigPowerHero ? 'lg:col-span-6' : 'lg:col-span-7'} space-y-6">
+            ${bigPowerHero ? `
+            <div class="flex items-center gap-4 pt-1">
+              <img src="${splashSrc(p)}" alt="${esc(p.name)} can" class="h-[190px] sm:h-[225px] w-auto object-contain can-shadow shrink-0 animate-float" />
+              <div class="space-y-3">` : ''}
             <div class="flex flex-wrap items-center gap-2.5">
               <a href="#/products/brand/${b.id}" class="inline-flex items-center gap-2.5 pr-3.5 pl-1.5 py-1.5 rounded-full ${!heroDark ? `bg-white/90 border ${lightBorder} text-slate-900` : 'bg-white/12 border border-white/25 text-white'} backdrop-blur-md transition hover:scale-105">
                 <img src="${b.logo}" alt="${b.name} logo" class="h-8 w-8 object-contain bg-white rounded-full p-0.5" />
@@ -1246,6 +1255,7 @@
 
             <h1 class="font-display font-black text-4xl sm:text-6xl tracking-tight leading-[1.04]">${esc(p.name)}</h1>
             <p class="${!heroDark ? 'text-slate-700' : 'text-slate-100/95'} text-base sm:text-lg leading-relaxed max-w-2xl">${esc(p.description)}</p>
+            ${bigPowerHero ? '</div></div>' : ''}
 
             <div class="grid grid-cols-2 sm:grid-cols-3 gap-4 pt-1">
               <div class="p-4 rounded-2xl ${!heroDark ? `bg-white/85 border ${lightBorder}` : 'bg-white/[0.08] border border-white/20 backdrop-blur-md'}">
@@ -1263,7 +1273,7 @@
             </div>
 
             <div class="flex flex-wrap items-center gap-3">
-              ${badges(p, 'h-14')}
+              ${(p.halal || p.healthierChoice) ? `<div class="inline-flex items-center gap-3 px-4 py-2 rounded-2xl bg-white shadow-sm">${badges(p, 'h-10')}</div>` : ''}
               ${p.awards.map((a) => `<span class="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-gold-400 text-navy-950 text-xs font-bold shadow-sm">${icon('trophy', 'w-4 h-4')} ${esc(a)}</span>`).join('')}
             </div>
 
@@ -1272,6 +1282,7 @@
               <a href="#product-buy" class="px-6 py-4 rounded-full ${!heroDark ? `bg-white/85 hover:bg-white text-slate-900 border ${lightBorder}` : 'bg-white/12 hover:bg-white/22 text-white border border-white/25'} font-display font-bold text-xs uppercase tracking-wider backdrop-blur-md transition">Where to buy ↓</a>
             </div>
           </div>
+          ${bigPowerHero ? '<div class="hidden lg:block lg:col-span-6" aria-hidden="true"></div>' : ''}
         </div>
       </div>
     </section>

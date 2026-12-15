@@ -8,7 +8,7 @@ window.SITE = {
     address: '7, Jalan Desa Serdang 3, Desa Serdang, 43300 Seri Kembangan, Selangor, Malaysia',
     phone: '+603-8944 1199',
     phoneHref: 'tel:+60389441199',
-    email: 'info@asiabigpower.com',
+    email: 'enquiry@bigpower.asia',
     mapEmbed: 'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3448.4533166847844!2d101.716183!3d2.9996!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x31cdca6c8c000001%3A0x6d8b8bce03866635!2sAsia%20Big%20Power%20Sdn%20Bhd!5e0!3m2!1sen!2smy!4v1715682000000!5m2!1sen!2smy',
     vision: 'To build a strong Malaysian brand globally in the food & beverage industry.',
     mission: 'Healthier Choice and Quality Products are our top priority.',
@@ -71,7 +71,7 @@ window.SITE = {
       halal: true, healthierChoice: false, awards: ['Best New Flavor'],
     },
     {
-      slug: 'big-power-tongkat-ali', brand: 'big-power', name: 'Big Power Tongkat Ali', category: 'energy', type: 'Energy Drink', volume: '300ml',
+      slug: 'big-power-tongkat-ali', brand: 'big-power', name: 'Big Power Tongkat Ali', category: 'energy', type: 'Energy Drink', volume: '250ml',
       image: 'images/products/big-power-tongkat-ali.webp',
       description: 'Infused with traditional Tongkat Ali extract. Combines modern energy formulation with natural herbal vitality for sustained power.',
       shortDesc: 'Infused with traditional Tongkat Ali extract for natural vitality and sustained energy.',
@@ -99,7 +99,7 @@ window.SITE = {
       halal: true, healthierChoice: false, awards: [], featured: true,
     },
     {
-      slug: 'big-bee-honey', brand: 'big-bee', name: 'Big Bee Honey', category: 'honey', type: 'Honey Drink', volume: '300ml',
+      slug: 'big-bee-honey', brand: 'big-bee', name: 'Big Bee Honey', category: 'honey', type: 'Honey Drink', volume: '325ml',
       image: 'images/products/big-bee-honey.webp',
       description: 'Experience the pure, natural sweetness of premium honey. A sparkling honey drink that refreshes and revitalizes without the crash.',
       shortDesc: 'The pure, natural sweetness of premium honey in a sparkling drink.',
@@ -134,7 +134,7 @@ window.SITE = {
       halal: true, healthierChoice: true, awards: ['Premium Selection'],
     },
     {
-      slug: 'big-bee-honey-lemon-tea', brand: 'big-bee', name: 'Big Bee Honey Lemon Tea', category: 'honey', type: 'Honey Drink', volume: '300ml',
+      slug: 'big-bee-honey-lemon-tea', brand: 'big-bee', name: 'Big Bee Honey Lemon Tea', category: 'honey', type: 'Honey Drink', volume: '325ml',
       image: 'images/products/big-bee-honey-lemon-tea.webp',
       description: 'The perfect balance of bold tea, authentic honey, and zesty lemon. Refreshing, soothing, and utterly delicious.',
       shortDesc: 'Bold tea, authentic honey, and zesty lemon in perfect balance.',
