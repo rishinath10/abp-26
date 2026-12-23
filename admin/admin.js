@@ -32,10 +32,10 @@
   }
 
   // ---------- Photos: shrink in the browser before uploading ----------
-  async function shrink(file) {
+  async function shrink(file, max = 2000) {
     try {
       const bmp = await createImageBitmap(file);
-      const scale = Math.min(1, 2000 / Math.max(bmp.width, bmp.height));
+      const scale = Math.min(1, max / Math.max(bmp.width, bmp.height));
       const canvas = document.createElement('canvas');
       canvas.width = Math.round(bmp.width * scale);
       canvas.height = Math.round(bmp.height * scale);
@@ -53,7 +53,10 @@
     if (label) label.firstChild.textContent = `Uploading ${files.length}…`;
     try {
       const fd = new FormData();
-      for (const f of files) fd.append('photos', await shrink(f));
+      for (const f of files) {
+        fd.append('photos', await shrink(f));
+        fd.append('thumbs', await shrink(f, 960)); // smaller copy for lists and galleries
+      }
       const { urls } = await api('/upload', { method: 'POST', body: fd });
       return urls;
     } catch (e) { toast(e.message, false); return []; } finally {

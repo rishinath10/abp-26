@@ -164,6 +164,17 @@ app.get(/^\/(css|js)\/[\w.-]+$/, (req, res, next) => {
 
 const staticOpts = { maxAge: '7d', index: false, dotfiles: 'deny' };
 app.use('/images', express.static(path.join(ROOT, 'images'), staticOpts));
+// Smaller copies of uploaded photos are named "photo-sm.webp". When a photo has
+// none (older uploads), the full photo is sent instead.
+app.get(/^\/uploads\/([\w\-./]+)-sm\.(webp|jpe?g|png)$/i, (req, res, next) => {
+  const base = req.params[0]; const ext = req.params[1];
+  if (base.includes('..')) return next();
+  fs.access(path.join(UPLOAD_DIR, `${base}-sm.${ext}`), (missing) => {
+    if (!missing) return next();
+    res.set('Cache-Control', 'public, max-age=86400');
+    res.sendFile(path.join(UPLOAD_DIR, `${base}.${ext}`), { dotfiles: 'deny' }, (err) => { if (err && !res.headersSent) next(); });
+  });
+});
 app.use('/uploads', express.static(UPLOAD_DIR, { ...staticOpts, maxAge: '30d', immutable: true }));
 
 // ---------- Simple per-IP rate limits ----------
@@ -290,7 +301,7 @@ const upload = multer({
       cb(null, `${base}-${crypto.randomBytes(4).toString('hex')}${IMAGE_TYPES[file.mimetype]}`);
     },
   }),
-  limits: { fileSize: 12 * 1024 * 1024, files: 20 },
+  limits: { fileSize: 12 * 1024 * 1024, files: 40 },
   fileFilter: (req, file, cb) => cb(null, !!IMAGE_TYPES[file.mimetype]),
 });
 
@@ -301,15 +312,31 @@ function looksLikeImage(buf) {
     || (buf.slice(0, 4).toString() === 'RIFF' && buf.slice(8, 12).toString() === 'WEBP');
 }
 
-adminApi.post('/upload', upload.array('photos', 20), async (req, res) => {
+async function isImageFile(f) {
+  const fh = await fsp.open(f.path, 'r');
+  const { buffer } = await fh.read(Buffer.alloc(12), 0, 12, 0);
+  await fh.close();
+  if (looksLikeImage(buffer)) return true;
+  await fsp.unlink(f.path).catch(() => {});
+  return false;
+}
+
+// "photos" are the photos; "thumbs" (optional) are smaller copies, in the same order.
+adminApi.post('/upload', upload.fields([{ name: 'photos', maxCount: 20 }, { name: 'thumbs', maxCount: 20 }]), async (req, res) => {
   const urls = [];
-  for (const f of req.files || []) {
-    const fh = await fsp.open(f.path, 'r');
-    const { buffer } = await fh.read(Buffer.alloc(12), 0, 12, 0);
-    await fh.close();
-    if (!looksLikeImage(buffer)) { await fsp.unlink(f.path).catch(() => {}); continue; }
+  const photos = (req.files && req.files.photos) || [];
+  const thumbs = (req.files && req.files.thumbs) || [];
+  for (let i = 0; i < photos.length; i++) {
+    const f = photos[i]; const t = thumbs[i];
+    if (!(await isImageFile(f))) { if (t) await fsp.unlink(t.path).catch(() => {}); continue; }
+    if (t) {
+      const ext = path.extname(f.path);
+      if (path.extname(t.path) === ext && await isImageFile(t)) await fsp.rename(t.path, f.path.slice(0, -ext.length) + '-sm' + ext).catch(() => {});
+      else await fsp.unlink(t.path).catch(() => {});
+    }
     urls.push(`/uploads/${path.relative(UPLOAD_DIR, f.path).split(path.sep).join('/')}`);
   }
+  for (const t of thumbs.slice(photos.length)) await fsp.unlink(t.path).catch(() => {});
   if (!urls.length) return res.status(400).json({ error: 'Please choose JPG, PNG or WebP photos.' });
   res.json({ urls });
 });
@@ -389,15 +416,15 @@ app.get('/llms.txt', (req, res) => {
 
 // ---------- Pages ----------
 const escHtml = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const DEFAULT_DESCRIPTION = `${C.name} is a Malaysian beverage manufacturer founded in ${C.founded}, making Big Power, Tiger Power, All Wiins, Big Bee and Spoti Boost drinks. JAKIM Halal certified.`;
+const DEFAULT_DESCRIPTION = `Malaysian Halal drinks maker since ${C.founded}: Big Power, Tiger Power, All Wiins, Big Bee and Spoti Boost energy, honey and vitamin drinks.`;
 const DESCRIPTIONS = {
   products: 'Energy, honey, isotonic and vitamin drinks from Big Power, Tiger Power, All Wiins, Big Bee and Spoti Boost.',
   about: `${C.name} has made drinks in Seri Kembangan, Malaysia since ${C.founded}. Our story, vision, mission and awards.`,
-  network: `Big Power drinks are sold across Malaysia and exported to ${SITE.countries.length - 1} markets.`,
+  network: `Big Power drinks are sold across Malaysia and exported to ${SITE.countries.length - 1} markets in Asia, the Middle East and Africa. See where to find us.`,
   partners: 'Become a Big Power distributor in Malaysia or an importer abroad. Trade specs, certificates and enquiry form.',
-  events: 'Exhibitions, events and news from Asia Big Power.',
-  blog: 'Exhibitions, events and news from Asia Big Power.',
-  gallery: 'Photos of Asia Big Power drinks and brands.',
+  events: 'Marathons, trade exhibitions and events that Asia Big Power sponsors or joins in Malaysia, with photos and news from each one.',
+  blog: 'Marathons, trade exhibitions and events that Asia Big Power sponsors or joins in Malaysia, with photos and news from each one.',
+  gallery: 'Photos of Big Power, Tiger Power, All Wiins, Big Bee and Spoti Boost drinks, our cans, brands and events in Malaysia.',
   contact: `Contact ${C.name} in Seri Kembangan, Selangor: ${C.phone}, ${C.email}.`,
 };
 const SECTION_NAMES = { products: 'Our Drinks', about: 'About Us', network: 'Global Network', partners: 'Distributors & Export', events: 'Events & News', blog: 'Events & News', gallery: 'Gallery', contact: 'Contact Us' };
@@ -437,7 +464,8 @@ function pageInfo(parts, base) {
       const br = SITE.brands.find((x) => x.id === p.brand);
       if (br) crumbs.push([br.name, `/products/brand/${br.id}`]);
       crumbs.push([productTitle(p), `/product/${p.slug}`]);
-      description = p.shortDesc || p.description; image = p.image;
+      description = `${productTitle(p)}: ${(p.shortDesc || p.description).replace(/\.$/, '')}.${p.halal ? ' JAKIM Halal.' : ''} Made in Malaysia by Asia Big Power.`; image = p.image;
+      graph.push({ '@type': 'FAQPage', mainEntity: render.window.productFaqs(p).map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) });
       graph.push(productNode(p));
     }
   } else if ((a === 'events' || a === 'blog') && b) {
@@ -514,6 +542,11 @@ function orgNodes(base) {
 }
 
 const INDEX_HTML = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8')
+  // The site's own styles go straight into the page, so the first paint does not wait for them.
+  .replace(/<link rel="stylesheet" href="\/(css\/[\w.-]+\.css)" \/>/g, (m, file) => {
+    const a = ASSETS[`/${file}`];
+    return a ? `<style>${a.raw.toString().replace(/<\/style/gi, '<\\/style')}</style>` : m;
+  })
   .replace(/(href|src)="\/?((?:css|js)\/[\w.-]+\.(?:css|js))"/g, (m, attr, file) => {
     const a = ASSETS[`/${file}`];
     return a ? `${attr}="/${file}?v=${a.hash}"` : `${attr}="/${file}"`;

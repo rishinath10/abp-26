@@ -606,7 +606,7 @@ html.preloaded .pl-sun { animation: plSunOut .5s ease .1s forwards; }
 .leo-btn:hover .leo-img, .leo-btn:focus-visible .leo-img { animation: leoHop .5s cubic-bezier(.3, 1.6, .5, 1) 1; }
 .leo-btn:focus-visible { outline: 3px solid #FACC15; outline-offset: 4px; border-radius: 18px; }
 .leo-hide {
-  position: absolute; right: -4px; bottom: 112px; width: 22px; height: 22px; border-radius: 50%;
+  position: absolute; right: -4px; bottom: 112px; width: 28px; height: 28px; border-radius: 50%;
   display: flex; align-items: center; justify-content: center;
   background: #fff; color: #030816; border: 1px solid rgba(3, 8, 22, .15); box-shadow: 0 2px 6px rgba(3, 8, 22, .2);
   opacity: 0; transition: opacity .2s; cursor: pointer;
@@ -664,7 +664,7 @@ html.preloaded .pl-sun { animation: plSunOut .5s ease .1s forwards; }
   .leo { right: 8px; bottom: 6px; }
   .leo-img { height: 88px; }
   .leo-bubble { right: 66px; bottom: 62px; font-size: .78rem; max-width: 170px; }
-  .leo-hide { bottom: 74px; opacity: 1; width: 20px; height: 20px; }
+  .leo-hide { bottom: 74px; opacity: 1; width: 26px; height: 26px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .leo-btn { transition: opacity .3s; transform: none; }

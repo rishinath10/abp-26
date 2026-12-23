@@ -97,6 +97,8 @@
     ${p.healthierChoice ? `<img src="images/healthier-choice-malaysia.webp" alt="Healthier Choice" title="Healthier Choice Malaysia" class="${size} w-auto object-contain" />` : ''}`;
 
   const canHeightCls = (p) => (p.volume === '250ml' ? 'h-[194px]' : p.volume === '300ml' ? 'h-[214px]' : 'h-56');
+  // Smaller cans on phones, where cards sit two to a row.
+  const canHeightSmCls = (p) => (p.volume === '250ml' ? 'h-[136px] sm:h-[194px]' : p.volume === '300ml' ? 'h-[150px] sm:h-[214px]' : 'h-[158px] sm:h-56');
 
   const productCard = (p) => {
     const c = cat(p.category);
@@ -106,17 +108,17 @@
       isotonic: 'radial-gradient(circle at 50% 58%, rgba(14,165,233,0.30), rgba(56,189,248,0.16) 52%, transparent 74%)',
     };
     return `
-    <a href="/product/${p.slug}" class="lift reveal group bg-white rounded-3xl p-5 border border-slate-200 flex flex-col">
-      <div class="glass-product-thumb ${c.id === 'honey' ? 'glass-thumb-honey' : ''} h-64 rounded-2xl relative overflow-hidden flex items-center justify-center">
+    <a href="/product/${p.slug}" class="lift reveal group bg-white rounded-2xl sm:rounded-3xl p-3 sm:p-5 border border-slate-200 flex flex-col">
+      <div class="glass-product-thumb ${c.id === 'honey' ? 'glass-thumb-honey' : ''} h-44 sm:h-64 rounded-xl sm:rounded-2xl relative overflow-hidden flex items-center justify-center">
         <div class="absolute inset-0 pointer-events-none" style="background:${tintMap[c.id] || tintMap.energy}"></div>
-        <img src="${p.image}" alt="${esc(p.name)} can" loading="lazy" class="relative z-10 ${canHeightCls(p)} w-auto object-contain can-shadow-glass group-hover:scale-110 group-hover:-rotate-3 transition duration-500" />
-        <span class="absolute top-3 right-3 z-10 px-2.5 py-1 rounded-full bg-white/85 text-navy-950 border border-slate-200/90 shadow-sm text-[10px] font-bold uppercase tracking-wider backdrop-blur-md">${p.volume}</span>
+        <img src="${p.image}" alt="${esc(p.name)} can" loading="lazy" class="relative z-10 ${canHeightSmCls(p)} w-auto object-contain can-shadow-glass group-hover:scale-110 group-hover:-rotate-3 transition duration-500" />
+        <span class="absolute top-2 right-2 sm:top-3 sm:right-3 z-10 px-2 sm:px-2.5 py-1 rounded-full bg-white/85 text-navy-950 border border-slate-200/90 shadow-sm text-[10px] font-bold uppercase tracking-wider backdrop-blur-md">${p.volume}</span>
       </div>
-      <div class="pt-5 flex-1 flex flex-col">
-        <span class="self-start px-2.5 py-1 rounded-full ${c.chip} text-[10px] font-bold uppercase tracking-wider">${p.type}</span>
-        <h3 class="font-display font-extrabold text-xl text-navy-950 mt-3">${esc(p.name)}</h3>
-        <p class="text-slate-600 text-sm leading-relaxed mt-1.5 flex-1">${esc(p.shortDesc)}</p>
-        <div class="mt-4 pt-4 border-t border-slate-100 flex items-center justify-between">
+      <div class="pt-3 sm:pt-5 flex-1 flex flex-col">
+        <span class="self-start px-2 sm:px-2.5 py-1 rounded-full ${c.chip} text-[9px] sm:text-[10px] font-bold uppercase tracking-wider">${p.type}</span>
+        <h3 class="font-display font-extrabold text-base sm:text-xl leading-tight text-navy-950 mt-2 sm:mt-3">${esc(p.name)}</h3>
+        <p class="hidden sm:block text-slate-600 text-sm leading-relaxed mt-1.5 flex-1">${esc(p.shortDesc)}</p>
+        <div class="hidden sm:flex mt-4 pt-4 border-t border-slate-100 items-center justify-between">
           <span class="text-xs font-bold uppercase tracking-wider text-navy-950 group-hover:text-gold-700 transition">View details</span>
           <span class="w-8 h-8 rounded-full bg-navy-950 text-gold-400 flex items-center justify-center group-hover:bg-gold-400 group-hover:text-navy-950 transition">→</span>
         </div>
@@ -129,7 +131,7 @@
     const href = `/events/${esc(p.slug)}`;
     const mediaBox = `
       <div class="relative overflow-hidden ${featured ? 'h-64 lg:h-full min-h-[300px]' : 'h-52'} ${p.contain ? 'bg-navy-glow' : 'bg-slate-100'} rounded-2xl">
-        <img src="${imgSrc}" alt="" loading="lazy" class="w-full h-full ${p.contain ? 'object-contain p-5 can-shadow' : 'object-cover'} group-hover:scale-105 transition duration-700" />
+        <img src="${esc(smUpload(imgSrc))}" alt="" loading="lazy" class="w-full h-full ${p.contain ? 'object-contain p-5 can-shadow' : 'object-cover'} group-hover:scale-105 transition duration-700" />
         <span class="absolute top-3 left-3 px-3 py-1 rounded-full bg-navy-950/85 text-gold-400 text-xs font-bold backdrop-blur-md">${typeLabel(p)}</span>
       </div>`;
     const metaRow = `
@@ -162,9 +164,9 @@
     </article>`;
   };
 
-  const faqList = (dark) => `
+  const faqList = (dark, list) => `
     <div class="space-y-3">
-      ${S.faqs.map((f) => `
+      ${(list || S.faqs).map((f) => `
         <details class="reveal group rounded-2xl ${dark ? 'bg-white/5 border border-white/10' : 'bg-white border border-slate-200'} p-5">
           <summary class="flex items-center justify-between gap-4 font-display font-bold min-h-[36px] ${dark ? 'text-white' : 'text-navy-950'}">
             <span>${f.q}</span>
@@ -218,7 +220,7 @@
 
     return `
     <section id="hero" class="bg-navy-glow relative min-h-screen flex items-center pt-24 pb-16 overflow-hidden">
-      <img src="images/hero/cinematic-arena.webp" alt="" aria-hidden="true" class="brand-scene-img absolute inset-0 w-full h-full object-cover opacity-90 pointer-events-none select-none" />
+      <img src="images/hero/cinematic-arena.webp" alt="" aria-hidden="true" fetchpriority="high" class="brand-scene-img absolute inset-0 w-full h-full object-cover opacity-90 pointer-events-none select-none" />
       <div class="absolute inset-0 bg-gradient-to-r from-[#030816]/92 via-[#040e27]/72 to-[#030816]/25 pointer-events-none" aria-hidden="true"></div>
       <div class="absolute top-20 left-10 w-80 h-80 bg-blue-600/20 rounded-full blur-[110px] animate-pulse-glow pointer-events-none"></div>
 
@@ -485,7 +487,7 @@
           </div>
           <a href="/products" class="text-sm font-bold uppercase tracking-wider text-navy-950 hover:text-gold-700">Browse full range →</a>
         </div>
-        <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">${featured.map(productCard).join('')}</div>
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">${featured.map(productCard).join('')}</div>
       </div>
     </section>
 
@@ -566,6 +568,10 @@
     'big-bee-pineapple', 'spoti-vitamin-c-orange', 'spoti-vitamin-c-lemon',
   ]);
   const splashSrc = (p) => (SPLASH_SLUGS.has(p.slug) ? `images/splash/${p.slug}.webp` : p.image);
+  // Smaller copy for product cards.
+  const splashSmSrc = (p) => (SPLASH_SLUGS.has(p.slug) ? `images/splash/sm/${p.slug}.webp` : p.image);
+  // Smaller copy of an uploaded photo (the server falls back to the full photo).
+  const smUpload = (src) => (/^\/uploads\/.+\.(webp|jpe?g|png)$/i.test(src || '') ? src.replace(/\.(\w+)$/, '-sm.$1') : src);
 
   function brandSwitcher(activeId, dark = false) {
     const basePill = dark
@@ -946,7 +952,7 @@
         <div class="honey-card-stage rounded-2xl h-64 relative overflow-hidden flex items-center justify-center p-4">
           <div class="brand-honey-grid absolute inset-0 opacity-65 pointer-events-none"></div>
           ${renderSplashArtwork(p)}
-          <img src="${splashSrc(p)}" alt="${esc(p.name)}" loading="lazy" class="relative z-10 ${canHeightCls(p)} w-auto object-contain can-shadow-glass group-hover:scale-110 group-hover:-rotate-3 transition duration-500" />
+          <img src="${splashSmSrc(p)}" alt="${esc(p.name)}" loading="lazy" class="relative z-10 ${canHeightCls(p)} w-auto object-contain can-shadow-glass group-hover:scale-110 group-hover:-rotate-3 transition duration-500" />
           <span class="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-white/95 text-amber-800 border border-amber-300/60 shadow-sm text-[10px] font-extrabold uppercase tracking-wider z-20">${p.volume}</span>
         </div>
         <div class="pt-4 flex-1 flex flex-col">
@@ -966,7 +972,7 @@
         <div class="h-64 rounded-2xl relative overflow-hidden flex items-center justify-center p-4 bg-[radial-gradient(circle_at_50%_55%,rgba(56,189,248,0.28),rgba(224,242,254,0.45)_58%,rgba(255,255,255,0.75)_100%)] border border-white">
           <div class="spoti-condensation absolute inset-0 opacity-75 pointer-events-none"></div>
           ${renderSplashArtwork(p)}
-          <img src="${splashSrc(p)}" alt="${esc(p.name)}" loading="lazy" class="relative z-10 ${canHeightCls(p)} w-auto object-contain can-shadow-glass group-hover:scale-110 group-hover:-rotate-3 transition duration-500" />
+          <img src="${splashSmSrc(p)}" alt="${esc(p.name)}" loading="lazy" class="relative z-10 ${canHeightCls(p)} w-auto object-contain can-shadow-glass group-hover:scale-110 group-hover:-rotate-3 transition duration-500" />
           <span class="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-sky-950 text-cyan-200 text-[10px] font-bold uppercase tracking-wider z-20">${p.volume}</span>
         </div>
         <div class="pt-4 flex-1 flex flex-col">
@@ -987,7 +993,7 @@
     <a href="/product/${p.slug}" class="lift reveal group rounded-3xl bg-white/[0.08] border border-white/18 p-6 flex flex-col">
       <div class="h-64 rounded-2xl relative overflow-hidden flex items-center justify-center bg-[radial-gradient(circle_at_50%_55%,rgba(255,255,255,0.14),rgba(255,255,255,0.03)_58%,transparent_80%)]">
         ${renderSplashArtwork(p)}
-        <img src="${splashSrc(p)}" alt="${esc(p.name)}" loading="lazy" class="relative z-10 ${canHeightCls(p)} w-auto object-contain can-shadow group-hover:scale-110 group-hover:-rotate-3 transition duration-500" />
+        <img src="${splashSmSrc(p)}" alt="${esc(p.name)}" loading="lazy" class="relative z-10 ${canHeightCls(p)} w-auto object-contain can-shadow group-hover:scale-110 group-hover:-rotate-3 transition duration-500" />
         <span class="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-gold-400 text-navy-950 text-[10px] font-extrabold uppercase tracking-wider z-20">${p.volume}</span>
       </div>
       <span class="self-start mt-4 px-2.5 py-0.5 rounded-full ${sp.badgeCls} border text-[10px] font-bold tracking-wide">${sp.tag}</span>
@@ -1081,7 +1087,7 @@
               : `
                 ${brandId === 'big-bee' && leadCan ? renderSplashArtwork(leadCan, true) : ''}
                 ${leftCan ? `<img src="${splashSrc(leftCan)}" alt="${esc(leftCan.name)}" class="hidden sm:block relative z-10 h-[250px] lg:h-[290px] w-auto object-contain can-shadow -rotate-12 -mr-10 opacity-95" />` : ''}
-                ${leadCan ? `<img src="${splashSrc(leadCan)}" alt="${esc(leadCan.name)}" class="relative z-20 h-[340px] sm:h-[440px] w-auto object-contain ${!heroDark ? 'can-shadow-glass' : 'can-shadow'} animate-float" />` : ''}
+                ${leadCan ? `<img src="${splashSrc(leadCan)}" alt="${esc(leadCan.name)}" fetchpriority="high" class="relative z-20 h-[340px] sm:h-[440px] w-auto object-contain ${!heroDark ? 'can-shadow-glass' : 'can-shadow'} animate-float" />` : ''}
                 ${rightCan ? `<img src="${splashSrc(rightCan)}" alt="${esc(rightCan.name)}" class="hidden sm:block relative z-10 h-[250px] lg:h-[290px] w-auto object-contain can-shadow rotate-12 -ml-10 opacity-95" />` : ''}
               `}
           </div>`}
@@ -1166,7 +1172,7 @@
           ${S.brands.map((b) => `<a href="/products/brand/${b.id}" class="flex items-center gap-2 pl-1.5 pr-3.5 py-1.5 rounded-full text-xs font-semibold transition ${filter && filter.brand === b.id ? 'bg-gold-400 text-navy-950' : 'bg-slate-50 border border-slate-200 text-slate-600 hover:border-gold-500'}"><img src="${b.logo}" alt="" class="h-6 w-6 object-contain" />${b.name}</a>`).join('')}
         </div>
         <h2 class="font-display font-black text-3xl mb-8">${esc(title)} <span id="products-count" class="text-slate-500 font-bold text-xl">· ${baseList.length}</span></h2>
-        <div id="products-grid" class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">${baseList.map(productCard).join('')}</div>
+        <div id="products-grid" class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">${baseList.map(productCard).join('')}</div>
         <div id="products-empty" class="hidden text-center py-16 rounded-3xl bg-slate-50 border border-slate-200">
           <p class="font-display font-bold text-xl text-navy-950">No matching drinks found.</p>
           <p class="text-slate-500 text-sm mt-1">Try another flavour name or clear your search filter.</p>
@@ -1213,7 +1219,7 @@
           ${bigPowerHero ? '' : `
           <div class="lg:col-span-5 flex items-center justify-center min-h-[380px] sm:min-h-[460px] relative py-4">
             ${renderSplashArtwork(p, true)}
-            <img src="${splashSrc(p)}" alt="${esc(p.name)} can" class="relative z-10 h-[360px] sm:h-[460px] w-auto object-contain ${!heroDark ? 'can-shadow-glass' : 'can-shadow'} animate-float" />
+            <img src="${splashSrc(p)}" alt="${esc(p.name)} can" fetchpriority="high" class="relative z-10 h-[360px] sm:h-[460px] w-auto object-contain ${!heroDark ? 'can-shadow-glass' : 'can-shadow'} animate-float" />
           </div>`}
 
           <div class="${bigPowerHero ? 'lg:col-span-6' : 'lg:col-span-7'} space-y-6">
@@ -1302,7 +1308,31 @@
 
     <!-- 5. Where To Buy -->
     <div id="product-buy">${brandWhereToBuySection(b, cfg)}</div>
+
+    <!-- 6. Quick answers about this drink -->
+    <section class="bg-slate-50 py-16 sm:py-20">
+      <div class="max-w-3xl mx-auto px-6">
+        <span class="text-xs font-extrabold uppercase tracking-[0.22em] text-gold-700">Quick answers</span>
+        <h2 class="font-display font-black text-3xl sm:text-4xl text-navy-950 mt-1 mb-8">${esc(productTitle(p))}: FAQ</h2>
+        ${faqList(false, productFaqs(p).map((f) => ({ q: esc(f.q), a: esc(f.a) })))}
+      </div>
+    </section>
     ${ctaBand()}`;
+  }
+
+  // Questions and answers for a drink, from its facts. Also used for the page's FAQ structured data.
+  function productFaqs(p) {
+    const b = brand(p.brand);
+    const c = cat(p.category);
+    const exportCount = S.countries.length - 1;
+    const list = [
+      { q: `What is ${productTitle(p)}?`, a: `${productTitle(p)} is a ${p.volume} canned ${(p.type || 'drink').toLowerCase()} from the ${b ? b.name : 'Big Power'} range, made by ${C.name} in Malaysia. ${p.description}` },
+    ];
+    if (p.halal) list.push({ q: `Is ${p.name} Halal?`, a: `Yes. ${p.name} is made in our JAKIM Halal certified facility in Seri Kembangan, Selangor, Malaysia.` });
+    if (p.healthierChoice) list.push({ q: `Does ${p.name} carry the Healthier Choice logo?`, a: `Yes. ${p.name} carries the Healthier Choice logo from the Ministry of Health Malaysia.` });
+    list.push({ q: `Where can I buy ${p.name}?`, a: `${p.name} is sold through retail chains and distributors across Malaysia and exported to ${exportCount} markets. For wholesale or export orders, contact our sales team at ${C.email} or ${C.phone}.` });
+    if (c) list.push({ q: `What other ${c.name.toLowerCase()} does ${C.name} make?`, a: `Our ${c.name.toLowerCase()} include ${S.products.filter((x) => x.category === p.category && x.slug !== p.slug).map(productTitle).join(', ')}.` });
+    return list;
   }
 
   function about() {
@@ -1399,7 +1429,7 @@
         </div>
         <div class="reveal relative">
           <div class="absolute -inset-4 bg-blue-600/20 blur-3xl rounded-full"></div>
-          <img src="images/export-map.webp" alt="Map of Asia Big Power export markets: from Malaysia to Singapore, Brunei, Indonesia, the Philippines, Vietnam, Cambodia, Myanmar, China, Sri Lanka, Dubai and Nigeria" width="2000" height="936" loading="lazy" class="relative rounded-3xl border border-white/10 w-full" />
+          <img src="images/export-map.webp" alt="Map of Asia Big Power export markets: from Malaysia to Singapore, Brunei, Indonesia, the Philippines, Vietnam, Cambodia, Myanmar, China, Sri Lanka, Dubai and Nigeria" width="1400" height="655" loading="lazy" class="relative rounded-3xl border border-white/10 w-full" />
         </div>
       </div>
     </section>
@@ -1492,7 +1522,7 @@
     <article class="bg-white text-slate-700 py-14 sm:py-16">
       <div class="max-w-4xl mx-auto px-6 space-y-8">
         <div class="rounded-3xl overflow-hidden ${p.contain ? 'bg-navy-glow p-8 flex justify-center' : 'bg-slate-100'} border border-slate-200">
-          <img src="${imgSrc}" alt="${esc(p.imageAlt || p.title)}" class="${p.contain ? 'max-h-96 w-auto can-shadow' : 'w-full max-h-[560px] object-cover'}" />
+          <img src="${imgSrc}" ${!p.contain && smUpload(imgSrc) !== imgSrc ? `srcset="${esc(smUpload(imgSrc))} 960w, ${esc(imgSrc)} 2000w" sizes="(max-width: 960px) 100vw, 1100px"` : ''} alt="${esc(p.imageAlt || p.title)}" fetchpriority="high" class="${p.contain ? 'max-h-96 w-auto can-shadow' : 'w-full max-h-[560px] object-cover'}" />
         </div>
 
         ${isEvent && details.length ? `
@@ -1517,7 +1547,7 @@
               ${p.gallery.map((g, idx) => {
                 const src = typeof g === 'string' ? g : g.src;
                 const cap = typeof g === 'string' ? '' : g.caption || '';
-                return `<figure><a href="${esc(src)}" target="_blank" rel="noopener"><img src="${esc(src)}" alt="${esc(cap || `${p.title}, photo ${idx + 1}`)}" class="rounded-2xl border border-slate-200 w-full h-64 object-cover hover:opacity-90 transition" loading="lazy" /></a>${cap ? `<figcaption class="text-sm text-slate-500 mt-2">${esc(cap)}</figcaption>` : ''}</figure>`;
+                return `<figure><a href="${esc(src)}" target="_blank" rel="noopener"><img src="${esc(smUpload(src))}" alt="${esc(cap || `${p.title}, photo ${idx + 1}`)}" class="rounded-2xl border border-slate-200 w-full h-64 object-cover hover:opacity-90 transition" loading="lazy" /></a>${cap ? `<figcaption class="text-sm text-slate-500 mt-2">${esc(cap)}</figcaption>` : ''}</figure>`;
               }).join('')}
             </div>
           </div>` : ''}
@@ -1574,7 +1604,7 @@
         <div class="lg:col-span-5 flex items-end justify-center gap-1" aria-hidden="true">
           ${['tiger-power-325', 'big-power', 'big-bee-honey', 'spoti-vitamin-c-orange'].map((slug, i) => {
             const p = S.products.find((x) => x.slug === slug);
-            return p ? `<img src="${p.image}" alt="" class="${i === 1 ? 'h-56 sm:h-72' : 'h-44 sm:h-56'} w-auto object-contain can-shadow ${i === 0 ? '-rotate-6 -mr-3' : i === 3 ? 'rotate-6 -ml-3' : ''}" />` : '';
+            return p ? `<img src="${p.image}" alt="" ${i === 1 ? 'fetchpriority="high"' : ''} class="${i === 1 ? 'h-56 sm:h-72' : 'h-44 sm:h-56'} w-auto object-contain can-shadow ${i === 0 ? '-rotate-6 -mr-3' : i === 3 ? 'rotate-6 -ml-3' : ''}" />` : '';
           }).join('')}
         </div>
       </div>
@@ -1874,7 +1904,9 @@
     if ((parts[0] === 'events' || parts[0] === 'blog') && parts[1]) t = nameOf(S.posts.find((p) => p.slug === parts[1]), 'title');
     if (parts[0] === 'products' && parts[1] === 'brand') t = nameOf(S.brands.find((b) => b.id === parts[2]), 'name');
     else if (parts[0] === 'products' && parts[1]) t = nameOf(cat(parts[1]), 'name');
-    return t ? `${t} | Asia Big Power` : SITE_TITLE;
+    if (!t) return SITE_TITLE;
+    // Keep titles short enough for search results.
+    return (t + ' | Asia Big Power').length <= 62 ? `${t} | Asia Big Power` : (t + ' | Big Power').length <= 62 ? `${t} | Big Power` : t;
   }
 
   function notFound() {
@@ -1920,7 +1952,7 @@
   }
 
   // Server side: hand the page builder to server.js and stop here.
-  if (SSR) { window.renderRoute = renderRoute; return; }
+  if (SSR) { window.renderRoute = renderRoute; window.productFaqs = productFaqs; return; }
 
   // Old #/ links (bookmarks, shared links) move to the matching clean address
   if (location.hash.startsWith('#/')) history.replaceState(null, '', location.hash.slice(1) || '/');
