@@ -568,6 +568,9 @@
     'big-bee-pineapple', 'spoti-vitamin-c-orange', 'spoti-vitamin-c-lemon',
   ]);
   const splashSrc = (p) => (SPLASH_SLUGS.has(p.slug) ? `images/splash/${p.slug}.webp` : p.image);
+  // Pixel sizes of the can pictures, so the page does not jump while they load.
+  const CAN_SIZES = {"all-wiins":[351,660],"big-bee-aloe-vera":[351,660],"big-bee-birds-nest":[350,660],"big-bee-grass-jelly":[351,660],"big-bee-honey-lemon-tea":[358,660],"big-bee-honey":[351,660],"big-bee-pineapple":[351,660],"big-power-coffee":[350,660],"big-power-tongkat-ali":[448,660],"big-power":[473,660],"spoti-vitamin-c-lemon":[353,660],"spoti-vitamin-c-orange":[351,660],"tiger-power-250":[448,660],"tiger-power-325":[351,660],"spoti-isotonic":[479,900],"spoti-mint-lemon":[479,900]};
+  const canDims = (p) => { const d = CAN_SIZES[p.slug]; return d ? `width="${d[0]}" height="${d[1]}"` : ''; };
   // Smaller copy for product cards.
   const splashSmSrc = (p) => (SPLASH_SLUGS.has(p.slug) ? `images/splash/sm/${p.slug}.webp` : p.image);
   // Smaller copy of an uploaded photo (the server falls back to the full photo).
@@ -952,7 +955,7 @@
         <div class="honey-card-stage rounded-2xl h-64 relative overflow-hidden flex items-center justify-center p-4">
           <div class="brand-honey-grid absolute inset-0 opacity-65 pointer-events-none"></div>
           ${renderSplashArtwork(p)}
-          <img src="${splashSmSrc(p)}" alt="${esc(p.name)}" loading="lazy" class="relative z-10 ${canHeightCls(p)} w-auto object-contain can-shadow-glass group-hover:scale-110 group-hover:-rotate-3 transition duration-500" />
+          <img src="${splashSmSrc(p)}" ${canDims(p)} alt="${esc(p.name)}" loading="lazy" class="relative z-10 ${canHeightCls(p)} w-auto object-contain can-shadow-glass group-hover:scale-110 group-hover:-rotate-3 transition duration-500" />
           <span class="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-white/95 text-amber-800 border border-amber-300/60 shadow-sm text-[10px] font-extrabold uppercase tracking-wider z-20">${p.volume}</span>
         </div>
         <div class="pt-4 flex-1 flex flex-col">
@@ -972,7 +975,7 @@
         <div class="h-64 rounded-2xl relative overflow-hidden flex items-center justify-center p-4 bg-[radial-gradient(circle_at_50%_55%,rgba(56,189,248,0.28),rgba(224,242,254,0.45)_58%,rgba(255,255,255,0.75)_100%)] border border-white">
           <div class="spoti-condensation absolute inset-0 opacity-75 pointer-events-none"></div>
           ${renderSplashArtwork(p)}
-          <img src="${splashSmSrc(p)}" alt="${esc(p.name)}" loading="lazy" class="relative z-10 ${canHeightCls(p)} w-auto object-contain can-shadow-glass group-hover:scale-110 group-hover:-rotate-3 transition duration-500" />
+          <img src="${splashSmSrc(p)}" ${canDims(p)} alt="${esc(p.name)}" loading="lazy" class="relative z-10 ${canHeightCls(p)} w-auto object-contain can-shadow-glass group-hover:scale-110 group-hover:-rotate-3 transition duration-500" />
           <span class="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-sky-950 text-cyan-200 text-[10px] font-bold uppercase tracking-wider z-20">${p.volume}</span>
         </div>
         <div class="pt-4 flex-1 flex flex-col">
@@ -993,7 +996,7 @@
     <a href="/product/${p.slug}" class="lift reveal group rounded-3xl bg-white/[0.08] border border-white/18 p-6 flex flex-col">
       <div class="h-64 rounded-2xl relative overflow-hidden flex items-center justify-center bg-[radial-gradient(circle_at_50%_55%,rgba(255,255,255,0.14),rgba(255,255,255,0.03)_58%,transparent_80%)]">
         ${renderSplashArtwork(p)}
-        <img src="${splashSmSrc(p)}" alt="${esc(p.name)}" loading="lazy" class="relative z-10 ${canHeightCls(p)} w-auto object-contain can-shadow group-hover:scale-110 group-hover:-rotate-3 transition duration-500" />
+        <img src="${splashSmSrc(p)}" ${canDims(p)} alt="${esc(p.name)}" loading="lazy" class="relative z-10 ${canHeightCls(p)} w-auto object-contain can-shadow group-hover:scale-110 group-hover:-rotate-3 transition duration-500" />
         <span class="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-gold-400 text-navy-950 text-[10px] font-extrabold uppercase tracking-wider z-20">${p.volume}</span>
       </div>
       <span class="self-start mt-4 px-2.5 py-0.5 rounded-full ${sp.badgeCls} border text-[10px] font-bold tracking-wide">${sp.tag}</span>
@@ -1219,13 +1222,13 @@
           ${bigPowerHero ? '' : `
           <div class="lg:col-span-5 flex items-center justify-center min-h-[380px] sm:min-h-[460px] relative py-4">
             ${renderSplashArtwork(p, true)}
-            <img src="${splashSrc(p)}" alt="${esc(p.name)} can" fetchpriority="high" class="relative z-10 h-[360px] sm:h-[460px] w-auto object-contain ${!heroDark ? 'can-shadow-glass' : 'can-shadow'} animate-float" />
+            <img src="${splashSrc(p)}" ${canDims(p)} alt="${esc(p.name)} can" fetchpriority="high" class="relative z-10 h-[360px] sm:h-[460px] w-auto object-contain ${!heroDark ? 'can-shadow-glass' : 'can-shadow'} animate-float" />
           </div>`}
 
           <div class="${bigPowerHero ? 'lg:col-span-6' : 'lg:col-span-7'} space-y-6">
             ${bigPowerHero ? `
             <div class="flex items-center gap-4 pt-1">
-              <img src="${splashSrc(p)}" alt="${esc(p.name)} can" class="h-[190px] sm:h-[225px] w-auto object-contain can-shadow shrink-0 animate-float" />
+              <img src="${splashSrc(p)}" ${canDims(p)} alt="${esc(p.name)} can" class="h-[190px] sm:h-[225px] w-auto object-contain can-shadow shrink-0 animate-float" />
               <div class="space-y-3">` : ''}
             <div class="flex flex-wrap items-center gap-2.5">
               <a href="/products/brand/${b.id}" class="inline-flex items-center gap-2.5 pr-3.5 pl-1.5 py-1.5 rounded-full ${!heroDark ? `bg-white/90 border ${lightBorder} text-slate-900` : 'bg-white/12 border border-white/25 text-white'} backdrop-blur-md transition hover:scale-105">
