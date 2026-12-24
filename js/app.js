@@ -183,7 +183,7 @@
           <h2 class="font-display font-black text-3xl sm:text-4xl tracking-tight">Become a distribution partner.</h2>
           <p class="mt-2 text-navy-900/80 max-w-xl">Retail, wholesale or export: talk to our sales team in Seri Kembangan.</p>
         </div>
-        <a href="/partners" class="px-7 py-4 rounded-full bg-navy-950 hover:bg-navy-800 text-gold-400 font-display font-bold text-sm shadow-xl transition hover:-translate-y-0.5">Partner with us</a>
+        <a href="/partners" data-magnetic class="px-7 py-4 rounded-full bg-navy-950 hover:bg-navy-800 text-gold-400 font-display font-bold text-sm shadow-xl transition hover:-translate-y-0.5">Partner with us</a>
       </div>
     </section>`;
 
@@ -207,6 +207,53 @@
     </div>`;
 
   // ---------- Pages ----------
+  // Five brands, one per screen of scrolling. The section pins while the brands change.
+  const REEL = {
+    'big-power': { lead: 'big-power', accent: '#FACC15' },
+    'all-wiins': { lead: 'all-wiins', accent: '#FB923C' },
+    'tiger-power': { lead: 'tiger-power-325', accent: '#F59E0B' },
+    'big-bee': { lead: 'big-bee-honey', accent: '#FCD34D' },
+    'spoti-boost': { lead: 'spoti-vitamin-c-orange', accent: '#38BDF8' },
+  };
+  function brandReel() {
+    const list = S.brands.map((b) => {
+      const r = REEL[b.id] || {};
+      const lead = S.products.find((p) => p.slug === r.lead) || S.products.find((p) => p.brand === b.id);
+      return { b, lead, accent: r.accent || '#FACC15', count: S.products.filter((p) => p.brand === b.id).length };
+    });
+    const n = String(list.length).padStart(2, '0');
+    return `
+    <section id="brand-reel" class="brand-reel bg-navy-950 text-white" style="--count:${list.length}" aria-label="Our brands">
+      <div class="brand-reel-pin">
+        ${list.map(({ b }, i) => `<img src="images/brands/scenes/${b.id}.webp" alt="" aria-hidden="true" loading="lazy" class="br-bg ${i === 0 ? 'is-active' : ''}" data-i="${i}" />`).join('')}
+        <div class="br-shade" aria-hidden="true"></div>
+        <div class="br-inner max-w-7xl mx-auto px-6">
+          <div class="br-copy">
+            <div class="flex items-center gap-4">
+              ${eyebrow('Our Household Names', true)}
+              <span class="h-px flex-1 max-w-[120px] bg-white/20"></span>
+            </div>
+            <h2 data-split class="font-display font-black text-2xl sm:text-3xl tracking-tight text-white/90 mt-3">Five brands. One standard.</h2>
+            <div class="br-texts">
+              ${list.map(({ b, accent, count }, i) => `
+              <article class="br-text ${i === 0 ? 'is-active' : ''}" data-i="${i}" style="--accent:${accent}">
+                <p class="br-num font-display font-bold"><span>${String(i + 1).padStart(2, '0')}</span> / ${n}</p>
+                <h3 class="br-name font-display font-black">${esc(b.name)}</h3>
+                <p class="br-blurb">${esc(b.blurb)}</p>
+                <a href="/products/brand/${b.id}" data-magnetic class="br-link">Explore ${count} ${count === 1 ? 'drink' : 'drinks'} <span aria-hidden="true">→</span></a>
+              </article>`).join('')}
+            </div>
+            <div class="br-dots" aria-hidden="true">${list.map((x, i) => `<span class="${i === 0 ? 'is-active' : ''}" style="--accent:${x.accent}"></span>`).join('')}</div>
+          </div>
+          <div class="br-cans" aria-hidden="true">
+            ${list.map(({ lead, accent }, i) => (lead ? `<div class="br-can ${i === 0 ? 'is-active' : ''}" data-i="${i}" style="--accent:${accent}"><span class="br-glow"></span><img src="${splashSmSrc(lead)}" ${canDims(lead)} alt="" loading="lazy" /></div>` : '')).join('')}
+          </div>
+        </div>
+        <div class="br-progress" aria-hidden="true"><span></span></div>
+      </div>
+    </section>`;
+  }
+
   function home() {
     const featured = S.products.filter((p) => p.featured);
     const latestEvents = allPosts().slice(0, 3);
@@ -231,21 +278,21 @@
             <span class="text-xs font-semibold tracking-widest uppercase text-gold-300">Malaysian Beverage Manufacturer · Since 2016</span>
           </div>
           <h1 class="font-display font-black text-5xl sm:text-6xl lg:text-7xl leading-[1.03] tracking-tight text-white">
-            Quality Is Our <br />
-            <span class="text-transparent bg-clip-text bg-gradient-to-r from-gold-300 via-gold-400 to-amber-500">Top Priority.</span>
+            <span class="line-mask"><span class="line-inner">Quality Is Our</span></span>
+            <span class="line-mask"><span class="line-inner" style="--d:.12s"><span class="text-transparent bg-clip-text bg-gradient-to-r from-gold-300 via-gold-400 to-amber-500">Top Priority.</span></span></span>
           </h1>
           <p class="text-slate-300 text-lg sm:text-xl leading-relaxed max-w-xl">
             Asia Big Power Sdn Bhd makes energy, honey, isotonic and vitamin drinks — committed to quality, innovation and consistent excellence across local and regional markets.
           </p>
           <div class="flex flex-wrap items-center gap-4 pt-1">
-            <a href="/products" class="px-7 py-4 rounded-full bg-gold-400 hover:bg-gold-300 text-navy-950 font-display font-bold text-sm uppercase tracking-wider shadow-xl shadow-gold-400/25 transition hover:-translate-y-0.5">Explore Our Drinks</a>
-            <a href="/events" class="px-7 py-4 rounded-full bg-white/5 hover:bg-white/10 text-white border border-white/15 font-display font-semibold text-sm uppercase tracking-wider backdrop-blur-md transition hover:-translate-y-0.5">Events &amp; News</a>
+            <a href="/products" data-magnetic class="px-7 py-4 rounded-full bg-gold-400 hover:bg-gold-300 text-navy-950 font-display font-bold text-sm uppercase tracking-wider shadow-xl shadow-gold-400/25 transition hover:-translate-y-0.5">Explore Our Drinks</a>
+            <a href="/events" data-magnetic class="px-7 py-4 rounded-full bg-white/5 hover:bg-white/10 text-white border border-white/15 font-display font-semibold text-sm uppercase tracking-wider backdrop-blur-md transition hover:-translate-y-0.5">Events &amp; News</a>
           </div>
           <div class="grid grid-cols-4 gap-4 pt-6 border-t border-white/10 max-w-lg">
             <div><p class="font-display font-extrabold text-2xl sm:text-3xl text-gold-400">${C.founded}</p><p class="text-[11px] text-slate-400 uppercase tracking-wider mt-0.5">Established</p></div>
-            <div><p class="font-display font-extrabold text-2xl sm:text-3xl text-white">${S.brands.length}</p><p class="text-[11px] text-slate-400 uppercase tracking-wider mt-0.5">Brands</p></div>
-            <div><p class="font-display font-extrabold text-2xl sm:text-3xl text-white">${S.products.length}</p><p class="text-[11px] text-slate-400 uppercase tracking-wider mt-0.5">Drinks</p></div>
-            <div><p class="font-display font-extrabold text-2xl sm:text-3xl text-white">100%</p><p class="text-[11px] text-slate-400 uppercase tracking-wider mt-0.5">Halal</p></div>
+            <div><p class="font-display font-extrabold text-2xl sm:text-3xl text-white" data-count="${S.brands.length}">${S.brands.length}</p><p class="text-[11px] text-slate-400 uppercase tracking-wider mt-0.5">Brands</p></div>
+            <div><p class="font-display font-extrabold text-2xl sm:text-3xl text-white" data-count="${S.products.length}">${S.products.length}</p><p class="text-[11px] text-slate-400 uppercase tracking-wider mt-0.5">Drinks</p></div>
+            <div><p class="font-display font-extrabold text-2xl sm:text-3xl text-white" data-count="100" data-suffix="%">100%</p><p class="text-[11px] text-slate-400 uppercase tracking-wider mt-0.5">Halal</p></div>
           </div>
         </div>
 
@@ -310,20 +357,19 @@
       </div>
     </div>
 
-    <!-- Brands -->
-    <section class="bg-white text-navy-950 py-20">
-      <div class="max-w-7xl mx-auto px-6">
-        <div class="text-center reveal">
-          ${eyebrow('Our Household Names')}
-          <h2 class="font-display font-black text-4xl sm:text-5xl tracking-tight mt-2">Iconic Brands</h2>
-        </div>
-        <div class="mt-12 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-5">
-          ${S.brands.map((b) => `
-            <a href="/products/brand/${b.id}" class="lift reveal group rounded-3xl border border-slate-200 bg-slate-50 p-6 flex flex-col items-center text-center">
-              <div class="h-28 flex items-center justify-center"><img src="${b.logo}" alt="${b.name} logo" loading="lazy" class="max-h-28 w-auto group-hover:scale-105 transition" /></div>
-              <p class="font-display font-bold mt-4">${b.name}</p>
-              <p class="text-xs text-slate-500 mt-1 leading-relaxed">${b.blurb}</p>
-            </a>`).join('')}
+    <!-- Brands: pinned scene, one brand per screen of scrolling -->
+    ${brandReel()}
+
+    <!-- Manifesto: words light up as you scroll -->
+    <section class="manifesto bg-navy-950 text-white py-28 sm:py-40">
+      <div class="max-w-6xl mx-auto px-6">
+        ${eyebrow('Since ' + C.founded, true)}
+        <p data-scrub class="mt-6 font-display font-extrabold text-3xl sm:text-5xl lg:text-6xl leading-[1.12] tracking-tight">
+          We brew energy, honey and isotonic drinks in Seri Kembangan, Malaysia. Every can is JAKIM Halal certified, stocked by retail chains across Malaysia and shipped to ${S.countries.length - 1} markets.
+        </p>
+        <div class="mt-12 flex flex-wrap gap-4">
+          <a href="/about" data-magnetic class="px-7 py-4 rounded-full bg-gold-400 hover:bg-gold-300 text-navy-950 font-display font-bold text-sm uppercase tracking-wider transition">Our story</a>
+          <a href="/partners" data-magnetic class="px-7 py-4 rounded-full border border-white/20 hover:bg-white/10 text-white font-display font-semibold text-sm uppercase tracking-wider transition">Become a distributor</a>
         </div>
       </div>
     </section>
@@ -335,7 +381,7 @@
         <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10 reveal">
           <div>
             ${eyebrow('Our Drinks', true)}
-            <h2 class="font-display font-black text-4xl sm:text-5xl tracking-tight mt-2 text-white">Engineered for performance,<br class="hidden sm:block" /> taste and vitality.</h2>
+            <h2 data-split class="font-display font-black text-4xl sm:text-5xl tracking-tight mt-2 text-white">Engineered for performance,<br class="hidden sm:block" /> taste and vitality.</h2>
           </div>
           <a href="/products" class="text-sm font-bold uppercase tracking-wider text-gold-400 hover:text-gold-300 transition shrink-0">View all ${S.products.length} drinks →</a>
         </div>
@@ -483,7 +529,7 @@
         <div class="reveal mb-12 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div>
             ${eyebrow('Best Sellers')}
-            <h2 class="font-display font-black text-4xl sm:text-5xl tracking-tight mt-2">Fan Favourites</h2>
+            <h2 data-split class="font-display font-black text-4xl sm:text-5xl tracking-tight mt-2">Fan Favourites</h2>
           </div>
           <a href="/products" class="text-sm font-bold uppercase tracking-wider text-navy-950 hover:text-gold-700">Browse full range →</a>
         </div>
@@ -500,7 +546,7 @@
         </div>
         <div class="reveal space-y-6">
           ${eyebrow('Who We Are', true)}
-          <h2 class="font-display font-black text-4xl sm:text-5xl text-white leading-tight">World-Class Manufacturing.</h2>
+          <h2 data-split class="font-display font-black text-4xl sm:text-5xl text-white leading-tight">World-Class Manufacturing.</h2>
           <p class="text-slate-300 text-lg leading-relaxed">We combine modern production technology with strict quality controls to deliver premium products that meet global standards.</p>
           <div class="grid sm:grid-cols-3 gap-4">
             ${[['Quality Assurance', 'Rigorous testing at every stage.'], ['Halal Certified', 'Fully JAKIM Halal compliant.'], ['High Volume', 'Ready for large-scale orders.']].map(([t, d]) => `
@@ -520,7 +566,7 @@
         <div class="reveal flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
           <div>
             ${eyebrow('Events & Newsletter')}
-            <h2 class="font-display font-black text-4xl sm:text-5xl tracking-tight mt-2">Latest Moments &amp; Updates</h2>
+            <h2 data-split class="font-display font-black text-4xl sm:text-5xl tracking-tight mt-2">Latest Moments &amp; Updates</h2>
           </div>
           <div class="flex flex-wrap items-center gap-3">
             <a href="/events" class="text-sm font-bold uppercase tracking-wider text-navy-950 hover:text-gold-700 px-2">All updates →</a>
@@ -538,7 +584,7 @@
         <div class="lg:col-span-7">
           <div class="reveal mb-8">
             ${eyebrow('Have Questions?')}
-            <h2 class="font-display font-black text-4xl tracking-tight mt-2">Frequently Asked Questions</h2>
+            <h2 data-split class="font-display font-black text-4xl tracking-tight mt-2">Frequently Asked Questions</h2>
           </div>
           ${faqList(false)}
         </div>
@@ -1988,9 +2034,10 @@
 
     document.querySelectorAll('[data-nav]').forEach((a) => a.classList.toggle('active', a.dataset.nav === nav));
     document.getElementById('mobile-menu').classList.add('hidden');
-    if (!keep) window.scrollTo({ top: 0, behavior: 'instant' });
+    if (!keep) { if (window.abpLenis) window.abpLenis.scrollTo(0, { immediate: true, force: true }); window.scrollTo({ top: 0, behavior: 'instant' }); }
     if (leo) leo.setPage(parts[0]);
     observeReveals();
+    document.dispatchEvent(new CustomEvent('abp:page', { detail: { pageKind, keep } }));
   }
 
   // ---------- Behaviour ----------
