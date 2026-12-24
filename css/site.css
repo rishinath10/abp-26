@@ -837,3 +837,12 @@ html:not(.motion) .br-can:not(.is-active), html:not(.motion) .br-dots, html:not(
 .sheet-action-gold { background: #FACC15; color: #030816; }
 @media (prefers-reduced-motion: reduce) { .tab-pill, .tab-sheet, .tab svg { transition: none; } }
 @media print { .tabbar, .tab-sheet, .tab-scrim { display: none !important; } }
+
+/* Phones: the top bar is just the logo, and it scrolls away with the page
+   (the tab bar at the bottom does the navigating) */
+@media (max-width: 767px) {
+  .site-header { position: absolute; top: 14px; }
+  .site-header > nav.glass-pill { background: none; border: 0; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; padding-left: 0; }
+  .site-header > nav.glass-pill img { height: 2.25rem; filter: drop-shadow(0 2px 8px rgba(0, 0, 0, .35)); }
+  .site-header #mobile-menu { display: none !important; }
+}
