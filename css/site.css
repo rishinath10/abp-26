@@ -692,7 +692,7 @@ html.lenis, html.lenis body { height: auto; }
 .motion h2[data-split].is-in .wi { transform: none; }
 
 /* Manifesto: words light up with scrolling */
-.scrub-ready .wi { opacity: .16; transition: opacity .35s ease; }
+.scrub-ready .wi { opacity: .4; transition: opacity .35s ease; }
 .scrub-ready .wi.lit { opacity: 1; }
 .manifesto { position: relative; }
 
