@@ -2014,6 +2014,7 @@
   // The first page arrives already built by the server; keep it instead of building it again.
   let firstRender = !!(app && app.dataset.ssr);
   let leo = null; // Leo the mascot, set up below
+  let currentNav = ''; // which main section is open, for the tab bar
   function route() {
     const r = renderRoute(location.pathname, location.search);
     const { html, parts, pageKind } = r;
@@ -2033,6 +2034,8 @@
     if (pageKind === 'products') wireProductsPage(parts[1] === 'brand' ? { brand: parts[2] } : parts[1]);
 
     document.querySelectorAll('[data-nav]').forEach((a) => a.classList.toggle('active', a.dataset.nav === nav));
+    currentNav = nav;
+    if (tabbar) { moveTabPill(nav); setSheet(false); }
     document.getElementById('mobile-menu').classList.add('hidden');
     if (!keep) { if (window.abpLenis) window.abpLenis.scrollTo(0, { immediate: true, force: true }); window.scrollTo({ top: 0, behavior: 'instant' }); }
     if (leo) leo.setPage(parts[0]);
@@ -2166,6 +2169,41 @@
     showFeedback(`${feedbackMsg} Nothing opened? Email us at <strong>${esc(C.email)}</strong> <button type="button" data-copy-email class="underline font-bold ml-1 hover:opacity-80">Copy address</button>`);
     location.href = `mailto:${C.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
   });
+
+  // ---------- App tab bar (phones) ----------
+  const tabbar = document.getElementById('tabbar');
+  const moreBtn = document.getElementById('tab-more-btn');
+  const sheet = document.getElementById('tab-more');
+  const scrim = document.getElementById('tab-scrim');
+  const MORE_PAGES = ['about', 'partners', 'network', 'gallery'];
+  const sp = document.getElementById('sheet-phone'); sp.href = C.phoneHref;
+  document.getElementById('sheet-email').href = `mailto:${C.email}`;
+  function setSheet(open) {
+    moreBtn.setAttribute('aria-expanded', String(open));
+    if (open) {
+      sheet.hidden = false; scrim.hidden = false;
+      requestAnimationFrame(() => { sheet.classList.add('open'); scrim.classList.add('open'); });
+    } else if (!sheet.hidden) {
+      sheet.classList.remove('open'); scrim.classList.remove('open');
+      setTimeout(() => { if (!sheet.classList.contains('open')) { sheet.hidden = true; scrim.hidden = true; } }, 300);
+    }
+  }
+  moreBtn.addEventListener('click', () => setSheet(sheet.hidden || !sheet.classList.contains('open')));
+  scrim.addEventListener('click', () => setSheet(false));
+  sheet.addEventListener('click', (e) => { if (e.target.closest('a')) setSheet(false); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setSheet(false); });
+  // Slide the highlight under the active tab
+  function moveTabPill(nav) {
+    const pill = tabbar.querySelector('.tab-pill');
+    const more = MORE_PAGES.indexOf(nav) !== -1;
+    moreBtn.classList.toggle('active', more);
+    const active = more ? moreBtn : tabbar.querySelector(`.tab[data-nav="${nav}"]:not(.tab-main)`);
+    if (!active || !tabbar.offsetWidth) { pill.style.opacity = '0'; return; }
+    pill.style.opacity = '1';
+    pill.style.width = `${active.offsetWidth - 8}px`;
+    pill.style.transform = `translateX(${active.offsetLeft + 4}px)`;
+  }
+  window.addEventListener('resize', () => moveTabPill(currentNav));
 
   const mobileBtn = document.getElementById('mobile-menu-btn');
   mobileBtn.addEventListener('click', () => {
