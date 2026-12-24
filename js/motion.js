@@ -101,6 +101,38 @@
     requestAnimationFrame(step);
   }
 
+  // ---------- Sideways scroll while pinned (desktop) ----------
+  var wide = window.matchMedia('(min-width: 1024px)');
+  function hscroll(sec) {
+    var track = sec.querySelector('.hscroll-track'), bar = sec.querySelector('.hscroll-bar span');
+    var travel = 0;
+    function size() {
+      if (!wide.matches) { sec.style.height = ''; track.style.transform = ''; sec.classList.remove('is-pinned'); travel = 0; return; }
+      sec.classList.add('is-pinned');
+      travel = Math.max(0, track.scrollWidth - window.innerWidth + 48);
+      sec.style.height = (travel + window.innerHeight) + 'px';
+    }
+    size();
+    window.addEventListener('resize', size);
+    return function () {
+      if (!travel) return;
+      var r = sec.getBoundingClientRect();
+      var p = Math.min(1, Math.max(0, -r.top / travel));
+      track.style.transform = 'translate3d(' + (-p * travel).toFixed(1) + 'px,0,0)';
+      if (bar) bar.style.transform = 'scaleX(' + p + ')';
+    };
+  }
+
+  // ---------- Parallax: background scenes drift slower than the page ----------
+  function parallax(el, speed) {
+    var box = el.parentElement;
+    return function () {
+      var r = box.getBoundingClientRect();
+      if (r.bottom < 0 || r.top > window.innerHeight) return;
+      el.style.translate = '0 ' + (-r.top * speed).toFixed(1) + 'px';
+    };
+  }
+
   // ---------- Set up each page ----------
   document.addEventListener('abp:page', function () {
     scrollers = [];
@@ -108,7 +140,31 @@
     if (!app) return;
     if (reduce) return;
     app.querySelectorAll('h1 .line-mask').forEach(function (m) { m.closest('h1').classList.add('is-in'); });
-    app.querySelectorAll('h2[data-split]').forEach(function (h) { splitWords(h); if (io) io.observe(h); else h.classList.add('is-in'); });
+    // Page titles and section headings rise in word by word (not ones with gradient text)
+    app.querySelectorAll('h1, h2').forEach(function (h) {
+      if (h.querySelector('.line-mask, .bg-clip-text, img, svg') || h.closest('form')) return;
+      h.setAttribute('data-split', '');
+    });
+    app.querySelectorAll('[data-split]').forEach(function (h) { splitWords(h); if (io) io.observe(h); else h.classList.add('is-in'); });
+    // Large photos open like a curtain
+    app.querySelectorAll('img.object-cover, figure img').forEach(function (img) {
+      if (img.closest('.brand-reel, .hero-stage, header') || img.classList.contains('brand-scene-img') || img.getAttribute('aria-hidden') === 'true') return;
+      if ((img.getAttribute('class') || '').indexOf('absolute') !== -1) return;
+      img.classList.add('img-reveal');
+      if (io) io.observe(img); else img.classList.add('is-in');
+    });
+    // Buttons that pull toward the pointer
+    app.querySelectorAll('a.rounded-full, button.rounded-full').forEach(function (a) {
+      if (/\bpy-(3|4)\b/.test(a.className) && /\bpx-(6|7|8)\b/.test(a.className)) a.setAttribute('data-magnetic', '');
+    });
+    // Stat numbers count up (15+, 11, 50+, 100%)
+    app.querySelectorAll('.font-display, .font-black').forEach(function (el) {
+      if (el.children.length || el.hasAttribute('data-count')) return;
+      var m = /^(\d{1,3})([+%]?)$/.exec(el.textContent.trim());
+      if (m && m[1].charAt(0) !== '0' && +m[1] >= 5) { el.setAttribute('data-count', m[1]); if (m[2]) el.setAttribute('data-suffix', m[2]); }
+    });
+    app.querySelectorAll('.hscroll').forEach(function (s) { scrollers.push(hscroll(s)); });
+    app.querySelectorAll('.brand-scene-img').forEach(function (img) { scrollers.push(parallax(img, 0.22)); });
     app.querySelectorAll('.brand-reel').forEach(function (s) { scrollers.push(brandReel(s)); });
     app.querySelectorAll('[data-scrub]').forEach(function (s) { scrollers.push(scrub(s)); });
     if (io) {

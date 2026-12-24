@@ -1400,16 +1400,23 @@
       </div>
     </section>
 
-    <section class="bg-slate-50 text-navy-950 py-20">
-      <div class="max-w-4xl mx-auto px-6">
-        <div class="reveal text-center mb-14">${eyebrow('Our Story')}<h2 class="font-display font-black text-4xl mt-2">The Journey</h2></div>
-        <ol class="relative border-l-2 border-gold-400 ml-4 space-y-10">
+    <!-- The Journey: scrolls sideways while the section is pinned (desktop) -->
+    <section class="hscroll bg-navy-950 text-white relative" aria-label="Our story">
+      <div class="hscroll-pin">
+        <div class="max-w-7xl mx-auto px-6 w-full hscroll-head">
+          <div class="flex items-end justify-between gap-6">
+            <div>${eyebrow('Our Story', true)}<h2 class="font-display font-black text-4xl sm:text-6xl tracking-tight mt-2">The Journey</h2></div>
+            <p class="hidden lg:block text-slate-400 text-sm max-w-xs text-right">From one factory in Seri Kembangan in ${C.founded} to drinks on shelves in ${S.countries.length} countries.</p>
+          </div>
+          <div class="hscroll-bar mt-8" aria-hidden="true"><span></span></div>
+        </div>
+        <ol class="hscroll-track">
           ${S.timeline.map((t, i) => `
-            <li class="reveal pl-10 relative">
-              <span class="absolute -left-[19px] top-0 w-9 h-9 rounded-full bg-navy-950 text-gold-400 font-display font-black flex items-center justify-center">${i + 1}</span>
-              <p class="text-xs font-bold uppercase tracking-wider text-gold-700">${t.label}</p>
-              <h3 class="font-display font-extrabold text-2xl mt-1">${t.title}</h3>
-              <p class="text-slate-600 leading-relaxed mt-2">${t.text}</p>
+            <li class="hscroll-card">
+              <span class="hscroll-num font-display font-black" aria-hidden="true">${String(i + 1).padStart(2, '0')}</span>
+              <p class="text-xs font-bold uppercase tracking-[0.2em] text-gold-400">${t.label}</p>
+              <h3 class="font-display font-extrabold text-2xl sm:text-3xl mt-3">${t.title}</h3>
+              <p class="text-slate-300 leading-relaxed mt-4">${t.text}</p>
             </li>`).join('')}
         </ol>
       </div>
@@ -2024,7 +2031,7 @@
     const keep = firstRender && app.dataset.ssr === location.pathname + location.search;
     firstRender = false;
     if (heroCleanup) { heroCleanup(); heroCleanup = null; }
-    if (!keep) app.innerHTML = `<div class="page-view">${html}</div>`;
+    if (!keep) app.innerHTML = `<div class="page-view page-enter">${html}</div>`;
     delete app.dataset.ssr;
     const heroEl = document.getElementById('hero');
     if (heroEl && window.initHero) heroCleanup = window.initHero(heroEl);
