@@ -885,5 +885,12 @@ html:not(.motion) .br-can:not(.is-active), html:not(.motion) .br-dots, html:not(
 .hscroll.is-pinned .hscroll-num { font-size: 11rem; top: -.5rem; }
 
 /* Footer wordmark */
-.footer-giant { overflow: hidden; background: linear-gradient(180deg, #fff 0%, #FAF8F2 100%); line-height: .78; text-align: center; padding-top: 1rem; user-select: none; }
-.footer-giant span { display: inline-block; font-family: Outfit, sans-serif; font-weight: 900; letter-spacing: -.05em; font-size: 18.5vw; color: transparent; -webkit-text-stroke: 1.5px rgba(3, 8, 22, .12); background: linear-gradient(180deg, rgba(250, 204, 21, .55), rgba(245, 158, 11, 0) 85%); -webkit-background-clip: text; background-clip: text; transform: translateY(14%); }
+.footer-giant { overflow: hidden; background: linear-gradient(180deg, #fff 0%, #FAF8F2 100%); text-align: center; padding: 1.5rem 0 0; user-select: none; }
+.footer-giant span {
+  display: block; white-space: nowrap; font-family: Outfit, sans-serif; font-weight: 900; font-size: 12.4vw; line-height: .9;
+  letter-spacing: -.025em; padding-bottom: .06em;
+  color: #F59E0B; background: linear-gradient(180deg, #FDE047 0%, #FACC15 38%, #F59E0B 100%);
+  -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 6px 18px rgba(245, 158, 11, .22));
+}
+@media (min-width: 1440px) { .footer-giant span { font-size: 178px; } }
