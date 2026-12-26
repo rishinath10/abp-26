@@ -894,3 +894,21 @@ html:not(.motion) .br-can:not(.is-active), html:not(.motion) .br-dots, html:not(
   filter: drop-shadow(0 6px 18px rgba(245, 158, 11, .22));
 }
 @media (min-width: 1440px) { .footer-giant span { font-size: 178px; } }
+
+
+/* ==========================================================================
+   3D (three.js): fizz and ice behind the hero and brand scene; spinning can
+   ========================================================================== */
+.fizz-layer { position: absolute; inset: 0; pointer-events: none; }
+.fizz3d { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity 1.6s ease; }
+.fizz-layer.is-ready .fizz3d { opacity: 1; }
+.hero-can3d { position: absolute; left: 50%; top: 50%; width: 150%; height: 112%; transform: translate(-50%, -50%); pointer-events: none; }
+.can3d { width: 100%; height: 100%; display: block; opacity: 0; transition: opacity .9s ease; touch-action: pan-y; cursor: grab; }
+.can3d.is-grabbing { cursor: grabbing; }
+.hero-product-card.has-3d .hero-can3d { pointer-events: auto; }
+.hero-product-card.has-3d .can3d { opacity: 1; }
+.hero-product-card.has-3d .hero-product-img, .hero-product-card.has-3d .hero-can-specular { opacity: 0; transition: opacity .9s ease; }
+.hero-product-card.has-3d, .hero-product-card.has-3d.is-active:hover { filter: none; transform: none; }
+.hero-product-card.has-3d:not(.is-active) { transform: translateY(20px) scale(.93); }
+.hero-drag-hint { position: absolute; left: 50%; bottom: 4%; transform: translateX(-50%); font: 700 10px/1 Outfit, sans-serif; letter-spacing: .2em; text-transform: uppercase; color: rgba(255, 255, 255, .55); white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity .6s ease; }
+.hero-product-card.has-3d.is-active .hero-drag-hint { opacity: 1; }

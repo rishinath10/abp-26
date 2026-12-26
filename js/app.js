@@ -227,6 +227,7 @@
       <div class="brand-reel-pin">
         ${list.map(({ b }, i) => `<img src="images/brands/scenes/${b.id}.webp" alt="" aria-hidden="true" loading="lazy" class="br-bg ${i === 0 ? 'is-active' : ''}" data-i="${i}" />`).join('')}
         <div class="br-shade" aria-hidden="true"></div>
+        <div class="fizz-layer z-[1]" data-fizz="reel" aria-hidden="true"></div>
         <div class="br-inner max-w-7xl mx-auto px-6">
           <div class="br-copy">
             <div class="flex items-center gap-4">
@@ -258,7 +259,7 @@
     const featured = S.products.filter((p) => p.featured);
     const latestEvents = allPosts().slice(0, 3);
     const heroItems = [
-      { slug: 'big-power', name: 'Big Power', shortName: 'Big Power', subtitle: 'Energy · 300ml', cat: 'energy', image: 'images/hero/hero-splash-big-power.webp', thumb: 'images/hero/thumb-big-power.webp', accent: '#FF7A1A', glow: 'rgba(255, 138, 28, 0.38)' },
+      { slug: 'big-power', name: 'Big Power', shortName: 'Big Power', subtitle: 'Energy · 300ml', cat: 'energy', image: 'images/hero/hero-splash-big-power.webp', label3d: 'images/cans3d/big-power-label', thumb: 'images/hero/thumb-big-power.webp', accent: '#FF7A1A', glow: 'rgba(255, 138, 28, 0.38)' },
       { slug: 'big-bee-honey', name: 'Big Bee', shortName: 'Big Bee', subtitle: 'Sparkling Honey · 325ml', cat: 'honey', image: 'images/hero/hero-splash-big-bee.webp', thumb: 'images/hero/thumb-big-bee.webp', accent: '#FBBF24', glow: 'rgba(251, 191, 36, 0.36)' },
       { slug: 'spoti-vitamin-c-orange', name: 'Spoti Boost', shortName: 'Spoti Vit C', subtitle: 'Vitamin C · 325ml', cat: 'isotonic', image: 'images/hero/hero-splash-spoti-orange.webp', thumb: 'images/hero/thumb-spoti-orange.webp', accent: '#38BDF8', glow: 'rgba(56, 189, 248, 0.38)' },
       { slug: 'tiger-power-325', name: 'Tiger Power', shortName: 'Tiger Power', subtitle: 'Energy · 325ml', cat: 'energy', image: 'images/hero/hero-splash-tiger.webp', thumb: 'images/hero/thumb-tiger.webp', accent: '#F59E0B', glow: 'rgba(245, 158, 11, 0.38)' },
@@ -269,6 +270,7 @@
     <section id="hero" class="bg-navy-glow relative min-h-screen flex items-center pt-24 pb-16 overflow-hidden">
       <img src="images/hero/cinematic-arena.webp" alt="" aria-hidden="true" fetchpriority="high" class="brand-scene-img absolute inset-0 w-full h-full object-cover opacity-90 pointer-events-none select-none" />
       <div class="absolute inset-0 bg-gradient-to-r from-[#030816]/92 via-[#040e27]/72 to-[#030816]/25 pointer-events-none" aria-hidden="true"></div>
+      <div class="fizz-layer z-10" data-fizz="hero" aria-hidden="true"></div>
       <div class="absolute top-20 left-10 w-80 h-80 bg-blue-600/20 rounded-full blur-[110px] animate-pulse-glow pointer-events-none"></div>
 
       <div class="max-w-7xl mx-auto px-6 grid lg:grid-cols-12 gap-8 lg:gap-10 items-center relative z-20 w-full">
@@ -309,7 +311,8 @@
                      class="hero-product-card ${i === 0 ? 'is-active' : ''}">
                     ${i === 0
                       ? `<img src="${h.image}" alt="${esc(h.name)}" class="hero-product-img" draggable="false" fetchpriority="high" />
-                    <span class="hero-can-specular" style="mask-image:url('${h.image}');-webkit-mask-image:url('${h.image}')" aria-hidden="true"></span>`
+                    <span class="hero-can-specular" style="mask-image:url('${h.image}');-webkit-mask-image:url('${h.image}')" aria-hidden="true"></span>${h.label3d ? `
+                    <span class="hero-can3d" data-can3d="${h.label3d}" data-front="0.19" aria-hidden="true"></span>` : ''}`
                       : `<img data-src="${h.image}" alt="${esc(h.name)}" class="hero-product-img" draggable="false" />
                     <span class="hero-can-specular" data-mask="${h.image}" aria-hidden="true"></span>`}
                   </a>

@@ -133,12 +133,76 @@
     };
   }
 
+  // ---------- 3D (three.js), home page only, loaded once the page has finished loading ----------
+  var mounts3d = [];
+  var meta3d = document.querySelector('meta[name="abp-3d"]');
+  var src3d = meta3d && meta3d.getAttribute('data-src');
+  var gl3d = (function () {
+    try { var c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch (e) { return false; }
+  })();
+  var saveData = navigator.connection && (navigator.connection.saveData || /(^|-)2g$/.test(navigator.connection.effectiveType || ''));
+  var lite3d = window.matchMedia('(max-width: 767px), (pointer: coarse)').matches || (navigator.hardwareConcurrency || 8) <= 4;
+  var wait3d = [];
+  function load3d(cb) {
+    if (window.abpFizz) return cb();
+    wait3d.push(cb);
+    if (wait3d.length > 1) return;
+    var s = document.createElement('script');
+    s.src = src3d; s.async = true;
+    s.onload = function () { var q = wait3d; wait3d = []; q.forEach(function (f) { f(); }); };
+    document.head.appendChild(s);
+  }
+  function afterLoad(cb) {
+    function go() { var ric = window.requestIdleCallback || function (f) { return setTimeout(f, 1); }; setTimeout(function () { ric(cb, { timeout: 2000 }); }, 900); }
+    if (document.readyState === 'complete') go(); else window.addEventListener('load', go, { once: true });
+  }
+  function clear3d() { mounts3d.forEach(function (m) { m.destroy(); }); mounts3d = []; }
+  function setup3d(app) {
+    if (!src3d || !gl3d || saveData) return;
+    var layers = app.querySelectorAll('[data-fizz], [data-can3d]');
+    if (!layers.length) return;
+    afterLoad(function () {
+      if (!document.body.contains(layers[0])) return; // left the page meanwhile
+      load3d(function () {
+        if (!document.body.contains(layers[0])) return;
+        layers.forEach(function (el) {
+          if (el.hasAttribute('data-can3d')) {
+            var card = el.closest('.hero-product-card');
+            var m = window.abpFizz.mountCan(el, {
+              label: el.getAttribute('data-can3d') + (lite3d ? '-sm' : '') + '.webp',
+              front: parseFloat(el.getAttribute('data-front')) || 0, lite: lite3d,
+              onReady: function () {
+                if (!card) return;
+                card.classList.add('has-3d');
+                var hint = document.createElement('span'); hint.className = 'hero-drag-hint'; hint.textContent = '\u2194 Drag to spin';
+                el.appendChild(hint);
+              },
+            });
+            mounts3d.push(m);
+            return;
+          }
+          var reel = el.getAttribute('data-fizz') === 'reel';
+          var sec = el.closest('section');
+          var m2 = window.abpFizz.mount(el, {
+            lite: lite3d, accent: '#FACC15', side: reel ? 'right' : 'right',
+            ice: reel ? (lite3d ? 3 : 5) : undefined, bubbles: reel ? (lite3d ? 40 : 100) : undefined,
+            getAccent: reel ? function () { var a = sec.querySelector('.br-text.is-active'); return a && a.style.getPropertyValue('--accent'); } : null,
+          });
+          mounts3d.push(m2);
+          requestAnimationFrame(function () { el.classList.add('is-ready'); });
+        });
+      });
+    });
+  }
+
   // ---------- Set up each page ----------
   document.addEventListener('abp:page', function () {
     scrollers = [];
+    clear3d();
     var app = document.getElementById('app');
     if (!app) return;
     if (reduce) return;
+    setup3d(app);
     app.querySelectorAll('h1 .line-mask').forEach(function (m) { m.closest('h1').classList.add('is-in'); });
     // Page titles and section headings rise in word by word (not ones with gradient text)
     app.querySelectorAll('h1, h2').forEach(function (h) {
