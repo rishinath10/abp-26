@@ -12,7 +12,8 @@ import {
   AmbientLight, DirectionalLight, PointLight, PMREMGenerator, BufferGeometry, Float32BufferAttribute,
   Points, ACESFilmicToneMapping, SRGBColorSpace, DynamicDrawUsage, MathUtils,
   LatheGeometry, TextureLoader, MeshStandardMaterial, CircleGeometry, NeutralToneMapping,
-  CustomBlending, OneFactor, ZeroFactor, AddEquation,
+  CustomBlending, OneFactor, ZeroFactor, AddEquation, BackSide, MeshBasicMaterial, PlaneGeometry, BoxGeometry,
+  CanvasTexture, RepeatWrapping, ExtrudeGeometry, Shape, Path, NoColorSpace,
 } from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
@@ -328,6 +329,79 @@ function mount(container, opts = {}) {
 // lathe-turned can body, with an aluminium lid and base. Drag to spin it.
 // opts: { label: url, lite: boolean, front: 0..1 (where on the label faces forward), onReady() }
 // ---------------------------------------------------------------------------
+// A dark photo studio with softboxes, used only for reflections
+function studio() {
+  const s = new Scene();
+  const room = new Mesh(new BoxGeometry(1, 1, 1), new MeshBasicMaterial({ color: 0x06080f, side: BackSide }));
+  room.scale.set(44, 30, 44); s.add(room);
+  const box = (w, h, x, y, z, color, power) => {
+    const m = new Mesh(new PlaneGeometry(w, h), new MeshBasicMaterial({ color: new Color(color).multiplyScalar(power), side: 2 }));
+    m.position.set(x, y, z); m.lookAt(0, 0, 0); s.add(m);
+  };
+  box(2.2, 26, -10, 0, 7, 0xffffff, 12);     // main strip, front left
+  box(1, 26, 8, 0, 10, 0xfff4e0, 8);         // thin strip, front right
+  box(4, 26, 12, 0, -7, 0xffc04a, 9);        // warm gold rim behind right
+  box(2.5, 22, -12, 0, -9, 0x9ec5ff, 1.6);   // cool rim behind left
+  box(12, 8, 0, 14, 0, 0xffffff, 1.4);       // soft top light
+  box(30, 4, 0, -13, 6, 0x1b2236, 1);        // faint floor bounce
+  return s;
+}
+
+// Condensation on a cold can: a height field of droplets and mist turned into a normal map,
+// plus a gloss map (droplets glossy, misted film satin). Wraps seamlessly around the can.
+function condensation(W, H) {
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  const g = c.getContext('2d');
+  g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
+  const k = W / 2048;
+  const drop = (x, y, r, a) => {
+    for (const dx of [-W, 0, W]) {
+      const gr = g.createRadialGradient(x + dx - r * 0.25, y - r * 0.3, r * 0.1, x + dx, y, r);
+      gr.addColorStop(0, `rgba(255,255,255,${a})`); gr.addColorStop(0.6, `rgba(255,255,255,${a * 0.75})`); gr.addColorStop(1, 'rgba(255,255,255,0)');
+      g.fillStyle = gr; g.beginPath(); g.ellipse(x + dx, y, r, r * 1.08, 0, 0, Math.PI * 2); g.fill();
+    }
+  };
+  for (let i = 0; i < 7000 * k; i++) drop(Math.random() * W, Math.random() * H, (0.7 + Math.random() * 1.2) * k, 0.18); // mist
+  // droplets gather in patches, as condensation does
+  const patches = Array.from({ length: 14 }, () => [Math.random() * W, Math.random() * H, (180 + Math.random() * 380) * k]);
+  for (let i = 0; i < 700 * Math.max(k, 0.7); i++) {
+    const pc = patches[i % patches.length], a = Math.random() * 6.283, d = Math.pow(Math.random(), 0.7) * pc[2];
+    drop(pc[0] + Math.cos(a) * d, pc[1] + Math.sin(a) * d * 0.7, (2.5 + Math.pow(Math.random(), 2.5) * 10) * k, 0.95);
+  }
+  for (let i = 0; i < 26; i++) { // a few drops running down
+    let x = Math.random() * W, y = Math.random() * H * 0.6; const len = (60 + Math.random() * 220) * k, r = (3 + Math.random() * 3) * k;
+    for (let t = 0; t < len; t += r * 0.6) { drop(x, y + t, r * (0.75 + 0.25 * Math.sin(t * 0.05)), 0.7); x += (Math.random() - 0.5) * k; }
+    drop(x, y + len, r * 1.6, 1);
+  }
+  const src = g.getImageData(0, 0, W, H).data;
+  const h = (x, y) => src[(((y + H) % H) * W + ((x + W) % W)) * 4] / 255;
+  const nC = document.createElement('canvas'); nC.width = W; nC.height = H;
+  const rC = document.createElement('canvas'); rC.width = W; rC.height = H;
+  const nI = nC.getContext('2d').createImageData(W, H), rI = rC.getContext('2d').createImageData(W, H);
+  const st = 5.5 / k;
+  for (let y = 0; y < H; y++) {
+    for (let x = 0; x < W; x++) {
+      const dx = (h(x + 1, y) - h(x - 1, y)) * st, dy = (h(x, y + 1) - h(x, y - 1)) * st;
+      const l = Math.sqrt(dx * dx + dy * dy + 1), i = (y * W + x) * 4;
+      nI.data[i] = (-dx / l * 0.5 + 0.5) * 255; nI.data[i + 1] = (dy / l * 0.5 + 0.5) * 255; nI.data[i + 2] = (1 / l * 0.5 + 0.5) * 255; nI.data[i + 3] = 255;
+      const v = h(x, y), rough = v > 0.45 ? 0.05 : 0.17 - v * 0.2;  // wet drops shine, misted lacquer slightly less
+      rI.data[i] = rI.data[i + 1] = rI.data[i + 2] = rough * 255; rI.data[i + 3] = 255;
+    }
+  }
+  nC.getContext('2d').putImageData(nI, 0, 0); rC.getContext('2d').putImageData(rI, 0, 0);
+  const mk = (cv) => { const t = new CanvasTexture(cv); t.wrapS = RepeatWrapping; t.colorSpace = NoColorSpace; return t; };
+  return { normal: mk(nC), rough: mk(rC) };
+}
+
+function shadowTexture() {
+  const c = document.createElement('canvas'); c.width = 256; c.height = 96;
+  const g = c.getContext('2d');
+  const gr = g.createRadialGradient(128, 48, 4, 128, 48, 120);
+  gr.addColorStop(0, 'rgba(0,0,0,.85)'); gr.addColorStop(0.35, 'rgba(0,0,0,.45)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+  g.save(); g.scale(1, 0.4); g.translate(0, 72); g.fillStyle = gr; g.fillRect(0, -72, 256, 312); g.restore();
+  return new CanvasTexture(c);
+}
+
 function mountCan(container, opts = {}) {
   const lite = !!opts.lite;
   const canvas = document.createElement('canvas');
@@ -340,51 +414,79 @@ function mountCan(container, opts = {}) {
   } catch (e) { canvas.remove(); return { destroy() {} }; }
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, lite ? 1.75 : 2));
   renderer.toneMapping = NeutralToneMapping;   // keeps the print colours true
-  renderer.toneMappingExposure = 1.0;
+  renderer.toneMappingExposure = 1.05;
   renderer.outputColorSpace = SRGBColorSpace;
 
   const scene = new Scene();
   const camera = new PerspectiveCamera(26, 1, 0.1, 100);
   camera.position.set(0, 0.6, 29);
   camera.lookAt(0, 0, 0);
+
+  // Photo-studio lighting: tall softboxes give the long vertical highlights of real aluminium
   const pmrem = new PMREMGenerator(renderer);
-  const room = new RoomEnvironment();
-  const envTex = pmrem.fromScene(room, 0.03).texture;
+  const envTex = pmrem.fromScene(studio(), 0.015).texture;
   scene.environment = envTex;
-  scene.add(new AmbientLight(0xffffff, 0.25));
-  const key = new DirectionalLight(0xffffff, 1.6); key.position.set(-6, 8, 10); scene.add(key);
-  const rim = new DirectionalLight(0xffc24d, 2.4); rim.position.set(8, 2, -6); scene.add(rim);
-  const rim2 = new DirectionalLight(0x7fb4ff, 0.9); rim2.position.set(-8, -2, -5); scene.add(rim2);
+  scene.add(new AmbientLight(0xffffff, 0.08));
+  const key = new DirectionalLight(0xffffff, 2.2); key.position.set(-7, 9, 9); scene.add(key);
+  const rim = new DirectionalLight(0xffc24d, 2.0); rim.position.set(8, 3, -6); scene.add(rim);
 
   // Can sizes in cm: 199 mm round (r = 3.17), 108 mm tall
-  const R = 3.17, H = 10.8, SEG = lite ? 72 : 128;
+  const R = 3.17, H = 10.8, SEG = lite ? 96 : 160;
   const can = new Group();
   const tilt = new Group(); tilt.add(can); scene.add(tilt);
   can.position.y = -H / 2;
-
   const P = (x, y) => new Vector2(x, y);
-  // Label: straight body, then the taper up to the neck
-  const bodyPts = [P(R, 0.5), P(R, 3), P(R, 6), P(R, 8.9), P(3.15, 9.2), P(3.07, 9.5), P(2.93, 9.85), P(2.78, 10.15), P(2.67, 10.4)];
+
+  // Printed body: straight wall, then a rounded shoulder up to the neck
+  const bodyPts = [P(2.98, 0.42), P(3.1, 0.52), P(3.16, 0.7), P(R, 1.0), P(R, 4), P(R, 7), P(R, 8.85), P(3.165, 9.05), P(3.14, 9.25),
+    P(3.09, 9.45), P(3.01, 9.65), P(2.91, 9.86), P(2.81, 10.05), P(2.73, 10.22), P(2.68, 10.36)];
   const bodyGeo = new LatheGeometry(bodyPts, SEG);
   const y0 = 0.0, y1 = 10.55;
   const pos = bodyGeo.attributes.position, uv = bodyGeo.attributes.uv;
   for (let i = 0; i < uv.count; i++) uv.setY(i, (pos.getY(i) - y0) / (y1 - y0));
   uv.needsUpdate = true;
 
-  const metal = new MeshStandardMaterial({ color: 0xd5d9de, metalness: 1, roughness: 0.24, envMapIntensity: 1.3 });
-  const baseGeo = new LatheGeometry([P(0, 0.45), P(1.9, 0.3), P(2.55, 0.08), P(2.8, 0), P(3.0, 0.07), P(3.13, 0.25), P(R, 0.5)], SEG);
-  const rimGeo = new LatheGeometry([P(2.67, 10.4), P(2.72, 10.55), P(2.76, 10.7), P(2.72, 10.8), P(2.6, 10.8), P(2.52, 10.68), P(2.5, 10.5)], SEG);
-  const lidGeo = new CircleGeometry(2.5, SEG); lidGeo.rotateX(-Math.PI / 2); lidGeo.translate(0, 10.5, 0);
-  const lidMat = new MeshStandardMaterial({ color: 0xc9ced4, metalness: 1, roughness: 0.32, envMapIntensity: 1.2 });
-  const tabGeo = new RoundedBoxGeometry(1.15, 0.06, 2.0, 2, 0.03);
-  const tab = new Mesh(tabGeo, metal); tab.position.set(0, 10.56, 0.35);
-  const rivetGeo = new SphereGeometry(0.16, 16, 8); const rivet = new Mesh(rivetGeo, metal); rivet.scale.y = 0.4; rivet.position.set(0, 10.57, 0);
+  // Bare aluminium: rolled rim, recessed lid, domed base
+  const alu = new MeshPhysicalMaterial({ side: 2, color: 0xdfe3e8, metalness: 1, roughness: 0.2, envMapIntensity: 1.25, clearcoat: 0.3, clearcoatRoughness: 0.2 });
+  const aluDull = new MeshPhysicalMaterial({ side: 2, color: 0xcfd4da, metalness: 1, roughness: 0.34, envMapIntensity: 1.1 });
+  const lidGeo = new LatheGeometry([
+    P(2.68, 10.36), P(2.73, 10.46), P(2.77, 10.58), P(2.785, 10.68), P(2.77, 10.77), P(2.71, 10.81), P(2.64, 10.79),
+    P(2.6, 10.7), P(2.575, 10.56), P(2.55, 10.42), P(2.51, 10.33), P(2.46, 10.31), P(2.42, 10.35), P(2.38, 10.43),
+    P(2.3, 10.46), P(1.6, 10.47), P(0.6, 10.48), P(0.001, 10.48)], SEG);
+  const baseGeo = new LatheGeometry([P(0.001, 0.62), P(0.9, 0.58), P(1.7, 0.45), P(2.2, 0.3), P(2.45, 0.14), P(2.6, 0.03), P(2.72, 0),
+    P(2.84, 0.04), P(2.93, 0.18), P(2.98, 0.42)], SEG);
 
+  // Pull tab: a flat ring with a finger hole, lying on the lid
+  const tabShape = new Shape();
+  tabShape.moveTo(-0.55, -0.55); tabShape.quadraticCurveTo(-0.62, 0.9, -0.42, 1.35); tabShape.quadraticCurveTo(0, 1.62, 0.42, 1.35);
+  tabShape.quadraticCurveTo(0.62, 0.9, 0.55, -0.55); tabShape.quadraticCurveTo(0, -0.82, -0.55, -0.55);
+  const hole = new Path(); hole.moveTo(-0.34, 0.45); hole.quadraticCurveTo(-0.38, 1.12, 0, 1.26); hole.quadraticCurveTo(0.38, 1.12, 0.34, 0.45);
+  hole.quadraticCurveTo(0, 0.3, -0.34, 0.45); tabShape.holes.push(hole);
+  const rivetHole = new Path(); rivetHole.absarc(0, -0.2, 0.13, 0, Math.PI * 2, true); tabShape.holes.push(rivetHole);
+  const tabGeo = new ExtrudeGeometry(tabShape, { depth: 0.03, bevelEnabled: true, bevelThickness: 0.02, bevelSize: 0.025, bevelSegments: 2, curveSegments: 18 });
+  tabGeo.rotateX(-Math.PI / 2);
+  const tab = new Mesh(tabGeo, alu); tab.position.set(0, 10.5, 0.35); tab.rotation.y = Math.PI;
+  const rivetGeo = new SphereGeometry(0.2, 20, 10); const rivet = new Mesh(rivetGeo, alu); rivet.scale.y = 0.3; rivet.position.set(0, 10.5, 0.55);
+  // scored opening on the lid
+  const score = new Mesh(new ExtrudeGeometry((() => { const sh = new Shape(); sh.absellipse(0, 0, 0.62, 0.78, 0, Math.PI * 2, false); const in_ = new Path(); in_.absellipse(0, 0, 0.58, 0.74, 0, Math.PI * 2, true); sh.holes.push(in_); return sh; })(), { depth: 0.008, bevelEnabled: false, curveSegments: 40 }), aluDull);
+  score.geometry.rotateX(-Math.PI / 2); score.position.set(0, 10.485, -1.25);
+
+  // Cold condensation: droplets and fine mist, drawn once into a normal map and a gloss map
+  const wet = condensation(lite ? 1024 : 2048, lite ? 512 : 1024);
   const labelMat = new MeshPhysicalMaterial({
-    color: 0xffffff, metalness: 0.3, roughness: 0.36, clearcoat: 0.7, clearcoatRoughness: 0.14, envMapIntensity: 0.85,
+    color: 0xffffff, metalness: 0.08, roughness: 1, roughnessMap: wet.rough,
+    normalMap: wet.normal, normalScale: new Vector2(0.9, 0.9),
+    clearcoat: 1, clearcoatRoughness: 0.06, clearcoatNormalMap: wet.normal, clearcoatNormalScale: new Vector2(1.1, 1.1),
+    envMapIntensity: 1, specularIntensity: 0.8,
   });
   const body = new Mesh(bodyGeo, labelMat);
-  can.add(body, new Mesh(baseGeo, metal), new Mesh(rimGeo, metal), new Mesh(lidGeo, lidMat), tab, rivet);
+
+  // Soft shadow underneath grounds the floating can
+  const shTex = shadowTexture();
+  const shadow = new Mesh(new PlaneGeometry(9, 3.2), new MeshBasicMaterial({ map: shTex, transparent: true, depthWrite: false, opacity: 0.75 }));
+  shadow.rotation.x = -Math.PI / 2; shadow.position.y = -H / 2 - 0.9; scene.add(shadow);
+
+  can.add(body, new Mesh(lidGeo, alu), new Mesh(baseGeo, aluDull), tab, rivet, score);
 
   // Face the brand logo forward (u = front)
   const front = opts.front != null ? opts.front : 0.19;
@@ -454,9 +556,11 @@ function mountCan(container, opts = {}) {
     }
     can.rotation.y = angle;
     ms.lerp(mouse, Math.min(1, dt * 3));
-    tilt.rotation.x = 0.1 + ms.y * 0.12;
+    tilt.rotation.x = 0.2 + ms.y * 0.1;
     tilt.rotation.z = -0.05 - ms.x * 0.08;
     tilt.position.y = Math.sin(time * 1.1) * 0.18;
+    shadow.material.opacity = 0.7 - tilt.position.y * 0.6;
+    shadow.scale.setScalar(1 - tilt.position.y * 0.15);
     rim.position.x = 8 + ms.x * 4;
     if (ready) renderer.render(scene, camera);
     raf = requestAnimationFrame(tick);
@@ -472,9 +576,9 @@ function mountCan(container, opts = {}) {
       window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up);
       window.removeEventListener('pointercancel', up); window.removeEventListener('pointermove', onMove);
       document.removeEventListener('visibilitychange', onVis);
-      [bodyGeo, baseGeo, rimGeo, lidGeo, tabGeo, rivetGeo].forEach((g) => g.dispose());
-      [metal, lidMat, labelMat].forEach((m) => m.dispose());
-      tex.dispose(); envTex.dispose(); pmrem.dispose();
+      [bodyGeo, baseGeo, lidGeo, tabGeo, rivetGeo, score.geometry, shadow.geometry].forEach((g) => g.dispose());
+      [alu, aluDull, labelMat, shadow.material].forEach((m) => m.dispose());
+      tex.dispose(); wet.normal.dispose(); wet.rough.dispose(); shTex.dispose(); envTex.dispose(); pmrem.dispose();
       renderer.dispose(); canvas.remove();
     },
   };
