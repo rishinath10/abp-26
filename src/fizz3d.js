@@ -448,28 +448,52 @@ function mountCan(container, opts = {}) {
 
   // Bare aluminium: rolled rim, recessed lid, domed base
   const alu = new MeshPhysicalMaterial({ side: 2, color: 0xdfe3e8, metalness: 1, roughness: 0.2, envMapIntensity: 1.25, clearcoat: 0.3, clearcoatRoughness: 0.2 });
+  const lidMat = new MeshPhysicalMaterial({ side: 2, color: 0xd9dde2, metalness: 1, roughness: 0.27, envMapIntensity: 1.2, clearcoat: 0.4, clearcoatRoughness: 0.18 });
   const aluDull = new MeshPhysicalMaterial({ side: 2, color: 0xcfd4da, metalness: 1, roughness: 0.34, envMapIntensity: 1.1 });
   const lidGeo = new LatheGeometry([
-    P(2.68, 10.36), P(2.73, 10.46), P(2.77, 10.58), P(2.785, 10.68), P(2.77, 10.77), P(2.71, 10.81), P(2.64, 10.79),
-    P(2.6, 10.7), P(2.575, 10.56), P(2.55, 10.42), P(2.51, 10.33), P(2.46, 10.31), P(2.42, 10.35), P(2.38, 10.43),
-    P(2.3, 10.46), P(1.6, 10.47), P(0.6, 10.48), P(0.001, 10.48)], SEG);
+    // rolled rim (double seam), then the deep groove inside it, then the recessed lid panel with a raised ring
+    P(2.68, 10.36), P(2.74, 10.44), P(2.79, 10.55), P(2.815, 10.66), P(2.805, 10.76), P(2.76, 10.83), P(2.68, 10.855),
+    P(2.61, 10.82), P(2.575, 10.71), P(2.56, 10.56), P(2.545, 10.41), P(2.525, 10.29), P(2.49, 10.24), P(2.45, 10.26),
+    P(2.425, 10.34), P(2.39, 10.41), P(2.3, 10.44), P(2.08, 10.45), P(2.02, 10.475), P(1.96, 10.45), P(1.3, 10.46),
+    P(0.6, 10.468), P(0.001, 10.47)], SEG);
   const baseGeo = new LatheGeometry([P(0.001, 0.62), P(0.9, 0.58), P(1.7, 0.45), P(2.2, 0.3), P(2.45, 0.14), P(2.6, 0.03), P(2.72, 0),
     P(2.84, 0.04), P(2.93, 0.18), P(2.98, 0.42)], SEG);
+  const LID_Y = 10.47;
+  const flat = (shape, depth, bevel, mat, y) => {
+    const g = new ExtrudeGeometry(shape, { depth, bevelEnabled: bevel > 0, bevelThickness: bevel, bevelSize: bevel, bevelSegments: 3, curveSegments: 28 });
+    g.rotateX(-Math.PI / 2); // shape lies on the lid; depth points up
+    const m = new Mesh(g, mat); m.position.y = y; return m;
+  };
+  const rrect = (path, x0, y0, x1, y1, r, cw) => { // rounded rectangle, as outline or hole
+    if (!cw) {
+      path.moveTo(x0 + r, y0); path.lineTo(x1 - r, y0); path.quadraticCurveTo(x1, y0, x1, y0 + r); path.lineTo(x1, y1 - r);
+      path.quadraticCurveTo(x1, y1, x1 - r, y1); path.lineTo(x0 + r, y1); path.quadraticCurveTo(x0, y1, x0, y1 - r); path.lineTo(x0, y0 + r); path.quadraticCurveTo(x0, y0, x0 + r, y0);
+    } else {
+      path.moveTo(x0 + r, y0); path.quadraticCurveTo(x0, y0, x0, y0 + r); path.lineTo(x0, y1 - r); path.quadraticCurveTo(x0, y1, x0 + r, y1);
+      path.lineTo(x1 - r, y1); path.quadraticCurveTo(x1, y1, x1, y1 - r); path.lineTo(x1, y0 + r); path.quadraticCurveTo(x1, y0, x1 - r, y0); path.lineTo(x0 + r, y0);
+    }
+    return path;
+  };
 
-  // Pull tab: a flat ring with a finger hole, lying on the lid
-  const tabShape = new Shape();
-  tabShape.moveTo(-0.55, -0.55); tabShape.quadraticCurveTo(-0.62, 0.9, -0.42, 1.35); tabShape.quadraticCurveTo(0, 1.62, 0.42, 1.35);
-  tabShape.quadraticCurveTo(0.62, 0.9, 0.55, -0.55); tabShape.quadraticCurveTo(0, -0.82, -0.55, -0.55);
-  const hole = new Path(); hole.moveTo(-0.34, 0.45); hole.quadraticCurveTo(-0.38, 1.12, 0, 1.26); hole.quadraticCurveTo(0.38, 1.12, 0.34, 0.45);
-  hole.quadraticCurveTo(0, 0.3, -0.34, 0.45); tabShape.holes.push(hole);
-  const rivetHole = new Path(); rivetHole.absarc(0, -0.2, 0.13, 0, Math.PI * 2, true); tabShape.holes.push(rivetHole);
-  const tabGeo = new ExtrudeGeometry(tabShape, { depth: 0.03, bevelEnabled: true, bevelThickness: 0.02, bevelSize: 0.025, bevelSegments: 2, curveSegments: 18 });
-  tabGeo.rotateX(-Math.PI / 2);
-  const tab = new Mesh(tabGeo, alu); tab.position.set(0, 10.5, 0.35); tab.rotation.y = Math.PI;
-  const rivetGeo = new SphereGeometry(0.2, 20, 10); const rivet = new Mesh(rivetGeo, alu); rivet.scale.y = 0.3; rivet.position.set(0, 10.5, 0.55);
-  // scored opening on the lid
-  const score = new Mesh(new ExtrudeGeometry((() => { const sh = new Shape(); sh.absellipse(0, 0, 0.62, 0.78, 0, Math.PI * 2, false); const in_ = new Path(); in_.absellipse(0, 0, 0.58, 0.74, 0, Math.PI * 2, true); sh.holes.push(in_); return sh; })(), { depth: 0.008, bevelEnabled: false, curveSegments: 40 }), aluDull);
-  score.geometry.rotateX(-Math.PI / 2); score.position.set(0, 10.485, -1.25);
+  // Stay-on pull tab: a long rounded plate with two holes (the "8"), riveted at the centre of the lid
+  // (shape y runs toward the rim; it maps to -z once laid flat)
+  const tabShape = rrect(new Shape(), -0.56, -0.62, 0.56, 1.72, 0.52);
+  tabShape.holes.push(rrect(new Path(), -0.3, -0.36, 0.3, 0.3, 0.26, true));   // slot round the rivet
+  tabShape.holes.push(rrect(new Path(), -0.36, 0.52, 0.36, 1.46, 0.33, true));  // finger hole
+  const tab = flat(tabShape, 0.035, 0.03, null, LID_Y + 0.045);
+  const tabTongue = flat(rrect(new Shape(), -0.17, -0.3, 0.17, 0.05, 0.16), 0.03, 0.015, null, LID_Y + 0.03);
+  const rivetGeo = new SphereGeometry(0.15, 24, 12); const rivet = new Mesh(rivetGeo, null); rivet.scale.y = 0.35; rivet.position.set(0, LID_Y + 0.07, 0);
+
+  // Opening: the raised teardrop panel on the other side, pointing at the rivet
+  const tear = new Shape();
+  tear.moveTo(0, 0.42); tear.quadraticCurveTo(0.42, 0.5, 0.62, 1.0); tear.absarc(0, 1.05, 0.62, 0, Math.PI, false);
+  tear.quadraticCurveTo(-0.42, 0.5, 0, 0.42);
+  const opening = flat(tear, 0.012, 0.018, null, LID_Y - 0.005);
+  opening.rotation.y = Math.PI; // shape y → +z, away from the tab
+  // a faint raised bead round the tab's nest
+  const nest = new Shape(); nest.absellipse(0, 0.55, 0.78, 1.42, 0, Math.PI * 2, false);
+  const nestIn = new Path(); nestIn.absellipse(0, 0.55, 0.72, 1.36, 0, Math.PI * 2, true); nest.holes.push(nestIn);
+  const nestRing = flat(nest, 0.006, 0.01, null, LID_Y - 0.004);
 
   // Cold condensation: droplets and fine mist, drawn once into a normal map and a gloss map
   const wet = condensation(lite ? 1024 : 2048, lite ? 512 : 1024);
@@ -486,7 +510,9 @@ function mountCan(container, opts = {}) {
   const shadow = new Mesh(new PlaneGeometry(9, 3.2), new MeshBasicMaterial({ map: shTex, transparent: true, depthWrite: false, opacity: 0.75 }));
   shadow.rotation.x = -Math.PI / 2; shadow.position.y = -H / 2 - 0.9; scene.add(shadow);
 
-  can.add(body, new Mesh(lidGeo, alu), new Mesh(baseGeo, aluDull), tab, rivet, score);
+  [tab, tabTongue, rivet].forEach((m) => { m.material = alu; });
+  [opening, nestRing].forEach((m) => { m.material = lidMat; });
+  can.add(body, new Mesh(lidGeo, lidMat), new Mesh(baseGeo, aluDull), tab, tabTongue, rivet, opening, nestRing);
 
   // Face the brand logo forward (u = front)
   const front = opts.front != null ? opts.front : 0.19;
@@ -556,7 +582,7 @@ function mountCan(container, opts = {}) {
     }
     can.rotation.y = angle;
     ms.lerp(mouse, Math.min(1, dt * 3));
-    tilt.rotation.x = 0.2 + ms.y * 0.1;
+    tilt.rotation.x = (opts.pitch != null ? opts.pitch : 0.2) + ms.y * 0.1;
     tilt.rotation.z = -0.05 - ms.x * 0.08;
     tilt.position.y = Math.sin(time * 1.1) * 0.18;
     shadow.material.opacity = 0.7 - tilt.position.y * 0.6;
@@ -576,8 +602,8 @@ function mountCan(container, opts = {}) {
       window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up);
       window.removeEventListener('pointercancel', up); window.removeEventListener('pointermove', onMove);
       document.removeEventListener('visibilitychange', onVis);
-      [bodyGeo, baseGeo, lidGeo, tabGeo, rivetGeo, score.geometry, shadow.geometry].forEach((g) => g.dispose());
-      [alu, aluDull, labelMat, shadow.material].forEach((m) => m.dispose());
+      [bodyGeo, baseGeo, lidGeo, rivetGeo, tab.geometry, tabTongue.geometry, opening.geometry, nestRing.geometry, shadow.geometry].forEach((g) => g.dispose());
+      [alu, lidMat, aluDull, labelMat, shadow.material].forEach((m) => m.dispose());
       tex.dispose(); wet.normal.dispose(); wet.rough.dispose(); shTex.dispose(); envTex.dispose(); pmrem.dispose();
       renderer.dispose(); canvas.remove();
     },
