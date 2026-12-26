@@ -137,8 +137,18 @@
   var mounts3d = [];
   var meta3d = document.querySelector('meta[name="abp-3d"]');
   var src3d = meta3d && meta3d.getAttribute('data-src');
+  // 3D only where the graphics chip draws it. Software rendering (no GPU, or a GPU that is blocked)
+  // would make every frame block the page, so those visitors keep the photo design.
   var gl3d = (function () {
-    try { var c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch (e) { return false; }
+    try {
+      var c = document.createElement('canvas');
+      var gl = c.getContext('webgl2') || c.getContext('webgl');
+      if (!gl) return false;
+      var info = gl.getExtension('WEBGL_debug_renderer_info');
+      var name = info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) : '';
+      var lose = gl.getExtension('WEBGL_lose_context'); if (lose) lose.loseContext();
+      return !/swiftshader|llvmpipe|softpipe|software|basic render|microsoft basic/i.test(name);
+    } catch (e) { return false; }
   })();
   var saveData = navigator.connection && (navigator.connection.saveData || /(^|-)2g$/.test(navigator.connection.effectiveType || ''));
   var lite3d = window.matchMedia('(max-width: 767px), (pointer: coarse)').matches || (navigator.hardwareConcurrency || 8) <= 4;
