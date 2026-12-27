@@ -365,8 +365,6 @@ export async function init(canvas, { base = '' } = {}) {
       c.spin.rotation.y = FRONT - (1 - easeOutCubic(seg(t, 0.25, 1.7))) * Math.PI * 6;
       c.pivot.rotation.z = (1 - easeOutCubic(seg(t, 0.25, 1.4))) * 0.5;
       c.pivot.rotation.x = 0.08;
-      splashAt(t, 0.22, new Vector3(0, -6.5, 0), 1.1);
-      iceAt(t, 0.26, true);
       burstSparks(t, 0.3, new Vector3(0, -2, 0), 1.2);
       const push = easeOutCubic(seg(t, 0, 2));
       shoot(new Vector3(Math.sin(t * 0.6) * 2, lerp(0.5, 2.2, push), lerp(66, 54, push)), new Vector3(0, 2.6, 0), 24, -0.06 + 0.03 * t);
@@ -406,10 +404,6 @@ export async function init(canvas, { base = '' } = {}) {
       const s = 1 + pulse(t) * 0.025;
       c.pivot.scale.set(s, 1.06 * s, s);
       burstSparks(t, t0 + 0.05, new Vector3(0, 0, -1), 0.9);
-      juiceAt(t, t0, new Vector3(0, 0.5, -1.5));
-      dropMat.attenuationColor.set(JUICE[i][0]); dropMat.attenuationDistance = JUICE[i][1]; dropMat.color.set(JUICE[i][0]).lerp(tmp.set('#ffffff'), 0.3);
-      fruitAt(t, t0, i);
-      iceAt(t, t0 - 0.1, i === 0);
       shoot(new Vector3(0, 1.8, lerp(50, 54, seg(t, t0, t0 + 1))), new Vector3(0, 2.6, 0), 24, (i % 2 ? 1 : -1) * 0.03);
       BG.uFlash.value = Math.max(0, 1 - (t - t0) * 12) * 0.7;
       bubblesAt(t, 1.2, 1);
