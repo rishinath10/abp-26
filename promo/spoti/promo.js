@@ -8,7 +8,7 @@
 // Build: npx esbuild promo/spoti/promo.js --bundle --format=iife --outfile=promo/spoti/build/promo.js
 window.__abpNoAuto = true;
 import {
-  WebGLRenderer, Scene, PerspectiveCamera, Color, Vector3, Object3D, Group, Mesh, PlaneGeometry,
+  WebGLRenderer, Scene, PerspectiveCamera, Color, Vector2, Vector3, Object3D, Group, Mesh, PlaneGeometry,
   ShaderMaterial, SphereGeometry, InstancedMesh, DynamicDrawUsage, PMREMGenerator, AmbientLight, DirectionalLight,
   NeutralToneMapping, SRGBColorSpace, TextureLoader, MeshBasicMaterial, CustomBlending, OneFactor, ZeroFactor,
   AddEquation, BoxGeometry, BufferGeometry, Float32BufferAttribute, Points, MeshPhysicalMaterial, MeshStandardMaterial,
@@ -16,6 +16,11 @@ import {
 } from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { buildCan, studio, condensation, shadowTexture, bubbleMaterial, sparkMaterial } from '../../src/fizz3d.js';
+import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
+import { buildCity } from './city.js';
 
 // ---------- helpers ----------
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
@@ -54,7 +59,7 @@ export async function init(canvas, { base = '' } = {}) {
   renderer.outputColorSpace = SRGBColorSpace;
 
   const scene = new Scene();
-  const camera = new PerspectiveCamera(24, W / H, 0.1, 400);
+  const camera = new PerspectiveCamera(24, W / H, 0.1, 1500);
   const pmrem = new PMREMGenerator(renderer);
   scene.environment = pmrem.fromScene(studio(), 0.015).texture;
   scene.add(new AmbientLight(0xffffff, 0.06));
@@ -72,24 +77,23 @@ export async function init(canvas, { base = '' } = {}) {
       varying vec2 vUv;
       float hash(vec2 p){ return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5); }
       void main(){
-        vec2 p = vUv - vec2(0.5, 0.52); p.x *= uAspect;
-        float r = length(p);
-        vec3 col = mix(uB, uA, smoothstep(0.0, 0.75, r));
-        col += uC * 0.18 * exp(-r * r * 7.0);
-        // light beams fanning down from above the frame
-        vec2 q = vUv - vec2(0.5, 1.15); q.x *= uAspect;
-        float ang = atan(q.x, -q.y);
-        float beams = 0.0;
-        for (int i = 0; i < 5; i++) {
+        // night sky: deep navy overhead, a city-lit violet haze toward the horizon
+        vec3 col = mix(uB, uA, smoothstep(0.0, 0.85, vUv.y));
+        col += uC * 0.12 * exp(-pow((vUv.y - 0.3) * 3.0, 2.0));
+        vec2 sp = floor(vUv * vec2(700.0 * uAspect, 700.0));
+        float st = step(0.9975, hash(sp)) * smoothstep(0.35, 0.8, vUv.y) * (0.5 + 0.5 * sin(uT * 3.0 + hash(sp + 1.0) * 30.0));
+        col += vec3(0.8, 0.85, 1.0) * st * 0.7;
+        // searchlights sweeping up from the city
+        vec2 q = vUv - vec2(0.5, -0.1); q.x *= uAspect;
+        float ang = atan(q.x, q.y), beams = 0.0;
+        for (int i = 0; i < 4; i++) {
           float fi = float(i);
-          float a0 = (fi - 2.0) * 0.17 + 0.06 * sin(uT * 0.7 + fi * 1.7);
-          beams += smoothstep(0.035, 0.0, abs(ang - a0)) * (0.6 + 0.4 * sin(fi * 3.1));
+          float a0 = (fi - 1.5) * 0.32 + 0.18 * sin(uT * 0.5 + fi * 2.1);
+          beams += smoothstep(0.02, 0.0, abs(ang - a0));
         }
-        beams *= smoothstep(1.4, 0.3, length(q)) * uBeam;
-        col += vec3(1.0) * beams * 0.16;
-        col *= 1.0 - 0.22 * smoothstep(0.45, 1.05, r);
-        col += (hash(vUv * 900.0 + uT) - 0.5) * 0.018; // film grain against banding
-        col = mix(col, vec3(1.0), uFlash * 0.7);
+        col += vec3(0.6, 0.75, 1.0) * beams * 0.07 * uBeam * smoothstep(1.3, 0.2, length(q));
+        col += (hash(vUv * 900.0 + uT) - 0.5) * 0.012;
+        col = mix(col, vec3(1.0), uFlash * 0.5);
         gl_FragColor = vec4(col, 1.0);
       }`,
   }));
@@ -112,6 +116,14 @@ export async function init(canvas, { base = '' } = {}) {
     });
   })));
   const shadowTex = shadowTexture();
+
+  // ---------- the KLCC night city, glow ----------
+  const kl = buildCity(scene, { W, H });
+  const composer = new EffectComposer(renderer);
+  composer.setPixelRatio(1); composer.setSize(W, H);
+  composer.addPass(new RenderPass(scene, camera));
+  composer.addPass(new UnrealBloomPass(new Vector2(W / 2, H / 2), 0.6, 0.35, 1.75));
+  composer.addPass(new OutputPass());
 
   // ---------- particles ----------
   const dummy = new Object3D();
@@ -351,6 +363,7 @@ export async function init(canvas, { base = '' } = {}) {
     fruitAt(t, -10, -1);
     splashAt(t, -10, new Vector3()); burstSparks(t, -10, new Vector3());
     iceAt(t, 0, false); linesAt(t, 0); bubblesAt(t, 1, 0.8);
+    kl.setRibbons(false); kl.ribbons.position.set(0, 0, 0); kl.ribbons.scale.setScalar(1);
     cans.forEach((c) => { c.pivot.position.set(0, 0, 0); c.pivot.rotation.set(0, 0, 0); c.spin.rotation.set(0, 0, 0); c.pivot.scale.set(1, 1.06, 1); });
     let scene_ = 0;
 
@@ -366,6 +379,8 @@ export async function init(canvas, { base = '' } = {}) {
       c.pivot.rotation.z = (1 - easeOutCubic(seg(t, 0.25, 1.4))) * 0.5;
       c.pivot.rotation.x = 0.08;
       burstSparks(t, 0.3, new Vector3(0, -2, 0), 1.2);
+      kl.setRibbons(true, seg(t, 0.3, 0.9)); kl.ribbons.position.copy(c.pivot.position);
+      if (t > 0.25) linesAt(t, Math.exp(-(t - 0.25) * 3) * 0.9);
       const push = easeOutCubic(seg(t, 0, 2));
       shoot(new Vector3(Math.sin(t * 0.6) * 2, lerp(0.5, 2.2, push), lerp(66, 54, push)), new Vector3(0, 2.6, 0), 24, -0.06 + 0.03 * t);
       BG.uFlash.value = Math.max(0, 1 - Math.abs(t - 0.25) * 10) * 0.6;
@@ -386,6 +401,7 @@ export async function init(canvas, { base = '' } = {}) {
         const k = seg(t, 3.5, 5), e = easeInOut(k);
         c.spin.rotation.y = FRONT + 0.5 - k * 0.7;
         const a = lerp(-0.55, 0.45, e);
+        kl.setRibbons(true, seg(t, 3.5, 3.8));
         shoot(new Vector3(Math.sin(a) * 25, lerp(-0.5, 2.5, e), Math.cos(a) * 25), new Vector3(0, lerp(0.8, 1.6, e), 0), 30, lerp(0.07, -0.05, e));
       }
       BG.uFlash.value = Math.max(0, 1 - (t - 2) * 12) * 0.8 + Math.max(0, 1 - Math.abs(t - 3.5) * 14) * 0.6;
@@ -404,6 +420,8 @@ export async function init(canvas, { base = '' } = {}) {
       const s = 1 + pulse(t) * 0.025;
       c.pivot.scale.set(s, 1.06 * s, s);
       burstSparks(t, t0 + 0.05, new Vector3(0, 0, -1), 0.9);
+      kl.setRibbons(true); kl.ribbons.position.copy(c.pivot.position);
+      linesAt(t, Math.exp(-(t - t0) * 5) * 0.9);
       shoot(new Vector3(0, 1.8, lerp(50, 54, seg(t, t0, t0 + 1))), new Vector3(0, 2.6, 0), 24, (i % 2 ? 1 : -1) * 0.03);
       BG.uFlash.value = Math.max(0, 1 - (t - t0) * 12) * 0.7;
       bubblesAt(t, 1.2, 1);
@@ -424,6 +442,7 @@ export async function init(canvas, { base = '' } = {}) {
         c.pivot.scale.set(s, 1.06 * s, s);
       });
       linesAt(t, 0.55 + 0.35 * pulse(t));
+      kl.setRibbons(true, 0.85); kl.ribbons.scale.set(1.9, 1.1, 1.9);
       shoot(new Vector3(Math.sin(t * 0.8) * 3, lerp(9, 6, k), lerp(82, 74, k)), new Vector3(0, 3.2, 0), 26, Math.sin(t * 1.3) * 0.04);
       BG.uFlash.value = Math.max(0, 1 - (t - 9) * 12) * 0.7 + pulse(t) * 0.04;
       bubblesAt(t, 2.4, 1);
@@ -447,16 +466,18 @@ export async function init(canvas, { base = '' } = {}) {
         c.pivot.scale.set(s, 1.06 / s, s);
       });
       burstSparks(t, 12.5, new Vector3(0, -2, -2), 1.6);
+      linesAt(t, Math.exp(-(t - 12) * 5) * 0.9);
       shoot(new Vector3(0, camY, camZ), new Vector3(0, 0, 0), 24, 0);
       BG.uFlash.value = Math.max(0, 1 - (t - 12) * 8) * 0.9;
       BG.uBeam.value = 1.3;
       bubblesAt(t, 1, 0.9);
     }
 
-    BG.uA.value.set('#5ab4e8').lerp(accent, 0.08); BG.uB.value.set('#effaff'); BG.uC.value.copy(accent).lerp(tmp.set('#bfe9ff'), 0.4);
+    BG.uA.value.set('#03061a'); BG.uB.value.set('#1d1f4e'); BG.uC.value.copy(accent);
+    kl.update(t, accent);
     rim.color.copy(accent); rim2.color.copy(accent).lerp(tmp.set('#ffffff'), 0.5);
     spMat.uniforms.uAccent.value.copy(accent); spMat.uniforms.uTime.value = t;
-    renderer.render(scene, camera);
+    composer.render();
     return scene_;
   }
 
