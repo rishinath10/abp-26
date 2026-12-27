@@ -402,39 +402,14 @@ function shadowTexture() {
   return new CanvasTexture(c);
 }
 
-function mountCan(container, opts = {}) {
+// A drinks can built at real size (cm), base at y = 0: printed body (texture v 0..1 = base..neck),
+// rolled rim, recessed lid with a stay-on tab, domed base. Used by the website and the promo video.
+// opts: { lite, wet (shared condensation maps) }. Returns { group, labelMat, wet, R, H, dispose() }.
+function buildCan(opts = {}) {
   const lite = !!opts.lite;
-  const canvas = document.createElement('canvas');
-  canvas.className = 'can3d';
-  canvas.setAttribute('aria-hidden', 'true');
-  container.appendChild(canvas);
-  let renderer;
-  try {
-    renderer = new WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'high-performance' });
-  } catch (e) { canvas.remove(); return { destroy() {} }; }
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, lite ? 1.75 : 2));
-  renderer.toneMapping = NeutralToneMapping;   // keeps the print colours true
-  renderer.toneMappingExposure = 1.05;
-  renderer.outputColorSpace = SRGBColorSpace;
-
-  const scene = new Scene();
-  const camera = new PerspectiveCamera(26, 1, 0.1, 100);
-  camera.position.set(0, 0.6, 29);
-  camera.lookAt(0, 0, 0);
-
-  // Photo-studio lighting: tall softboxes give the long vertical highlights of real aluminium
-  const pmrem = new PMREMGenerator(renderer);
-  const envTex = pmrem.fromScene(studio(), 0.015).texture;
-  scene.environment = envTex;
-  scene.add(new AmbientLight(0xffffff, 0.08));
-  const key = new DirectionalLight(0xffffff, 2.2); key.position.set(-7, 9, 9); scene.add(key);
-  const rim = new DirectionalLight(0xffc24d, 2.0); rim.position.set(8, 3, -6); scene.add(rim);
-
   // Can sizes in cm: 199 mm round (r = 3.17), 108 mm tall
   const R = 3.17, H = 10.8, SEG = lite ? 96 : 160;
   const can = new Group();
-  const tilt = new Group(); tilt.add(can); scene.add(tilt);
-  can.position.y = -H / 2;
   const P = (x, y) => new Vector2(x, y);
 
   // Printed body: straight wall, then a rounded shoulder up to the neck
@@ -495,8 +470,8 @@ function mountCan(container, opts = {}) {
   const nestIn = new Path(); nestIn.absellipse(0, 0.55, 0.72, 1.36, 0, Math.PI * 2, true); nest.holes.push(nestIn);
   const nestRing = flat(nest, 0.006, 0.01, null, LID_Y - 0.004);
 
-  // Cold condensation: droplets and fine mist, drawn once into a normal map and a gloss map
-  const wet = condensation(lite ? 1024 : 2048, lite ? 512 : 1024);
+  // Cold condensation (normal + gloss maps), shared between cans when given
+  const wet = opts.wet || condensation(lite ? 1024 : 2048, lite ? 512 : 1024);
   const labelMat = new MeshPhysicalMaterial({
     color: 0xffffff, metalness: 0.08, roughness: 1, roughnessMap: wet.rough,
     normalMap: wet.normal, normalScale: new Vector2(0.9, 0.9),
@@ -505,14 +480,59 @@ function mountCan(container, opts = {}) {
   });
   const body = new Mesh(bodyGeo, labelMat);
 
-  // Soft shadow underneath grounds the floating can
-  const shTex = shadowTexture();
-  const shadow = new Mesh(new PlaneGeometry(9, 3.2), new MeshBasicMaterial({ map: shTex, transparent: true, depthWrite: false, opacity: 0.75 }));
-  shadow.rotation.x = -Math.PI / 2; shadow.position.y = -H / 2 - 0.9; scene.add(shadow);
 
   [tab, tabTongue, rivet].forEach((m) => { m.material = alu; });
   [opening, nestRing].forEach((m) => { m.material = lidMat; });
   can.add(body, new Mesh(lidGeo, lidMat), new Mesh(baseGeo, aluDull), tab, tabTongue, rivet, opening, nestRing);
+
+
+  const geos = [bodyGeo, baseGeo, lidGeo, rivetGeo, tab.geometry, tabTongue.geometry, opening.geometry, nestRing.geometry];
+  return {
+    group: can, labelMat, wet, R, H,
+    dispose() {
+      geos.forEach((g) => g.dispose()); [alu, lidMat, aluDull, labelMat].forEach((m) => m.dispose());
+      if (!opts.wet) { wet.normal.dispose(); wet.rough.dispose(); }
+    },
+  };
+}
+
+function mountCan(container, opts = {}) {
+  const lite = !!opts.lite;
+  const canvas = document.createElement('canvas');
+  canvas.className = 'can3d';
+  canvas.setAttribute('aria-hidden', 'true');
+  container.appendChild(canvas);
+  let renderer;
+  try {
+    renderer = new WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'high-performance' });
+  } catch (e) { canvas.remove(); return { destroy() {} }; }
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, lite ? 1.75 : 2));
+  renderer.toneMapping = NeutralToneMapping;   // keeps the print colours true
+  renderer.toneMappingExposure = 1.05;
+  renderer.outputColorSpace = SRGBColorSpace;
+
+  const scene = new Scene();
+  const camera = new PerspectiveCamera(26, 1, 0.1, 100);
+  camera.position.set(0, 0.6, 29);
+  camera.lookAt(0, 0, 0);
+
+  // Photo-studio lighting: tall softboxes give the long vertical highlights of real aluminium
+  const pmrem = new PMREMGenerator(renderer);
+  const envTex = pmrem.fromScene(studio(), 0.015).texture;
+  scene.environment = envTex;
+  scene.add(new AmbientLight(0xffffff, 0.08));
+  const key = new DirectionalLight(0xffffff, 2.2); key.position.set(-7, 9, 9); scene.add(key);
+  const rim = new DirectionalLight(0xffc24d, 2.0); rim.position.set(8, 3, -6); scene.add(rim);
+
+  const built = buildCan({ lite });
+  const can = built.group, labelMat = built.labelMat, H = built.H, R = built.R;
+  const tilt = new Group(); tilt.add(can); scene.add(tilt);
+  can.position.y = -H / 2;
+
+  // Soft shadow underneath grounds the floating can
+  const shTex = shadowTexture();
+  const shadow = new Mesh(new PlaneGeometry(9, 3.2), new MeshBasicMaterial({ map: shTex, transparent: true, depthWrite: false, opacity: 0.75 }));
+  shadow.rotation.x = -Math.PI / 2; shadow.position.y = -H / 2 - 0.9; scene.add(shadow);
 
   // Face the brand logo forward (u = front)
   const front = opts.front != null ? opts.front : 0.19;
@@ -602,13 +622,16 @@ function mountCan(container, opts = {}) {
       window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up);
       window.removeEventListener('pointercancel', up); window.removeEventListener('pointermove', onMove);
       document.removeEventListener('visibilitychange', onVis);
-      [bodyGeo, baseGeo, lidGeo, rivetGeo, tab.geometry, tabTongue.geometry, opening.geometry, nestRing.geometry, shadow.geometry].forEach((g) => g.dispose());
-      [alu, lidMat, aluDull, labelMat, shadow.material].forEach((m) => m.dispose());
-      tex.dispose(); wet.normal.dispose(); wet.rough.dispose(); shTex.dispose(); envTex.dispose(); pmrem.dispose();
+      built.dispose(); shadow.geometry.dispose(); shadow.material.dispose();
+      tex.dispose(); shTex.dispose(); envTex.dispose(); pmrem.dispose();
       renderer.dispose(); canvas.remove();
     },
   };
 }
 
-window.abpFizz = { mount, mountCan };
-document.dispatchEvent(new CustomEvent('abp:fizz-ready'));
+export { buildCan, studio, condensation, shadowTexture, bubbleMaterial, sparkMaterial };
+
+if (typeof window !== 'undefined' && !window.__abpNoAuto) {
+  window.abpFizz = { mount, mountCan };
+  document.dispatchEvent(new CustomEvent('abp:fizz-ready'));
+}
