@@ -4,7 +4,7 @@ import world from "./worldDots.json";
 
 const H1 = { fontWeight: 800, fontSize: 92, lineHeight: 1.06, letterSpacing: -1.5 } as const;
 
-// 1. Opening: Kuala Lumpur at night, "Proudly made in Malaysia".
+// 1. Opening: Kuala Lumpur at night, "Proudly Malaysian", HQ in Seri Kembangan.
 const OpeningInner = () => {
   const f = useCurrentFrame();
   return (
@@ -14,9 +14,9 @@ const OpeningInner = () => {
       </div>
       <div style={{ position: "absolute", left: 140, top: 330, width: 900 }}>
         <Eyebrow text="ASIA BIG POWER" at={14} color={C.gold} />
-        <Lines lines={["Proudly made", "in Malaysia."]} at={22} color={C.white} style={{ ...H1, fontSize: 112, marginTop: 34 }} />
+        <Lines lines={["Proudly", "Malaysian."]} at={22} color={C.white} style={{ ...H1, fontSize: 112, marginTop: 34 }} />
         <Body at={52} style={{ color: "rgba(255,255,255,0.78)", marginTop: 34, width: 720 }}>
-          Drinks for every moment of your day, made in Selangor since 2016.
+          Headquartered in Seri Kembangan, Malaysia, since 2016.
         </Body>
       </div>
     </>
@@ -24,51 +24,28 @@ const OpeningInner = () => {
 };
 export const Opening = Interactive.create({ Component: OpeningInner, layout: "absolute-fill", schema: { ...Interactive.backgroundSchema } });
 
-// 2. The factory in Seri Kembangan.
-const FactoryInner = () => {
-  const f = useCurrentFrame();
-  return (
-    <>
-      <div style={{ position: "absolute", left: 140, top: 300, width: 760 }}>
-        <Eyebrow text="OUR HOME" at={8} />
-        <Lines lines={["Made in", "Seri Kembangan,", "Selangor."]} at={14} color={C.ink} style={{ ...H1, marginTop: 30 }} />
-        <Body at={44} style={{ color: C.grey, marginTop: 30, width: 680 }}>
-          Every can comes from our factory, where we have been making drinks since 2016.
-        </Body>
-      </div>
-      <div style={{ position: "absolute", right: 120, top: 100, width: 880, height: 880, borderRadius: 28, overflow: "hidden", clipPath: `inset(0 0 0 ${ip(f, [0, 34], [100, 0])}% round 28px)` }}>
-        <Push src="manufacturing.webp" from={1.02} to={1.12} origin="65% 55%" />
-      </div>
-      <div style={{ position: "absolute", right: 860, bottom: 110, padding: "26px 34px", borderRadius: 20, background: C.white, boxShadow: "0 24px 60px rgba(14,27,51,0.16)", fontFamily: FONT, opacity: ip(f, [60, 74], [0, 1]), translate: `0px ${ip(f, [60, 84], [30, 0])}px` }}>
-        <div style={{ fontWeight: 800, fontSize: 64, color: C.red, lineHeight: 1 }}>2016</div>
-        <div style={{ fontWeight: 600, fontSize: 24, color: C.grey, marginTop: 8, letterSpacing: 2 }}>ESTABLISHED</div>
-      </div>
-    </>
-  );
-};
-export const Factory = Interactive.create({ Component: FactoryInner, layout: "absolute-fill", schema: { ...Interactive.backgroundSchema } });
-
-// 3. The portfolio: five brands.
+// 2. The portfolio: six brands.
 const LOGOS = [
   { id: "big-power", name: "Big Power" },
   { id: "tiger-power", name: "Tiger Power" },
   { id: "all-wiins", name: "All Wiins" },
   { id: "big-bee", name: "Big Bee" },
   { id: "spoti-boost", name: "Spoti Boost" },
+  { id: "shark-boost", name: "Shark Boost" },
 ];
 const PortfolioInner = () => {
   const f = useCurrentFrame();
   return (
     <div style={{ position: "absolute", inset: 0, display: "flex", flexDirection: "column", alignItems: "center", paddingTop: 170 }}>
       <Eyebrow text="OUR BRANDS" at={6} />
-      <Lines lines={["Five brands. Sixteen drinks."]} at={12} color={C.ink} style={{ ...H1, marginTop: 30, textAlign: "center" }} />
+      <Lines lines={["Six brands. One family."]} at={12} color={C.ink} style={{ ...H1, marginTop: 30, textAlign: "center" }} />
       <Body at={34} style={{ color: C.grey, marginTop: 18, textAlign: "center" }}>
         Energy, honey, isotonic and vitamin drinks, for every moment.
       </Body>
-      <div style={{ marginTop: 90, display: "flex", gap: 46 }}>
+      <div style={{ marginTop: 90, display: "flex", gap: 30 }}>
         {LOGOS.map((l, i) => (
-          <div key={l.id} style={{ width: 250, height: 290, borderRadius: 24, background: C.white, boxShadow: "0 20px 50px rgba(14,27,51,0.10)", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", opacity: ip(f, [40 + i * 5, 54 + i * 5], [0, 1]), translate: `0px ${ip(f, [40 + i * 5, 66 + i * 5], [40, 0])}px` }}>
-            <Img src={staticFile(`film/logo-${l.id}.webp`)} style={{ height: 170, maxWidth: 200, objectFit: "contain" }} />
+          <div key={l.id} style={{ width: 236, height: 290, borderRadius: 24, background: C.white, boxShadow: "0 20px 50px rgba(14,27,51,0.10)", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", opacity: ip(f, [40 + i * 5, 54 + i * 5], [0, 1]), translate: `0px ${ip(f, [40 + i * 5, 66 + i * 5], [40, 0])}px` }}>
+            <Img src={staticFile(`film/logo-${l.id}.webp`)} style={{ height: 170, width: 196, objectFit: "contain" }} />
             <div style={{ marginTop: 18, fontFamily: FONT, fontWeight: 700, fontSize: 24, color: C.ink }}>{l.name}</div>
           </div>
         ))}
@@ -90,15 +67,16 @@ type ChapterProps = {
   readonly accent: string;
   readonly chips?: string[];
   readonly cans?: string[];
+  readonly groups?: { label: string; cans: string[] }[]; // sub-ranges, each with its own label
 };
-const ChapterInner = ({ scene, product, productHeight, eyebrow, title, body, dark, accent, chips, cans }: ChapterProps) => {
+const ChapterInner = ({ scene, product, productHeight, eyebrow, title, body, dark, accent, chips, cans, groups }: ChapterProps) => {
   const text = dark ? C.ink : C.white;
   return (
     <>
       <Push src={scene} from={1.08} to={1.16} origin="70% 50%" />
       <div style={{ position: "absolute", inset: 0, background: dark ? "linear-gradient(90deg, rgba(247,245,240,0.92) 0%, rgba(247,245,240,0.7) 38%, transparent 62%)" : "linear-gradient(90deg, rgba(8,14,30,0.82) 0%, rgba(8,14,30,0.55) 38%, transparent 62%)" }} />
       <Product src={product} at={4} height={productHeight} style={{ right: 230, top: (1080 - productHeight) / 2 + 20 }} />
-      <div style={{ position: "absolute", left: 140, top: cans ? 210 : 290, width: 820 }}>
+      <div style={{ position: "absolute", left: 140, top: cans || groups ? 200 : 290, width: 820 }}>
         <Eyebrow text={eyebrow} at={8} color={accent} textColor={dark ? C.ink : C.white} />
         <Lines lines={[title]} at={14} color={text} style={{ ...H1, fontSize: 120, marginTop: 28 }} />
         <Body at={34} style={{ color: dark ? C.grey : "rgba(255,255,255,0.82)", marginTop: 22, width: 700 }}>
@@ -106,6 +84,16 @@ const ChapterInner = ({ scene, product, productHeight, eyebrow, title, body, dar
         </Body>
         {chips ? <div style={{ marginTop: 40 }}><Chips items={chips} at={50} dark={dark} /></div> : null}
         {cans ? <div style={{ marginTop: 50 }}><CanRow cans={cans} at={50} height={cans.length > 4 ? 170 : 190} /></div> : null}
+        {groups ? (
+          <div style={{ marginTop: 46, display: "flex", gap: 56 }}>
+            {groups.map((g, i) => (
+              <div key={g.label}>
+                <Eyebrow text={g.label} at={48 + i * 10} color={accent} textColor={text} />
+                <div style={{ marginTop: 20 }}><CanRow cans={g.cans} at={54 + i * 10} height={200} /></div>
+              </div>
+            ))}
+          </div>
+        ) : null}
       </div>
     </>
   );
@@ -122,28 +110,30 @@ export const Chapter = Interactive.create({
   },
 });
 
-// 5. Tiger Power and All Wiins, side by side.
-const Half = ({ scene, product, h, name, line, delay, fromTop }: { scene: string; product: string; h: number; name: string; line: string; delay: number; fromTop: boolean }) => {
+// Energy range: Tiger Power, All Wiins and Shark Boost, side by side.
+const PANEL = 640;
+const Panel = ({ scene, product, h, w, name, line, delay, fromTop }: { scene: string; product: string; h: number; w: number; name: string; line: string; delay: number; fromTop: boolean }) => {
   const f = useCurrentFrame();
   return (
-    <div style={{ position: "relative", width: 960, height: 1080, overflow: "hidden", clipPath: fromTop ? `inset(0 0 ${ip(f, [delay, delay + 26], [100, 0])}% 0)` : `inset(${ip(f, [delay, delay + 26], [100, 0])}% 0 0 0)` }}>
-      <Push src={scene} from={1.5} to={1.6} />
-      <div style={{ position: "absolute", inset: 0, background: "linear-gradient(0deg, rgba(8,14,30,0.85) 0%, transparent 45%)" }} />
-      <Product src={product} at={delay + 8} height={h} style={{ left: (960 - h * 0.6) / 2, top: 120 }} />
+    <div style={{ position: "relative", width: PANEL, height: 1080, overflow: "hidden", clipPath: fromTop ? `inset(0 0 ${ip(f, [delay, delay + 26], [100, 0])}% 0)` : `inset(${ip(f, [delay, delay + 26], [100, 0])}% 0 0 0)` }}>
+      <Push src={scene} from={1.12} to={1.2} />
+      <div style={{ position: "absolute", inset: 0, background: "linear-gradient(0deg, rgba(8,14,30,0.88) 0%, rgba(8,14,30,0.2) 45%, transparent 60%)" }} />
+      <Product src={product} at={delay + 8} height={h} style={{ left: (PANEL - w) / 2, top: 150 + (560 - h) / 2 }} />
       <div style={{ position: "absolute", left: 0, right: 0, bottom: 110, textAlign: "center" }}>
-        <Lines lines={[name]} at={delay + 16} color={C.white} style={{ fontWeight: 800, fontSize: 76, letterSpacing: -1 }} />
-        <Body at={delay + 26} style={{ color: "rgba(255,255,255,0.82)", fontSize: 32, marginTop: 6 }}>{line}</Body>
+        <Lines lines={[name]} at={delay + 16} color={C.white} style={{ fontWeight: 800, fontSize: 68, letterSpacing: -1 }} />
+        <Body at={delay + 26} style={{ color: "rgba(255,255,255,0.82)", fontSize: 30, marginTop: 6 }}>{line}</Body>
       </div>
     </div>
   );
 };
-const EnergyDuoInner = () => (
+const EnergyRangeInner = () => (
   <div style={{ position: "absolute", inset: 0, display: "flex" }}>
-    <Half scene="scene-tiger-power.webp" product="hero-splash-tiger.webp" h={640} name="Tiger Power" line="Energy for all, in 250ml and 325ml" delay={0} fromTop />
-    <Half scene="scene-all-wiins.webp" product="splash-all-wiins.webp" h={620} name="All Wiins" line="Mixed fruit flavoured energy" delay={8} fromTop={false} />
+    <Panel scene="scene-tiger-power.webp" product="hero-splash-tiger.webp" h={560} w={560 * (489 / 920)} name="Tiger Power" line="250ml and 325ml" delay={0} fromTop />
+    <Panel scene="scene-all-wiins.webp" product="splash-all-wiins.webp" h={560} w={560 * (351 / 660)} name="All Wiins" line="Mixed fruit flavoured energy" delay={6} fromTop={false} />
+    <Panel scene="scene-shark-boost.webp" product="can-shark-boost.webp" h={430} w={430 * (961 / 1414)} name="Shark Boost" line="Energy + Multi Vitamin B" delay={12} fromTop />
   </div>
 );
-export const EnergyDuo = Interactive.create({ Component: EnergyDuoInner, layout: "absolute-fill", schema: {} });
+export const EnergyRange = Interactive.create({ Component: EnergyRangeInner, layout: "absolute-fill", schema: {} });
 
 // 8. Quality and certification.
 const QualityInner = () => {

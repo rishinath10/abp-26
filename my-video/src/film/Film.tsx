@@ -3,10 +3,10 @@ import { linearTiming, TransitionSeries } from "@remotion/transitions";
 import { fade } from "@remotion/transitions/fade";
 import { slide } from "@remotion/transitions/slide";
 import { AbsoluteFill, interpolate, staticFile } from "remotion";
-import { Chapter, End, EnergyDuo, Factory, Opening, Portfolio, Quality, Reach } from "./scenes";
+import { Chapter, End, EnergyRange, Opening, Portfolio, Quality, Reach } from "./scenes";
 import { C } from "./ui";
 
-// Asia Big Power brand film, 48.4 s. The music is 120 BPM with its first beat at 0.4 s,
+// Asia Big Power brand film. The music is 120 BPM with its first beat at 0.4 s,
 // so every transition is centred on a bar line (frame 12 + 60n). Transitions are 16 frames.
 const T = linearTiming({ durationInFrames: 16 });
 
@@ -15,10 +15,6 @@ export const Film = () => (
     <TransitionSeries>
       <TransitionSeries.Sequence name="Opening" durationInFrames={140}>
         <Opening name="Opening" style={{ background: C.navy }} />
-      </TransitionSeries.Sequence>
-      <TransitionSeries.Transition presentation={slide({ direction: "from-right" })} timing={T} />
-      <TransitionSeries.Sequence name="Factory" durationInFrames={196}>
-        <Factory name="Factory" style={{ background: C.paper }} />
       </TransitionSeries.Sequence>
       <TransitionSeries.Transition presentation={slide({ direction: "from-right" })} timing={T} />
       <TransitionSeries.Sequence name="Portfolio" durationInFrames={136}>
@@ -40,8 +36,8 @@ export const Film = () => (
         />
       </TransitionSeries.Sequence>
       <TransitionSeries.Transition presentation={fade()} timing={T} />
-      <TransitionSeries.Sequence name="Tiger Power and All Wiins" durationInFrames={136}>
-        <EnergyDuo name="Tiger Power and All Wiins" />
+      <TransitionSeries.Sequence name="Tiger Power, All Wiins and Shark Boost" durationInFrames={196}>
+        <EnergyRange name="Energy range" />
       </TransitionSeries.Sequence>
       <TransitionSeries.Transition presentation={fade()} timing={T} />
       <TransitionSeries.Sequence name="Big Bee" durationInFrames={136}>
@@ -65,12 +61,15 @@ export const Film = () => (
           scene="scene-spoti-boost.webp"
           product="hero-splash-spoti-orange.webp"
           productHeight={840}
-          eyebrow="ISOTONIC & VITAMIN"
+          eyebrow="ISOTONIC & VITAMIN C"
           title="Spoti Boost"
-          body="Isotonic hydration and Vitamin C drinks for active days."
+          body="Two ranges for active days: Isotonic for hydration, Vitamin C for a daily boost."
           dark
           accent="#1f6fe8"
-          cans={["spoti-isotonic", "spoti-mint-lemon", "spoti-vitamin-c-orange", "spoti-vitamin-c-lemon"]}
+          groups={[
+            { label: "ISOTONIC", cans: ["spoti-isotonic", "spoti-mint-lemon"] },
+            { label: "VITAMIN C", cans: ["spoti-vitamin-c-orange", "spoti-vitamin-c-lemon"] },
+          ]}
         />
       </TransitionSeries.Sequence>
       <TransitionSeries.Transition presentation={slide({ direction: "from-bottom" })} timing={T} />
@@ -89,8 +88,8 @@ export const Film = () => (
     <Audio
       name="Music"
       src={staticFile("film/music-inspiring-corporate.mp3")}
-      durationInFrames={1452}
-      volume={(f) => interpolate(f, [0, 6, 1392, 1452], [0, 0.85, 0.85, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" })}
+      durationInFrames={1332}
+      volume={(f) => interpolate(f, [0, 6, 1272, 1332], [0, 0.85, 0.85, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" })}
     />
   </AbsoluteFill>
 );
