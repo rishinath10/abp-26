@@ -11,7 +11,8 @@ import {
   WebGLRenderer, Scene, PerspectiveCamera, Color, Vector3, Object3D, Group, Mesh, PlaneGeometry,
   ShaderMaterial, SphereGeometry, InstancedMesh, DynamicDrawUsage, PMREMGenerator, AmbientLight, DirectionalLight,
   NeutralToneMapping, SRGBColorSpace, TextureLoader, MeshBasicMaterial, CustomBlending, OneFactor, ZeroFactor,
-  AddEquation, BoxGeometry, BufferGeometry, Float32BufferAttribute, Points,
+  AddEquation, BoxGeometry, BufferGeometry, Float32BufferAttribute, Points, MeshPhysicalMaterial, MeshStandardMaterial,
+  CylinderGeometry, CanvasTexture, ExtrudeGeometry, Shape, DoubleSide, NoColorSpace,
 } from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { buildCan, studio, condensation, shadowTexture, bubbleMaterial, sparkMaterial } from '../../src/fizz3d.js';
@@ -74,7 +75,7 @@ export async function init(canvas, { base = '' } = {}) {
         vec2 p = vUv - vec2(0.5, 0.52); p.x *= uAspect;
         float r = length(p);
         vec3 col = mix(uB, uA, smoothstep(0.0, 0.75, r));
-        col += uC * 0.55 * exp(-r * r * 9.0);
+        col += uC * 0.18 * exp(-r * r * 7.0);
         // light beams fanning down from above the frame
         vec2 q = vUv - vec2(0.5, 1.15); q.x *= uAspect;
         float ang = atan(q.x, -q.y);
@@ -85,10 +86,10 @@ export async function init(canvas, { base = '' } = {}) {
           beams += smoothstep(0.035, 0.0, abs(ang - a0)) * (0.6 + 0.4 * sin(fi * 3.1));
         }
         beams *= smoothstep(1.4, 0.3, length(q)) * uBeam;
-        col += mix(vec3(1.0), uC, 0.5) * beams * 0.22;
-        col *= 1.0 - 0.55 * smoothstep(0.45, 1.05, r);
+        col += vec3(1.0) * beams * 0.16;
+        col *= 1.0 - 0.22 * smoothstep(0.45, 1.05, r);
         col += (hash(vUv * 900.0 + uT) - 0.5) * 0.018; // film grain against banding
-        col = mix(col, vec3(1.0), uFlash);
+        col = mix(col, vec3(1.0), uFlash * 0.7);
         gl_FragColor = vec4(col, 1.0);
       }`,
   }));
@@ -116,7 +117,7 @@ export async function init(canvas, { base = '' } = {}) {
   const dummy = new Object3D();
   // splash: water droplets thrown up with the can, rim-lit like the bubbles
   const N_SPLASH = 420;
-  const dropMat = bubbleMaterial('#cfe8ff');
+  const dropMat = new MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.02, metalness: 0, transmission: 1, thickness: 0.6, ior: 1.33, attenuationColor: new Color('#e9f8ff'), attenuationDistance: 1.5, envMapIntensity: 1.8, specularIntensity: 1 });
   const drops = new InstancedMesh(new SphereGeometry(1, 16, 12), dropMat, N_SPLASH);
   drops.instanceMatrix.setUsage(DynamicDrawUsage); drops.frustumCulled = false; scene.add(drops);
   const splashP = Array.from({ length: N_SPLASH }, () => {
@@ -130,22 +131,7 @@ export async function init(canvas, { base = '' } = {}) {
   bubs.instanceMatrix.setUsage(DynamicDrawUsage); bubs.frustumCulled = false; scene.add(bubs);
   const bubP = Array.from({ length: N_BUB }, () => ({ x: R(-11, 11), y: R(-20, 20), z: R(-12, 4), r: Math.pow(rnd(), 2) * 0.2 + 0.03, s: R(1.5, 4.5), ph: R(0, 6.3) }));
   // ice cubes
-  const iceMat = new ShaderMaterial({
-    ...GLOW,
-    uniforms: { uOpacity: { value: 1 }, uTint: { value: new Color('#bfe0ff') } },
-    vertexShader: 'varying vec3 vN; varying vec3 vV; varying vec3 vP; void main(){ vec4 mv = modelViewMatrix * vec4(position,1.0); vN = normalize(normalMatrix*normal); vV = normalize(-mv.xyz); vP = position; gl_Position = projectionMatrix*mv; }',
-    fragmentShader: `
-      uniform float uOpacity; uniform vec3 uTint; varying vec3 vN; varying vec3 vV; varying vec3 vP;
-      void main(){
-        float f = pow(1.0 - abs(dot(vN, vV)), 2.2);
-        float spec = pow(max(dot(reflect(-vV, vN), normalize(vec3(-0.4, 0.7, 0.6))), 0.0), 40.0);
-        vec3 a = abs(vP) * 2.0;
-        float edge = smoothstep(0.82, 0.98, max(max(min(a.x, a.y), min(a.y, a.z)), min(a.x, a.z)));
-        float frost = 0.5 + 0.5 * sin(vP.x * 9.0 + vP.y * 7.0) * sin(vP.z * 8.0 - vP.y * 5.0);
-        vec3 col = uTint * (0.1 + frost * 0.06 + f * 0.95 + edge * 0.7) + vec3(1.0) * spec * 1.4;
-        gl_FragColor = vec4(col * uOpacity, uOpacity);
-      }`,
-  });
+  const iceMat = new MeshPhysicalMaterial({ color: 0xeef9ff, roughness: 0.12, metalness: 0, transmission: 1, thickness: 1.2, ior: 1.31, clearcoat: 1, clearcoatRoughness: 0.08, envMapIntensity: 1.6 });
   const iceGeo = new RoundedBoxGeometry(1, 1, 1, 4, 0.16);
   const ice = Array.from({ length: 7 }, (_, i) => {
     const m = new Mesh(iceGeo, iceMat); m.frustumCulled = false; scene.add(m);
@@ -189,10 +175,122 @@ export async function init(canvas, { base = '' } = {}) {
   }
   const show = (list) => cans.forEach((c, i) => { c.pivot.visible = list.includes(i); });
 
+  // ---------- fruit: citrus slices and mint leaves for each flavour's splash ----------
+  function citrusTex(rind, zest, pith, flesh, dark) {
+    const S = 1024, C = S / 2, mk = () => { const c = document.createElement('canvas'); c.width = c.height = S; return c; };
+    const col = mk(), bmp = mk(), g = col.getContext('2d'), b = bmp.getContext('2d');
+    b.fillStyle = '#808080'; b.fillRect(0, 0, S, S);
+    const disc = (ctx, r, f) => { ctx.fillStyle = f; ctx.beginPath(); ctx.arc(C, C, r, 0, 7); ctx.fill(); };
+    disc(g, 510, zest); disc(g, 496, rind);
+    for (let k = 0; k < 2500; k++) { const a = rnd() * 6.283, r = 497 + rnd() * 12; g.fillStyle = `rgba(0,0,0,${rnd() * 0.18})`; g.fillRect(C + Math.cos(a) * r, C + Math.sin(a) * r, 2, 2); } // zest pores
+    const pg = g.createRadialGradient(C, C, 380, C, C, 470); pg.addColorStop(0, pith); pg.addColorStop(1, '#fffdf3');
+    disc(g, 470, pg); disc(b, 470, '#9a9a9a');
+    const N = 11, RIN = 26, ROUT = 432;
+    for (let k = 0; k < N; k++) {
+      const w = 0.032, a0 = (k / N) * 6.283 + w, a1 = ((k + 1) / N) * 6.283 - w, am = (a0 + a1) / 2;
+      const path = (ctx) => { ctx.beginPath(); ctx.moveTo(C + Math.cos(am) * RIN, C + Math.sin(am) * RIN);
+        ctx.quadraticCurveTo(C + Math.cos(a0) * ROUT * 0.6, C + Math.sin(a0) * ROUT * 0.6, C + Math.cos(a0 + 0.02) * ROUT, C + Math.sin(a0 + 0.02) * ROUT);
+        ctx.arc(C, C, ROUT, a0 + 0.02, a1 - 0.02);
+        ctx.quadraticCurveTo(C + Math.cos(a1) * ROUT * 0.6, C + Math.sin(a1) * ROUT * 0.6, C + Math.cos(am) * RIN, C + Math.sin(am) * RIN); ctx.closePath(); };
+      const gr = g.createRadialGradient(C, C, RIN, C, C, ROUT); gr.addColorStop(0, dark); gr.addColorStop(0.25, flesh); gr.addColorStop(0.85, flesh); gr.addColorStop(1, dark);
+      g.save(); path(g); g.fillStyle = gr; g.fill(); g.clip();
+      b.save(); path(b); b.fillStyle = '#6a6a6a'; b.fill(); b.clip();
+      for (let v = 0; v < 520; v++) { // juice cells: teardrops pointing at the centre
+        const a = a0 + rnd() * (a1 - a0), r = RIN + 10 + Math.sqrt(rnd()) * (ROUT - RIN - 10), len = 14 + rnd() * 26, wid = 4 + rnd() * 6;
+        const x = C + Math.cos(a) * r, y = C + Math.sin(a) * r;
+        g.fillStyle = `rgba(255,250,225,${0.04 + rnd() * 0.14})`; g.beginPath(); g.ellipse(x, y, len, wid, a, 0, 7); g.fill();
+        g.strokeStyle = `rgba(120,60,0,${0.06 + rnd() * 0.08})`; g.lineWidth = 1.5; g.stroke();
+        b.fillStyle = `rgba(255,255,255,${0.25 + rnd() * 0.35})`; b.beginPath(); b.ellipse(x, y, len, wid, a, 0, 7); b.fill();
+      }
+      g.restore(); b.restore();
+    }
+    disc(g, RIN + 6, pith); disc(b, RIN + 6, '#9a9a9a');
+    const map = new CanvasTexture(col); map.colorSpace = SRGBColorSpace; map.anisotropy = 8;
+    const bump = new CanvasTexture(bmp); bump.colorSpace = NoColorSpace;
+    return { map, bump };
+  }
+  const sliceGeo = new CylinderGeometry(1, 1, 0.13, 72);
+  const sliceMats = (rind, tex) => {
+    // wet cut face: bumpy juice cells under a thin glossy film of juice
+    const face = new MeshPhysicalMaterial({ map: tex.map, bumpMap: tex.bump, bumpScale: 2.5, roughness: 0.45, clearcoat: 0.7, clearcoatRoughness: 0.08, sheen: 0.12, sheenColor: new Color('#ffe6b0'), envMapIntensity: 0.9 });
+    return [new MeshStandardMaterial({ color: rind, roughness: 0.6, bumpMap: tex.bump, bumpScale: 0.6 }), face, face];
+  };
+  const ORANGE = sliceMats('#e8700c', citrusTex('#f08214', '#d65d00', '#fff1d2', '#ff9214', '#e25f00'));
+  const LEMON = sliceMats('#ecd012', citrusTex('#f3d41a', '#d9b800', '#fffbe6', '#fff07a', '#f0cf2c'));
+  const leafShape = new Shape();
+  leafShape.moveTo(0, -1); leafShape.bezierCurveTo(0.75, -0.55, 0.62, 0.55, 0, 1.15); leafShape.bezierCurveTo(-0.62, 0.55, -0.75, -0.55, 0, -1);
+  const leafGeo = new ExtrudeGeometry(leafShape, { depth: 0.015, bevelEnabled: true, bevelThickness: 0.02, bevelSize: 0.02, bevelSegments: 2, curveSegments: 24 });
+  { // cup the leaf and wrinkle it slightly
+    const lp = leafGeo.attributes.position;
+    for (let k = 0; k < lp.count; k++) { const x = lp.getX(k), y = lp.getY(k); lp.setZ(k, lp.getZ(k) + 0.32 * x * x - 0.06 * y * y + 0.02 * Math.sin(y * 9) * Math.abs(x)); }
+    leafGeo.computeVertexNormals();
+  }
+  const leafTex = (() => {
+    const c = document.createElement('canvas'); c.width = 512; c.height = 740; const g = c.getContext('2d');
+    const X = (x) => ((x + 0.75) / 1.5) * 512, Y = (y) => 740 - ((y + 1) / 2.15) * 740;
+    const gr = g.createLinearGradient(0, 0, 512, 0); gr.addColorStop(0, '#1d7a35'); gr.addColorStop(0.5, '#3fb454'); gr.addColorStop(1, '#1d7a35');
+    g.fillStyle = gr; g.fillRect(0, 0, 512, 740);
+    g.strokeStyle = 'rgba(200,255,200,0.55)'; g.lineWidth = 7; g.beginPath(); g.moveTo(X(0), Y(-1)); g.lineTo(X(0), Y(1.1)); g.stroke();
+    g.lineWidth = 3;
+    for (let k = 0; k < 7; k++) { const y = -0.8 + k * 0.28; [-1, 1].forEach((sd) => { g.beginPath(); g.moveTo(X(0), Y(y)); g.quadraticCurveTo(X(sd * 0.3), Y(y + 0.12), X(sd * 0.55), Y(y + 0.32)); g.stroke(); }); }
+    for (let k = 0; k < 3000; k++) { g.fillStyle = `rgba(0,40,0,${rnd() * 0.08})`; g.fillRect(rnd() * 512, rnd() * 740, 3, 3); }
+    const t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace; t.repeat.set(1 / 1.5, 1 / 2.15); t.offset.set(0.5, 1 / 2.15); return t;
+  })();
+  const leafMat = new MeshPhysicalMaterial({ map: leafTex, bumpMap: leafTex, bumpScale: 1.2, roughness: 0.38, clearcoat: 0.5, clearcoatRoughness: 0.25, sheen: 0.5, sheenColor: new Color('#bfffc8'), side: DoubleSide, envMapIntensity: 1.1 });
+  // the juice colour and opacity for each flavour's splash
+  const JUICE = [['#eef9ff', 2.5], ['#e8f8b4', 1.2], ['#ffb347', 0.55], ['#fff07a', 0.7]]; // tint, how far light goes before taking the colour
+  const FRUIT = [[], [['lemon', 5], ['leaf', 9]], [['orange', 8]], [['lemon', 8]]];
+  const fruit = FRUIT.map((list) => {
+    const out = [];
+    list.forEach(([kind, n]) => {
+      for (let k = 0; k < n; k++) {
+        const m = kind === 'leaf' ? new Mesh(leafGeo, leafMat) : new Mesh(sliceGeo, kind === 'orange' ? ORANGE : LEMON);
+        m.visible = false; m.frustumCulled = false; scene.add(m);
+        // fan outward around the can; pieces in front stay clear of the logo
+        let a = (k / n) * Math.PI * 2 + R(-0.3, 0.3), z = R(-5, 5), dist = R(5.5, 10);
+        if (z > 1.5 && Math.abs(Math.cos(a)) * dist < 5) a = (Math.cos(a) >= 0 ? 0 : Math.PI) + R(-0.5, 0.5);
+        const size = kind === 'leaf' ? R(0.9, 1.4) : R(1.3, 2.1);
+        out.push({ m, dir: new Vector3(Math.cos(a) * dist, Math.sin(a) * dist * 0.9 + 1, z), size, spin: new Vector3(R(-2, 2), R(-2, 2), R(-2, 2)), rot0: new Vector3(R(0, 6), R(0, 6), R(0, 6)), d: R(0, 0.08) });
+      }
+    });
+    return out;
+  });
+  function fruitAt(t, t0, which) {
+    fruit.forEach((list, i) => list.forEach((f) => {
+      const k = t - t0 - f.d;
+      f.m.visible = i === which && k >= 0 && k <= 1.1;
+      if (!f.m.visible) return;
+      const e = 1 - Math.exp(-k * 6); // burst out fast, then drift (slow motion)
+      f.m.position.set(f.dir.x * e, f.dir.y * e - 2 * k * k, f.dir.z * e - 1);
+      f.m.scale.setScalar(f.size * Math.min(1, k * 8));
+      f.m.rotation.set(f.rot0.x + f.spin.x * (e * 2 + k), f.rot0.y + f.spin.y * (e * 2 + k), f.rot0.z + f.spin.z * (e * 2 + k));
+    }));
+  }
+  // juice: droplets bursting out radially from behind the can
+  const tmpV = new Vector3();
+  function juiceAt(t, t0, origin) {
+    const k = t - t0;
+    for (let i = 0; i < N_SPLASH; i++) {
+      const p = splashP[i], d = spDir[i % N_SP], kk = k - p.d * 0.5;
+      if (kk < 0 || kk > 1.1 || i % 3 === 0) dummy.scale.setScalar(0);
+      else {
+        const e = 1 - Math.exp(-kk * 5), sp = 5 * Math.exp(-kk * 5);
+        dummy.position.set(origin.x + d.x * e * 0.75, origin.y + d.y * e * 0.75 - 3 * kk * kk, origin.z + d.z * e * 0.6);
+        // stretch each drop along its motion so it reads as flying liquid
+        tmpV.set(d.x * sp * 0.75, d.y * sp * 0.75 - 6 * kk, d.z * sp * 0.6);
+        const v = tmpV.length(), r = (p.r * 0.5 + 0.025) * (1 - kk / 1.4);
+        dummy.lookAt(tmpV.add(dummy.position));
+        dummy.scale.set(r, r, r * (1 + Math.min(v * 0.08, 1.4)));
+      }
+      dummy.updateMatrix(); drops.setMatrixAt(i, dummy.matrix);
+    }
+    drops.instanceMatrix.needsUpdate = true;
+  }
   function splashAt(t, t0, origin, scale = 1) {
     const k = t - t0;
     for (let i = 0; i < N_SPLASH; i++) {
       const p = splashP[i], kk = k - p.d;
+      dummy.rotation.set(0, 0, 0);
       if (kk < 0 || kk > 1.6) { dummy.scale.setScalar(0); }
       else {
         dummy.position.set(origin.x + p.v.x * kk * scale, origin.y + (p.v.y * kk - 15 * kk * kk) * scale, origin.z + p.v.z * kk * scale);
@@ -249,7 +347,8 @@ export async function init(canvas, { base = '' } = {}) {
 
   function frame(t) {
     BG.uT.value = t; BG.uFlash.value = 0; BG.uBeam.value = 1;
-    dropMat.uniforms.uOpacity.value = 1;
+    dropMat.color.set('#ffffff'); dropMat.attenuationColor.set('#e9f8ff'); dropMat.attenuationDistance = 2.5;
+    fruitAt(t, -10, -1);
     splashAt(t, -10, new Vector3()); burstSparks(t, -10, new Vector3());
     iceAt(t, 0, false); linesAt(t, 0); bubblesAt(t, 1, 0.8);
     cans.forEach((c) => { c.pivot.position.set(0, 0, 0); c.pivot.rotation.set(0, 0, 0); c.spin.rotation.set(0, 0, 0); c.pivot.scale.set(1, 1.06, 1); });
@@ -307,8 +406,10 @@ export async function init(canvas, { base = '' } = {}) {
       const s = 1 + pulse(t) * 0.025;
       c.pivot.scale.set(s, 1.06 * s, s);
       burstSparks(t, t0 + 0.05, new Vector3(0, 0, -1), 0.9);
-      splashAt(t, t0, new Vector3(0, -5.5, -1), 0.7);
-      dropMat.uniforms.uOpacity.value = 0.8;
+      juiceAt(t, t0, new Vector3(0, 0.5, -1.5));
+      dropMat.attenuationColor.set(JUICE[i][0]); dropMat.attenuationDistance = JUICE[i][1]; dropMat.color.set(JUICE[i][0]).lerp(tmp.set('#ffffff'), 0.3);
+      fruitAt(t, t0, i);
+      iceAt(t, t0 - 0.1, i === 0);
       shoot(new Vector3(0, 1.8, lerp(50, 54, seg(t, t0, t0 + 1))), new Vector3(0, 2.6, 0), 24, (i % 2 ? 1 : -1) * 0.03);
       BG.uFlash.value = Math.max(0, 1 - (t - t0) * 12) * 0.7;
       bubblesAt(t, 1.2, 1);
@@ -336,7 +437,7 @@ export async function init(canvas, { base = '' } = {}) {
       // ---- 5. SPOTI BOOST. JOM! The line-up
       scene_ = 5;
       setAccent(0);
-      accent.set('#ffb21a'); deep.set('#0a1230');
+      accent.set('#4fc3ff');
       show([0, 1, 2, 3]);
       // a clean row: same size, clear gaps, each can turned to face the camera, dropping in on the beat
       const k = easeOutCubic(seg(t, 12, 15));
@@ -358,7 +459,7 @@ export async function init(canvas, { base = '' } = {}) {
       bubblesAt(t, 1, 0.9);
     }
 
-    BG.uB.value.copy(deep); BG.uC.value.copy(accent);
+    BG.uA.value.set('#5ab4e8').lerp(accent, 0.08); BG.uB.value.set('#effaff'); BG.uC.value.copy(accent).lerp(tmp.set('#bfe9ff'), 0.4);
     rim.color.copy(accent); rim2.color.copy(accent).lerp(tmp.set('#ffffff'), 0.5);
     spMat.uniforms.uAccent.value.copy(accent); spMat.uniforms.uTime.value = t;
     renderer.render(scene, camera);
