@@ -422,14 +422,14 @@ function buildCan(opts = {}) {
   uv.needsUpdate = true;
 
   // Bare aluminium: rolled rim, recessed lid, domed base
-  const alu = new MeshPhysicalMaterial({ side: 2, color: 0xdfe3e8, metalness: 1, roughness: 0.2, envMapIntensity: 1.25, clearcoat: 0.3, clearcoatRoughness: 0.2 });
-  const lidMat = new MeshPhysicalMaterial({ side: 2, color: 0xd9dde2, metalness: 1, roughness: 0.27, envMapIntensity: 1.2, clearcoat: 0.4, clearcoatRoughness: 0.18 });
-  const aluDull = new MeshPhysicalMaterial({ side: 2, color: 0xcfd4da, metalness: 1, roughness: 0.34, envMapIntensity: 1.1 });
+  const alu = new MeshPhysicalMaterial({ side: 2, color: 0xe8ebef, metalness: 1, roughness: 0.24, envMapIntensity: 1.5, clearcoat: 0.3, clearcoatRoughness: 0.2 });
+  const lidMat = new MeshPhysicalMaterial({ side: 2, color: 0xeef0f3, metalness: 1, roughness: 0.42, envMapIntensity: 2.1, clearcoat: 0.25, clearcoatRoughness: 0.3 });
+  const aluDull = new MeshPhysicalMaterial({ side: 2, color: 0xe2e5e9, metalness: 1, roughness: 0.4, envMapIntensity: 1.8 });
   const lidGeo = new LatheGeometry([
     // rolled rim (double seam), then the deep groove inside it, then the recessed lid panel with a raised ring
-    P(2.68, 10.36), P(2.74, 10.44), P(2.79, 10.55), P(2.815, 10.66), P(2.805, 10.76), P(2.76, 10.83), P(2.68, 10.855),
-    P(2.61, 10.82), P(2.575, 10.71), P(2.56, 10.56), P(2.545, 10.41), P(2.525, 10.29), P(2.49, 10.24), P(2.45, 10.26),
-    P(2.425, 10.34), P(2.39, 10.41), P(2.3, 10.44), P(2.08, 10.45), P(2.02, 10.475), P(1.96, 10.45), P(1.3, 10.46),
+    P(2.68, 10.36), P(2.672, 10.41), P(2.683, 10.46), P(2.703, 10.5), P(2.712, 10.54), P(2.703, 10.575),
+    P(2.67, 10.595), P(2.627, 10.59), P(2.597, 10.56), P(2.578, 10.49), P(2.563, 10.4), P(2.545, 10.32), P(2.52, 10.27),
+    P(2.485, 10.235), P(2.445, 10.255), P(2.42, 10.33), P(2.385, 10.4), P(2.3, 10.435), P(2.08, 10.45), P(2.02, 10.475), P(1.96, 10.45), P(1.3, 10.46),
     P(0.6, 10.468), P(0.001, 10.47)], SEG);
   const baseGeo = new LatheGeometry([P(0.001, 0.62), P(0.9, 0.58), P(1.7, 0.45), P(2.2, 0.3), P(2.45, 0.14), P(2.6, 0.03), P(2.72, 0),
     P(2.84, 0.04), P(2.93, 0.18), P(2.98, 0.42)], SEG);
@@ -481,7 +481,8 @@ function buildCan(opts = {}) {
   const body = new Mesh(bodyGeo, labelMat);
 
 
-  [tab, tabTongue, rivet].forEach((m) => { m.material = alu; });
+  const tabMat = new MeshPhysicalMaterial({ side: 2, color: 0xeceff2, metalness: 1, roughness: 0.32, envMapIntensity: 2, clearcoat: 0.5, clearcoatRoughness: 0.15 });
+  [tab, tabTongue, rivet].forEach((m) => { m.material = tabMat; });
   [opening, nestRing].forEach((m) => { m.material = lidMat; });
   can.add(body, new Mesh(lidGeo, lidMat), new Mesh(baseGeo, aluDull), tab, tabTongue, rivet, opening, nestRing);
 
@@ -490,7 +491,7 @@ function buildCan(opts = {}) {
   return {
     group: can, labelMat, wet, R, H,
     dispose() {
-      geos.forEach((g) => g.dispose()); [alu, lidMat, aluDull, labelMat].forEach((m) => m.dispose());
+      geos.forEach((g) => g.dispose()); [alu, lidMat, aluDull, tabMat, labelMat].forEach((m) => m.dispose());
       if (!opts.wet) { wet.normal.dispose(); wet.rough.dispose(); }
     },
   };
