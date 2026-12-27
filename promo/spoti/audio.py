@@ -131,7 +131,7 @@ while t < LEN - 0.01:
     t += BEAT
 
 add(fizz(2.6), 2.0, 1.0)
-add(crack_pssht(), 3.55, 1.0)
+add(whoosh(0.5), 3.3, 0.8)
 add(riser(1.0), 4.0, 1.0)
 for c in (5.0, 6.0, 7.0, 8.0): add(whoosh(0.4), c - 0.12, 0.9, pan=(-0.5 if int(c) % 2 else 0.5))
 add(impact(0.7), 5.0)

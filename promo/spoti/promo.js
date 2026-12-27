@@ -285,11 +285,11 @@ export async function init(canvas, { base = '' } = {}) {
         c.spin.rotation.y = FRONT + 0.55 - k * 0.6;
         shoot(new Vector3(lerp(3.4, 1.4, k), lerp(-3.4, 1.8, easeInOut(k)), 13.5), new Vector3(lerp(0.3, 0, k), lerp(-2.6, 2.4, easeInOut(k)), 0), 30, 0.05);
       } else {
-        const k = seg(t, 3.5, 5);
-        c.spin.rotation.y = FRONT + 0.4 + k * 0.5;
-        const a = lerp(-0.7, 0.5, easeInOut(k));
-        shoot(new Vector3(Math.sin(a) * 9, lerp(14, 11.5, k), Math.cos(a) * 9), new Vector3(0, 4.6, 0), 30, 0);
-        burstSparks(t, 3.5, new Vector3(0, 6.2, 0), 1.4);
+        // the camera swings round the whole can, light sliding across the wet label
+        const k = seg(t, 3.5, 5), e = easeInOut(k);
+        c.spin.rotation.y = FRONT + 0.5 - k * 0.7;
+        const a = lerp(-0.55, 0.45, e);
+        shoot(new Vector3(Math.sin(a) * 25, lerp(-0.5, 2.5, e), Math.cos(a) * 25), new Vector3(0, lerp(0.8, 1.6, e), 0), 30, lerp(0.07, -0.05, e));
       }
       BG.uFlash.value = Math.max(0, 1 - (t - 2) * 12) * 0.8 + Math.max(0, 1 - Math.abs(t - 3.5) * 14) * 0.6;
       bubblesAt(t, 0.6, 0.9);
@@ -338,17 +338,21 @@ export async function init(canvas, { base = '' } = {}) {
       setAccent(0);
       accent.set('#ffb21a'); deep.set('#0a1230');
       show([0, 1, 2, 3]);
-      const xs = [-5.2, -1.75, 1.75, 5.2], zs = [-2.2, 0.8, 0.8, -2.2], ry = [0.42, 0.14, -0.14, -0.42];
-      cans.forEach((c, i) => {
-        const k = easeOutBack(seg(t, 12 + i * 0.08, 12.7 + i * 0.08));
-        const a = (i / 4) * Math.PI * 2 + 3;
-        c.pivot.position.set(lerp(Math.sin(a) * 5.2, xs[i], k), lerp(-0.6, 0, k), lerp(Math.cos(a) * 5.2, zs[i], k));
-        c.spin.rotation.y = FRONT + ry[i] * (1 - 0.3) - (1 - easeOutCubic(seg(t, 12, 13))) * Math.PI * 2;
-        c.pivot.rotation.z = 0;
-      });
-      burstSparks(t, 12.05, new Vector3(0, -1, 0), 1.6);
+      // a clean row: same size, clear gaps, each can turned to face the camera, dropping in on the beat
       const k = easeOutCubic(seg(t, 12, 15));
-      shoot(new Vector3(0, lerp(4, 3, k), lerp(86, 80, k)), new Vector3(0, 0.6, 0), 24, 0);
+      const camZ = lerp(146, 140, k), camY = 12;
+      const xs = [-10.5, -3.5, 3.5, 10.5];
+      cans.forEach((c, i) => {
+        const t0 = 12 + i * 0.12, d = easeOutBack(seg(t, t0, t0 + 0.55));
+        c.pivot.position.set(xs[i], lerp(34, 0, d), 0);
+        c.pivot.visible = t >= t0 - 0.02;
+        c.spin.rotation.y = FRONT - Math.atan2(xs[i], camZ) - (1 - easeOutCubic(seg(t, t0, t0 + 0.8))) * Math.PI * 2;
+        c.pivot.rotation.z = 0;
+        const s = 1 + Math.exp(-((t - t0 - 0.5) ** 2) * 60) * 0.04; // little bounce as it lands
+        c.pivot.scale.set(s, 1.06 / s, s);
+      });
+      burstSparks(t, 12.5, new Vector3(0, -2, -2), 1.6);
+      shoot(new Vector3(0, camY, camZ), new Vector3(0, 0, 0), 24, 0);
       BG.uFlash.value = Math.max(0, 1 - (t - 12) * 8) * 0.9;
       BG.uBeam.value = 1.3;
       bubblesAt(t, 1, 0.9);
