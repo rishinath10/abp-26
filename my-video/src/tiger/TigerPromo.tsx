@@ -133,7 +133,7 @@ const Crack = () => {
     <AbsoluteFill style={{ background: K.deep, overflow: "hidden" }}>
       <div style={{ position: "absolute", inset: 0, background: `radial-gradient(circle at 50% 42%, rgba(11,122,58,0.9) 0%, rgba(4,20,11,0) 55%)`, opacity: ip(f, [0, 20], [0.3, 1]) }} />
       <AbsoluteFill style={{ transform: `${shake(f, [t], 16)} scale(${s})` }}>
-        <Can src="tiger-power-325.webp" h={900} x={W / 2} y={CY + 120} style={{ opacity: ip(f, [0, 6], [0, 1]), transform: `translate(-50%, -50%) translateY(${ip(f, [t, t + 3, t + 10], [0, 24, 0])}px)` }} />
+        <Can src="tiger-power-315.webp" h={900} x={W / 2} y={CY + 120} style={{ opacity: ip(f, [0, 6], [0, 1]), transform: `translate(-50%, -50%) translateY(${ip(f, [t, t + 3, t + 10], [0, 24, 0])}px)` }} />
         <div style={{ position: "absolute", left: W / 2, top: CY - 300, width: 420, height: 420, transform: `translate(-50%, -50%) scale(${ip(f, [t, t + 10], [0.2, 1.4])})`, borderRadius: "50%", background: "radial-gradient(circle, rgba(255,255,255,0.8) 0%, rgba(255,255,255,0) 65%)", opacity: f >= t ? ip(f, [t, t + 16], [1, 0]) : 0 }} />
         {/* pressure ring + fizz from the tab */}
         {f >= t ? (
@@ -200,7 +200,7 @@ const Sizes = () => {
       <SpeedLines at={0} color="rgba(255,255,255,0.5)" opacity={0.25} />
       <div style={{ position: "absolute", left: 0, right: 0, top: 230, textAlign: "center", fontFamily: anton, fontSize: 130, color: K.white, letterSpacing: 2, opacity: ip(f, [0, 4], [0, 1]) }}>PICK YOUR POWER</div>
       {side("tiger-power-250.webp", "250ML", -1, 560, 0)}
-      {side("tiger-power-325.webp", "325ML", 1, 700, 4)}
+      {side("tiger-power-315.webp", "315ML", 1, 700, 4)}
       <Flash at={0} max={0.5} />
     </AbsoluteFill>
   );

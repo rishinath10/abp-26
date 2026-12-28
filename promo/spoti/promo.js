@@ -110,7 +110,7 @@ export async function init(canvas, { base = '' } = {}) {
       const built = buildCan({ wet });
       built.labelMat.map = t; built.labelMat.needsUpdate = true;
       const pivot = new Group(); built.group.position.y = -built.H / 2; pivot.add(built.group);
-      pivot.scale.set(1, 1.06, 1); // 325 ml cans are a little taller
+      pivot.scale.set(1, 1.06, 1); // 315 ml and 325 ml cans are a little taller
       pivot.visible = false; scene.add(pivot);
       res({ ...f, pivot, spin: built.group });
     });

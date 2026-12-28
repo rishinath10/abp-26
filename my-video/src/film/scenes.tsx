@@ -128,7 +128,7 @@ const Panel = ({ scene, product, h, w, name, line, delay, fromTop }: { scene: st
 };
 const EnergyRangeInner = () => (
   <div style={{ position: "absolute", inset: 0, display: "flex" }}>
-    <Panel scene="scene-tiger-power.webp" product="hero-splash-tiger.webp" h={560} w={560 * (489 / 920)} name="Tiger Power" line="250ml and 325ml" delay={0} fromTop />
+    <Panel scene="scene-tiger-power.webp" product="hero-splash-tiger.webp" h={560} w={560 * (489 / 920)} name="Tiger Power" line="250ml and 315ml" delay={0} fromTop />
     <Panel scene="scene-all-wiins.webp" product="splash-all-wiins.webp" h={560} w={560 * (351 / 660)} name="All Wiins" line="Mixed fruit flavoured energy" delay={6} fromTop={false} />
     <Panel scene="scene-shark-boost.webp" product="can-shark-boost.webp" h={430} w={430 * (961 / 1414)} name="Shark Boost" line="Energy + Multi Vitamin B" delay={12} fromTop />
   </div>

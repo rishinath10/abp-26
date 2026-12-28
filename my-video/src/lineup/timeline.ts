@@ -39,7 +39,7 @@ export const BRANDS: Brand[] = [
     id: "tiger-power", name: "TIGER POWER", category: "ENERGY DRINKS", bg: "#ff8a00", ink: "#0b5d2a", spot: 45, family: 30,
     drinks: [
       { img: "tiger-power-250.webp", name: "TIGER POWER", info: "250ML · ENERGY DRINK", line: "Peak performance in a compact can", word: "TIGER", bg: "#ff8a00", ink: "#0b5d2a" },
-      { img: "tiger-power-325.webp", name: "TIGER POWER", info: "325ML · ENERGY DRINK", line: "The same powerful formula, in a bigger can", word: "325ML", bg: "#2fb34a", ink: "#ffe14a" },
+      { img: "tiger-power-315.webp", name: "TIGER POWER", info: "315ML · ENERGY DRINK", line: "The same powerful formula, in a bigger can", word: "315ML", bg: "#2fb34a", ink: "#ffe14a" },
     ],
   },
   {
