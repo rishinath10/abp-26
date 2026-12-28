@@ -260,7 +260,7 @@ export const TigerPromo = () => (
       }}
     />
     <Sequence name="Whoosh (claws)" from={46} layout="none">
-      <Audio src={img("whoosh.wav")} volume={0.9} />
+      <Audio src={img("whoosh.wav")} volume={0.6} />
     </Sequence>
     <Sequence name="Can crack SFX" from={CRACK - 1} layout="none">
       <Audio src={img("crack.wav")} volume={0.85} />
