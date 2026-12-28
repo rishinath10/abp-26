@@ -211,7 +211,7 @@
   const REEL = {
     'big-power': { lead: 'big-power', accent: '#FACC15' },
     'all-wiins': { lead: 'all-wiins', accent: '#FB923C' },
-    'tiger-power': { lead: 'tiger-power-325', accent: '#F59E0B' },
+    'tiger-power': { lead: 'tiger-power-315', accent: '#F59E0B' },
     'big-bee': { lead: 'big-bee-honey', accent: '#FCD34D' },
     'spoti-boost': { lead: 'spoti-vitamin-c-orange', accent: '#38BDF8' },
   };
@@ -262,7 +262,7 @@
       { slug: 'big-power', name: 'Big Power', shortName: 'Big Power', subtitle: 'Energy · 300ml', cat: 'energy', image: 'images/hero/hero-splash-big-power.webp', label3d: 'images/cans3d/big-power-label', thumb: 'images/hero/thumb-big-power.webp', accent: '#FF7A1A', glow: 'rgba(255, 138, 28, 0.38)' },
       { slug: 'big-bee-honey', name: 'Big Bee', shortName: 'Big Bee', subtitle: 'Sparkling Honey · 325ml', cat: 'honey', image: 'images/hero/hero-splash-big-bee.webp', thumb: 'images/hero/thumb-big-bee.webp', accent: '#FBBF24', glow: 'rgba(251, 191, 36, 0.36)' },
       { slug: 'spoti-vitamin-c-orange', name: 'Spoti Boost', shortName: 'Spoti Vit C', subtitle: 'Vitamin C · 325ml', cat: 'isotonic', image: 'images/hero/hero-splash-spoti-orange.webp', thumb: 'images/hero/thumb-spoti-orange.webp', accent: '#38BDF8', glow: 'rgba(56, 189, 248, 0.38)' },
-      { slug: 'tiger-power-325', name: 'Tiger Power', shortName: 'Tiger Power', subtitle: 'Energy · 325ml', cat: 'energy', image: 'images/hero/hero-splash-tiger.webp', thumb: 'images/hero/thumb-tiger.webp', accent: '#F59E0B', glow: 'rgba(245, 158, 11, 0.38)' },
+      { slug: 'tiger-power-315', name: 'Tiger Power', shortName: 'Tiger Power', subtitle: 'Energy · 315ml', cat: 'energy', image: 'images/hero/hero-splash-tiger.webp', thumb: 'images/hero/thumb-tiger.webp', accent: '#F59E0B', glow: 'rgba(245, 158, 11, 0.38)' },
     ];
     const marquee = ['Big Power Energy', 'Tiger Power', 'All Wiins', 'Big Bee Honey Drinks', 'Spoti Boost Isotonic', 'JAKIM Halal Certified', 'Healthier Choice', 'Crafted in Malaysia since 2016'];
 
@@ -612,13 +612,13 @@
   // ---------- Brand-Specific Showcase Pages ----------
   const SPLASH_SLUGS = new Set([
     'big-power', 'big-power-coffee', 'big-power-tongkat-ali', 'all-wiins',
-    'tiger-power-250', 'tiger-power-325', 'big-bee-honey', 'big-bee-aloe-vera',
+    'tiger-power-250', 'tiger-power-315', 'big-bee-honey', 'big-bee-aloe-vera',
     'big-bee-birds-nest', 'big-bee-grass-jelly', 'big-bee-honey-lemon-tea',
     'big-bee-pineapple', 'spoti-vitamin-c-orange', 'spoti-vitamin-c-lemon',
   ]);
   const splashSrc = (p) => (SPLASH_SLUGS.has(p.slug) ? `images/splash/${p.slug}.webp` : p.image);
   // Pixel sizes of the can pictures, so the page does not jump while they load.
-  const CAN_SIZES = {"all-wiins":[351,660],"big-bee-aloe-vera":[351,660],"big-bee-birds-nest":[350,660],"big-bee-grass-jelly":[351,660],"big-bee-honey-lemon-tea":[358,660],"big-bee-honey":[351,660],"big-bee-pineapple":[351,660],"big-power-coffee":[350,660],"big-power-tongkat-ali":[448,660],"big-power":[473,660],"spoti-vitamin-c-lemon":[353,660],"spoti-vitamin-c-orange":[351,660],"tiger-power-250":[448,660],"tiger-power-325":[351,660],"spoti-isotonic":[479,900],"spoti-mint-lemon":[479,900]};
+  const CAN_SIZES = {"all-wiins":[351,660],"big-bee-aloe-vera":[351,660],"big-bee-birds-nest":[350,660],"big-bee-grass-jelly":[351,660],"big-bee-honey-lemon-tea":[358,660],"big-bee-honey":[351,660],"big-bee-pineapple":[351,660],"big-power-coffee":[350,660],"big-power-tongkat-ali":[448,660],"big-power":[473,660],"spoti-vitamin-c-lemon":[353,660],"spoti-vitamin-c-orange":[351,660],"tiger-power-250":[448,660],"tiger-power-315":[351,660],"spoti-isotonic":[479,900],"spoti-mint-lemon":[479,900]};
   const canDims = (p) => { const d = CAN_SIZES[p.slug]; return d ? `width="${d[0]}" height="${d[1]}"` : ''; };
   // Smaller copy for product cards.
   const splashSmSrc = (p) => (SPLASH_SLUGS.has(p.slug) ? `images/splash/sm/${p.slug}.webp` : p.image);
@@ -831,7 +831,7 @@
       badgeCls: 'bg-emerald-400/20 text-emerald-100 border-emerald-300/40',
       flavor: 'energy',
     },
-    'tiger-power-325': {
+    'tiger-power-315': {
       tag: 'Max Emerald Energy Splash',
       a: '#34D399', b: '#FACC15', c: '#047857',
       badgeCls: 'bg-emerald-400/20 text-emerald-100 border-emerald-300/40',
@@ -954,9 +954,9 @@
       fxHtml: '<div class="tiger-stripes absolute inset-0 pointer-events-none"></div>',
       kicker: 'Fierce Physical Stamina',
       headline: 'Strike With<br /><span class="text-transparent bg-clip-text bg-gradient-to-r from-emerald-200 via-gold-300 to-gold-400">Tiger Power.</span>',
-      storyTitle: 'Bold physical energy in 325ml standard and 250ml stubby cans.',
-      storyBody: 'Tiger Power delivers an intense, crisp energy kick built for high-output work, athletics, and endurance — available in both full 325ml standard cans and compact 250ml stubby packs.',
-      pillars: [['Dual Can Formats', '325ml standard & 250ml stubby convenience.'], ['Sustained Kick', 'Formulated for peak physical demand.'], ['Export Proven', 'Trusted across Southeast Asia and regional markets.']],
+      storyTitle: 'Bold physical energy in 315ml standard and 250ml stubby cans.',
+      storyBody: 'Tiger Power delivers an intense, crisp energy kick built for high-output work, athletics, and endurance — available in both full 315ml standard cans and compact 250ml stubby packs.',
+      pillars: [['Dual Can Formats', '315ml standard & 250ml stubby convenience.'], ['Sustained Kick', 'Formulated for peak physical demand.'], ['Export Proven', 'Trusted across Southeast Asia and regional markets.']],
       introBg: 'bg-[#064a37] text-white border-t border-emerald-400/20',
       certBg: 'bg-[#085942] text-white border-t border-emerald-400/20',
       listBg: 'bg-[#053d2e] text-white border-t border-emerald-400/20',
@@ -1661,7 +1661,7 @@
           </div>
         </div>
         <div class="lg:col-span-5 flex items-end justify-center gap-1" aria-hidden="true">
-          ${['tiger-power-325', 'big-power', 'big-bee-honey', 'spoti-vitamin-c-orange'].map((slug, i) => {
+          ${['tiger-power-315', 'big-power', 'big-bee-honey', 'spoti-vitamin-c-orange'].map((slug, i) => {
             const p = S.products.find((x) => x.slug === slug);
             return p ? `<img src="${p.image}" alt="" ${i === 1 ? 'fetchpriority="high"' : ''} class="${i === 1 ? 'h-56 sm:h-72' : 'h-44 sm:h-56'} w-auto object-contain can-shadow ${i === 0 ? '-rotate-6 -mr-3' : i === 3 ? 'rotate-6 -ml-3' : ''}" />` : '';
           }).join('')}

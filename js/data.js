@@ -92,8 +92,8 @@ window.SITE = {
       halal: true, healthierChoice: false, awards: [],
     },
     {
-      slug: 'tiger-power-325', brand: 'tiger-power', name: 'Tiger Power 325ml', category: 'energy', type: 'Energy Drink', volume: '325ml',
-      image: 'images/products/tiger-power-325.webp',
+      slug: 'tiger-power-315', brand: 'tiger-power', name: 'Tiger Power 315ml', category: 'energy', type: 'Energy Drink', volume: '315ml',
+      image: 'images/products/tiger-power-315.webp',
       description: 'Maximum size for maximum energy. The same powerful Tiger Power formula in a larger can for extended performance and hydration.',
       shortDesc: 'The same powerful Tiger Power formula in a larger can.',
       halal: true, healthierChoice: false, awards: [], featured: true,

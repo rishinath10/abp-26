@@ -147,7 +147,8 @@ app.get(/^\/(google[0-9a-f]+\.html|BingSiteAuth\.xml|yandex_[0-9a-f]+\.html)$/, 
 
 // Old addresses from the previous website
 const OLD_PAGES = { '/index.html': '/', '/about.html': '/about', '/blog.html': '/events', '/contact.html': '/contact',
-  '/gallery.html': '/gallery', '/network.html': '/network', '/products.html': '/products', '/product-detail.html': '/products' };
+  '/gallery.html': '/gallery', '/network.html': '/network', '/products.html': '/products', '/product-detail.html': '/products',
+  '/product/tiger-power-325': '/product/tiger-power-315' }; // Tiger Power is 315ml, not 325ml
 app.get(Object.keys(OLD_PAGES), (req, res) => res.redirect(301, OLD_PAGES[req.path]));
 
 app.get('/js/posts.js', (req, res) => {
