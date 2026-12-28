@@ -255,12 +255,13 @@ export const TigerPromo = () => (
       name="Music"
       src={img("music.wav")}
       volume={(f) => {
+        const preDrop = f >= 44 && f < DROP ? ip(f, [44, 48, 58, DROP], [1, 0.4, 0.4, 1], (x) => x) : 1;
         const duck = f >= beat(12) && f < SLAM - 4 ? ip(f, [beat(12), beat(12) + 4, SLAM - 8, SLAM - 4], [1, 0.28, 0.28, 1], (x) => x) : 1;
-        return duck * ip(f, [0, 3, 436, 450], [0, 0.75, 0.75, 0], (x) => x);
+        return preDrop * duck * ip(f, [0, 3, 436, 450], [0, 0.75, 0.75, 0], (x) => x);
       }}
     />
     <Sequence name="Whoosh (claws)" from={46} layout="none">
-      <Audio src={img("whoosh.wav")} volume={0.6} />
+      <Audio src={img("whoosh.wav")} volume={0.5} />
     </Sequence>
     <Sequence name="Can crack SFX" from={CRACK - 1} layout="none">
       <Audio src={img("crack.wav")} volume={0.85} />
