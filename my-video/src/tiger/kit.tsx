@@ -1,3 +1,4 @@
+import type React from "react";
 import { Easing, Img, interpolate, random, staticFile, useCurrentFrame } from "remotion";
 import { anton, outfit } from "../fonts";
 
@@ -128,3 +129,34 @@ export const Sparks = ({ at, x, y, color, count = 60, speed = 38 }: { at: number
 export const Can = ({ src, h, x, y, style }: { src: string; h: number; x: number; y: number; style?: React.CSSProperties }) => (
   <Img src={img(src)} style={{ position: "absolute", height: h, left: x, top: y, transform: "translate(-50%, -50%)", filter: "drop-shadow(0 40px 50px rgba(0,0,0,0.55))", ...style }} />
 );
+
+// Bold 3D title: thick Anton face with a deep black extruded side, a hard drop shadow, a light
+// sweep across the face, and a tilt that settles as it slams in.
+export const Title3D = ({ text, at, size = 170, y = CY, face = "yellow", depth = 18, rotate = -4 }: { text: string; at: number; size?: number; y?: number; face?: "yellow" | "white" | "black"; depth?: number; rotate?: number }) => {
+  const f = useCurrentFrame();
+  const t = f - at;
+  if (t < 0) return null;
+  const s = ip(t, [0, 7], [2.4, 1], Easing.out(Easing.back(1.4)));
+  const tilt = ip(t, [0, 10], [38, 10], Easing.out(Easing.cubic));
+  const turn = Math.sin(t / 16) * 5;
+  const sweep = ip(t, [6, 26], [-30, 130], Easing.inOut(Easing.quad));
+  const faces = {
+    yellow: "linear-gradient(180deg, #fff7b0 0%, #ffd400 42%, #f5a300 100%)",
+    white: "linear-gradient(180deg, #ffffff 0%, #f4f4f4 50%, #c9c9c9 100%)",
+    black: "linear-gradient(180deg, #3a3a3a 0%, #111 50%, #000 100%)",
+  };
+  const side = face === "black" ? (i: number) => `rgb(${150 - i * 4},${110 - i * 4},0)` : (i: number) => `rgb(${Math.max(0, 34 - i * 2)},${Math.max(0, 28 - i * 2)},0)`;
+  const shadow = [
+    ...Array.from({ length: depth }, (_, i) => `${(i + 1) * 0.45}px ${i + 1}px 0 ${side(i)}`),
+    `${depth * 0.45 + 8}px ${depth + 16}px 26px rgba(0,0,0,0.6)`,
+  ].join(", ");
+  const base: React.CSSProperties = { fontFamily: anton, fontSize: size, lineHeight: 1, textAlign: "center", whiteSpace: "pre", letterSpacing: 3 };
+  return (
+    <div style={{ position: "absolute", left: 0, right: 0, top: y, transform: "translateY(-50%)", display: "flex", justifyContent: "center", perspective: 1400, opacity: ip(t, [0, 2], [0, 1]) }}>
+      <div style={{ position: "relative", transform: `scale(${s}) rotateX(${tilt}deg) rotateY(${turn}deg) rotate(${rotate}deg)` }}>
+        <div style={{ ...base, color: face === "black" ? "#111" : "#ffd400", WebkitTextStroke: `${Math.round(size * 0.03)}px #000`, textShadow: shadow }}>{text}</div>
+        <div style={{ ...base, position: "absolute", inset: 0, color: "transparent", WebkitBackgroundClip: "text", backgroundClip: "text", backgroundImage: `linear-gradient(105deg, transparent ${sweep - 8}%, rgba(255,255,255,0.85) ${sweep}%, transparent ${sweep + 8}%), ${faces[face]}` }}>{text}</div>
+      </div>
+    </div>
+  );
+};

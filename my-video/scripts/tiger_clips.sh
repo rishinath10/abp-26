@@ -9,13 +9,7 @@ while read -r name src start dur cx; do
     -vf "crop=ih*9/16:ih:max(0\,min(iw-ih*9/16\,iw*$cx-ih*9/32)):0,scale=1080:1920:flags=lanczos,fps=30,$GRADE" \
     -c:v libx264 -preset slow -crf 17 -pix_fmt yuv420p -movflags +faststart "$OUT/$name.mp4" && echo "ok $name"
 done <<'LIST'
-hook 40265 0.0 2.3 0.50
-punch 40948 1.25 1.9 0.45
-wheelie 43090 1.0 1.3 0.68
-dunk 44455 4.1 1.3 0.55
-spar 40974 1.4 0.8 0.5
-kick 43491 11.4 0.8 0.40
-rider 43101 0.3 0.8 0.20
-bag 40265 2.8 0.8 0.46
-pads 40948 6.9 0.8 0.45
+hook 49638 0.5 2.1 0.5
+kick 49628 0.8 1.1 0.5
+spin 49631 1.8 1.1 0.5
 LIST
