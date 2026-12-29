@@ -1,7 +1,7 @@
 // Bottle-cap promo ("claim") pages: claim.bigpower.asia (and bigpower.asia/claim as a fallback).
 //
 // The QR code on the PET bottle label opens claim.bigpower.asia. The page explains how to claim
-// a free bottle with a stamped cap, lists the shops that take caps, and has a page for shop owners.
+// a free bottle with a stamped cap and lists the shops that take caps.
 // Everything on it is edited in the admin at /admin/claim.html and kept in DATA_DIR/claim.json,
 // so new code never overwrites it. Scan and click counts are kept in DATA_DIR/claim-stats.json.
 
@@ -57,14 +57,9 @@ const UI = {
   bringTitle: { en: 'When you claim', ms: 'Semasa menebus' },
   termsTitle: { en: 'Terms & conditions', ms: 'Terma & syarat' },
   faqTitle: { en: 'Questions', ms: 'Soalan lazim' },
-  retailerTitle: { en: 'Own a shop?', ms: 'Ada kedai?' },
-  retailerText: { en: 'See how your shop takes part and gets every free bottle back.', ms: 'Lihat cara kedai anda menyertai dan mendapat semula setiap botol percuma.' },
-  retailerBtn: { en: 'For shop owners', ms: 'Untuk pemilik kedai' },
   helpTitle: { en: 'Need help?', ms: 'Perlukan bantuan?' },
   helpText: { en: "A shop won't take your cap, or something else? Talk to us.", ms: 'Kedai tidak terima penutup anda, atau masalah lain? Hubungi kami.' },
   whatsapp: { en: 'WhatsApp us', ms: 'WhatsApp kami' },
-  back: { en: 'Back to the promo', ms: 'Kembali ke promosi' },
-  retailerPage: { en: 'For shop owners', ms: 'Untuk pemilik kedai' },
   visitSite: { en: 'Visit bigpower.asia', ms: 'Layari bigpower.asia' },
 };
 
@@ -118,10 +113,6 @@ const DEFAULTS = {
       { q: 'Bagaimana jika kedai tidak menerima penutup saya?', a: 'Hubungi kami dengan nama kedai dan gambar penutup, dan kami akan membantu anda.' },
     ],
   },
-  retailer: {
-    en: 'Every free bottle your shop gives out is replaced by Asia Big Power.\n\n## How it works\n- Give the customer one bottle for each stamped cap.\n- Keep the caps you collect in a safe place.\n- Hand the caps to your Big Power salesperson or distributor on their next visit.\n- You get one bottle back for every cap.',
-    ms: 'Setiap botol percuma yang diberikan oleh kedai anda akan diganti oleh Asia Big Power.\n\n## Cara ia berfungsi\n- Beri pelanggan satu botol bagi setiap penutup bercop.\n- Simpan penutup yang dikumpul di tempat yang selamat.\n- Serahkan penutup kepada jurujual atau pengedar Big Power semasa lawatan seterusnya.\n- Anda akan mendapat satu botol bagi setiap penutup.',
-  },
   outlets: [
     { name: 'Sample Shop 1 (replace me)', address: '1, Jalan Contoh', town: 'Seri Kembangan', state: 'Selangor', phone: '', maps: '' },
     { name: 'Sample Shop 2 (replace me)', address: '2, Jalan Contoh', town: 'Kuala Lumpur', state: 'W.P. Kuala Lumpur', phone: '', maps: '' },
@@ -148,7 +139,6 @@ function cleanClaim(b) {
     bring: { en: cleanList(b.bring && b.bring.en, 200, 10), ms: cleanList(b.bring && b.bring.ms, 200, 10) },
     terms: { en: cleanList(b.terms && b.terms.en, 600, 40), ms: cleanList(b.terms && b.terms.ms, 600, 40) },
     faq: { en: cleanFaq(b.faq && b.faq.en), ms: cleanFaq(b.faq && b.faq.ms) },
-    retailer: pair(b.retailer, 6000),
     outlets: (Array.isArray(b.outlets) ? b.outlets : []).slice(0, 3000).map((o) => ({
       name: str(o && o.name, 120), address: str(o && o.address, 240), town: str(o && o.town, 80),
       state: str(o && o.state, 60), phone: str(o && o.phone, 30), maps: str(o && o.maps, 500),
@@ -186,20 +176,6 @@ const fmtDate = (d, lang) => {
 };
 const date = (d) => t({ en: fmtDate(d, 'en'), ms: fmtDate(d, 'ms') });
 
-// Short text with "## Heading" lines, "- " bullet lines and blank lines between paragraphs.
-function prose(text) {
-  return String(text || '').split(/\n{2,}/).map((block) => {
-    let out = ''; let list = [];
-    const flush = () => { if (list.length) out += `<ul class="ticks">${list.map((l) => `<li>${esc(l)}</li>`).join('')}</ul>`; list = []; };
-    block.split('\n').map((l) => l.trim()).filter(Boolean).forEach((l) => {
-      if (l.startsWith('- ')) { list.push(l.slice(2)); return; }
-      flush();
-      out += l.startsWith('## ') ? `<h2>${esc(l.slice(3))}</h2>` : `<p>${esc(l)}</p>`;
-    });
-    flush();
-    return out;
-  }).join('');
-}
 const both = (en, ms) => (en === ms ? en : `<div data-l="en">${en}</div><div data-l="ms">${ms}</div>`);
 
 // The winning cap, drawn: shown until the admin uploads a photo of a real stamped cap.
@@ -337,7 +313,6 @@ ol.terms{margin:0;padding:0 2px 18px 22px;color:var(--mute);font-size:15px}ol.te
 footer{padding:36px 0 48px;color:var(--mute);font-size:14px}
 footer .wrap{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}
 footer .halal{height:46px;width:auto}
-.prose h2{font-size:24px;margin:28px 0 6px;color:var(--navy)}.prose p{margin:10px 0;color:#334}.prose .ticks{margin-top:8px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 `;
 
@@ -470,8 +445,7 @@ function mainPage(c, base, company) {
 </div></section>`;
 
   const bring = c.bring.en.length ? `<div class="card"><h3>${t(UI.bringTitle)}</h3>${both(`<ul class="ticks">${c.bring.en.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`, `<ul class="ticks">${c.bring.ms.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`)}</div>` : '';
-  const retail = `<div class="card dark"><h3>${t(UI.retailerTitle)}</h3><p>${t(UI.retailerText)}</p><a class="btn btn-gold" href="${base}/retailers">${ICONS.shop}${t(UI.retailerBtn)}</a></div>`;
-  const cards = `<section class="block" style="padding-top:0"><div class="wrap"><div class="split">${bring}${retail}</div></div></section>`;
+  const cards = `<section class="block" style="padding-top:0"><div class="wrap"><div style="max-width:640px">${bring}</div></div></section>`;
 
   return hero + steps + where + cards + `<section class="block" style="padding-top:0"><div class="wrap">${termsAndFaq(c)}${help(c, company)}</div></section>`;
 }
@@ -492,13 +466,6 @@ function help(c, company) {
 </div></div>`;
 }
 
-function retailerPage(c, base, company) {
-  return `<section class="hero" style="padding-bottom:40px"><div class="wrap" style="grid-template-columns:1fr">
-  <div><a href="${base || '/'}" class="pill" style="text-decoration:none">← ${t(UI.back)}</a><h1>${t(UI.retailerPage)}</h1><p class="intro">${t(c.prize)} · ${t(c.product)}</p></div>
-</div></section>
-<section class="block"><div class="wrap"><div class="card prose" style="max-width:760px">${both(prose(c.retailer.en), prose(c.retailer.ms))}</div>
-<div style="margin-top:28px">${help(c, company)}</div></div></section>`;
-}
 
 module.exports = function claim(app, { DATA_DIR, SITE_URL, company, requireAdmin, limiter }) {
   const FILE = path.join(DATA_DIR, 'claim.json');
@@ -522,19 +489,19 @@ module.exports = function claim(app, { DATA_DIR, SITE_URL, company, requireAdmin
     return `${req.protocol}://${req.get('host')}`;
   };
 
-  function send(req, res, which) {
+  function send(req, res) {
     const onHost = isClaimHost(req);
     const base = onHost ? '' : '/claim';
     const origin = claimOrigin(req);
     const isBot = /bot|crawl|spider|preview|facebookexternalhit|whatsapp/i.test(req.get('user-agent') || '');
     if (!isBot && req.method === 'GET') {
-      count(which === 'retailers' ? 'retailerViews' : 'views');
+      count('views');
       if (req.query.src === 'qr') count('qr');
     }
-    const body = which === 'retailers' ? retailerPage(data, base, company) : mainPage(data, base, company);
-    const title = which === 'retailers' ? 'Cap promo for shop owners | Big Power' : `${data.prize.en}: check under your cap | Big Power`;
+    const body = mainPage(data, base, company);
+    const title = `${data.prize.en}: check under your cap | Big Power`;
     const html = page({
-      title, desc: data.intro.en, url: `${origin}${which === 'retailers' ? '/retailers' : '/'}`,
+      title, desc: data.intro.en, url: `${origin}/`,
       image: `${SITE_URL || origin}${data.bottleImage || '/images/logo.webp'}`, body,
     });
     res.set('Cache-Control', 'no-cache').type('html').send(html);
@@ -546,13 +513,11 @@ module.exports = function claim(app, { DATA_DIR, SITE_URL, company, requireAdmin
     if (/^\/(images|uploads|css|js|api|admin)(\/|$)/.test(req.path) || req.path === '/favicon.ico') return next();
     if (req.path === '/robots.txt') return res.type('text').send('User-agent: *\nAllow: /\n');
     if (req.path === '/q') { count('qr'); return res.redirect(302, '/'); } // the address in the QR code on the label
-    if (req.path === '/' || req.path === '/cap') return send(req, res, 'main');
-    if (req.path === '/retailers') return send(req, res, 'retailers');
+    if (req.path === '/' || req.path === '/cap') return send(req, res);
     return res.redirect(302, '/');
   });
   // Fallback on the main site, and for previews before the subdomain is set up.
-  app.get(['/claim', '/claim/'], (req, res) => send(req, res, 'main'));
-  app.get('/claim/retailers', (req, res) => send(req, res, 'retailers'));
+  app.get(['/claim', '/claim/'], (req, res) => send(req, res));
 
   app.post('/api/claim/hit', limiter(60, 10 * 60 * 1000), express.json({ limit: '1kb', type: () => true }), (req, res) => {
     const k = { dir: 'directions', call: 'calls', wa: 'whatsapp' }[req.body && req.body.t];

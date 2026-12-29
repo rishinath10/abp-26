@@ -52,7 +52,7 @@
   function fill(c) {
     form.querySelector(`[name=status][value=${c.status}]`).checked = true;
     ['startDate', 'endDate', 'claimEnd', 'whatsapp', 'bottleImage', 'capImage'].forEach((k) => { field(k).value = c[k] || ''; });
-    ['prize', 'product', 'intro', 'retailer'].forEach((k) => ['en', 'ms'].forEach((l) => { field(`${k}.${l}`).value = c[k][l] || ''; }));
+    ['prize', 'product', 'intro'].forEach((k) => ['en', 'ms'].forEach((l) => { field(`${k}.${l}`).value = c[k][l] || ''; }));
     ['bring', 'terms'].forEach((k) => ['en', 'ms'].forEach((l) => { field(`${k}.${l}`).value = (c[k][l] || []).join('\n'); }));
     ['en', 'ms'].forEach((l) => { field(`faq.${l}`).value = faqText(c.faq[l] || []); });
     field('outlets').value = outletText(c.outlets);
@@ -62,7 +62,7 @@
   function read() {
     const c = { status: form.querySelector('[name=status]:checked').value, outlets: outletParse(field('outlets').value) };
     ['startDate', 'endDate', 'claimEnd', 'whatsapp', 'bottleImage', 'capImage'].forEach((k) => { c[k] = field(k).value.trim(); });
-    ['prize', 'product', 'intro', 'retailer'].forEach((k) => { c[k] = { en: field(`${k}.en`).value, ms: field(`${k}.ms`).value }; });
+    ['prize', 'product', 'intro'].forEach((k) => { c[k] = { en: field(`${k}.en`).value, ms: field(`${k}.ms`).value }; });
     ['bring', 'terms'].forEach((k) => { c[k] = { en: lines(field(`${k}.en`).value), ms: lines(field(`${k}.ms`).value) }; });
     c.faq = { en: faqParse(field('faq.en').value), ms: faqParse(field('faq.ms').value) };
     return c;
@@ -75,9 +75,9 @@
   function showStats(stats) {
     const days = Object.keys(stats).sort().reverse();
     const sum = (k) => days.reduce((n, d) => n + (stats[d][k] || 0), 0);
-    const cols = [['qr', 'QR scans'], ['views', 'Page views'], ['directions', 'Directions taps'], ['calls', 'Call taps'], ['whatsapp', 'WhatsApp taps'], ['retailerViews', 'Shop-owner page']];
+    const cols = [['qr', 'QR scans'], ['views', 'Page views'], ['directions', 'Directions taps'], ['calls', 'Call taps'], ['whatsapp', 'WhatsApp taps']];
     if (!days.length) { $('#stats').innerHTML = '<p class="text-slate-500">No visits yet. Counts appear here once people open the page.</p>'; return; }
-    $('#stats').innerHTML = `<div class="grid grid-cols-3 sm:grid-cols-6 gap-3">${cols.map(([k, n]) => `<div class="rounded-xl bg-slate-50 p-3"><div class="text-2xl font-display font-extrabold text-navy-950">${sum(k)}</div><div class="text-xs text-slate-500">${n}</div></div>`).join('')}</div>
+    $('#stats').innerHTML = `<div class="grid grid-cols-3 sm:grid-cols-5 gap-3">${cols.map(([k, n]) => `<div class="rounded-xl bg-slate-50 p-3"><div class="text-2xl font-display font-extrabold text-navy-950">${sum(k)}</div><div class="text-xs text-slate-500">${n}</div></div>`).join('')}</div>
       <details class="mt-4"><summary class="cursor-pointer font-semibold">By day</summary><div class="overflow-x-auto"><table class="mt-2 w-full text-left"><thead><tr><th class="py-1 pr-4">Day</th>${cols.map(([, n]) => `<th class="py-1 pr-4">${n}</th>`).join('')}</tr></thead>
       <tbody>${days.slice(0, 60).map((d) => `<tr class="border-t border-slate-100"><td class="py-1 pr-4">${esc(d)}</td>${cols.map(([k]) => `<td class="py-1 pr-4">${stats[d][k] || 0}</td>`).join('')}</tr>`).join('')}</tbody></table></div></details>`;
   }
