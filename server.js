@@ -3,6 +3,7 @@
 // - Serves the site with clean addresses (/products, /partners, /events/<post>).
 // - Sends the contact, partner, newsletter and notify forms by email (POST /api/contact).
 // - Runs a password-protected admin at /admin for Events & News posts and photos.
+// - Serves the bottle-cap promo at claim.bigpower.asia (claim.js), edited at /admin/claim.html.
 //
 // Posts and uploaded photos live in DATA_DIR (default: ./data, kept out of git),
 // so pulling new code never touches them.
@@ -195,7 +196,7 @@ function limiter(max, windowMs) {
 const mailReady = !!(env.SMTP_HOST && env.SMTP_USER && env.SMTP_PASS);
 const smtpOpts = { host: env.SMTP_HOST, port: Number(env.SMTP_PORT || 465), user: env.SMTP_USER, pass: env.SMTP_PASS };
 
-const FORM_LABELS = { contact: 'Contact', partner: 'Partner enquiry', newsletter: 'Newsletter', notify: 'Store launch' };
+const FORM_LABELS = { contact: 'Contact', partner: 'Partner enquiry', newsletter: 'Newsletter', notify: 'Store launch', claim: 'Cap promo' };
 const isEmail = (v) => /^[^\s@<>()",;:]+@[^\s@<>()",;:]+\.[a-z]{2,}$/i.test(v);
 
 app.post('/api/contact', limiter(6, 10 * 60 * 1000), express.json({ limit: '20kb' }), async (req, res) => {
@@ -341,6 +342,9 @@ adminApi.post('/upload', upload.fields([{ name: 'photos', maxCount: 20 }, { name
   if (!urls.length) return res.status(400).json({ error: 'Please choose JPG, PNG or WebP photos.' });
   res.json({ urls });
 });
+
+// Bottle-cap promo: claim.bigpower.asia (see claim.js).
+require('./claim')(app, { DATA_DIR, SITE_URL, company: SITE.company, requireAdmin, limiter });
 
 app.use('/api/admin', adminApi);
 app.use('/api', (req, res) => res.status(404).json({ error: 'Not found' }));
