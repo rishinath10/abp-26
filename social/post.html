@@ -101,7 +101,8 @@
     const spots = [[120,180,60],[930,240,90],[980,1250,70],[160,1280,110],[520,160,40],[60,620,50],[1010,680,45],[420,1310,35]];
     BG.burst = BG.burst.replace('RAYS', rays).replace('BOKEH', spots.map((b) => `<circle cx="${b[0]}" cy="${b[1]}" r="${b[2]}"/>`).join(''));
   })();
-  document.getElementById('bg').innerHTML = BG[P.bg || 'panes'];
+  document.getElementById('bg').innerHTML = BG[P.bg] || `<img src="${P.bg}" alt="" style="position:absolute;inset:0;width:1080px;height:1350px;object-fit:cover">`;
+  if (P.bg && !BG[P.bg]) document.querySelector('.glow').remove();
   document.documentElement.style.setProperty('--accent', P.accent || '#ffd100');
   document.getElementById('logo').src = P.logo;
   document.getElementById('can').src = P.can;
