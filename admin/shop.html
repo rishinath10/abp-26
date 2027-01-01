@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Shop &amp; orders admin | Asia Big Power</title>
+  <link rel="icon" type="image/png" href="/images/favicon.png" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = { theme: { extend: {
+      colors: { navy: { 800: '#16244A', 900: '#0E1A3A', 950: '#0A1230' }, gold: { 300: '#FFE08A', 400: '#FFD24D', 500: '#F5B800', 700: '#8F6B00' } },
+      fontFamily: { display: ['Outfit', 'sans-serif'], sans: ['"Plus Jakarta Sans"', 'sans-serif'] },
+    } } };
+  </script>
+  <style>
+    .field { display:block; width:100%; border:1px solid #cbd5e1; border-radius:.75rem; padding:.65rem .85rem; background:#fff; font-size:.95rem; }
+    .field:focus { outline:2px solid #F5B800; outline-offset:1px; border-color:#F5B800; }
+    .label { display:block; font-weight:700; font-size:.85rem; color:#0A1230; margin-bottom:.35rem; }
+    .hint { font-size:.8rem; color:#64748b; margin-top:.3rem; }
+    .btn { display:inline-flex; align-items:center; gap:.4rem; padding:.6rem 1.1rem; border-radius:999px; font-weight:700; font-size:.875rem; min-height:44px; }
+    .btn-primary { background:#0A1230; color:#FFD24D; } .btn-primary:hover { background:#16244A; }
+    .btn-ghost { background:#fff; border:1px solid #cbd5e1; color:#0A1230; } .btn-ghost:hover { border-color:#F5B800; }
+    .btn-danger { background:#fff; border:1px solid #fecaca; color:#b91c1c; } .btn-danger:hover { background:#fef2f2; }
+    table.prices input.field { padding:.45rem .55rem; min-width:80px; }
+    .chk { width:20px; height:20px; accent-color:#0A1230; }
+    .btn:disabled { opacity:.5; cursor:not-allowed; }
+  </style>
+</head>
+<body class="bg-slate-100 font-sans text-slate-800 min-h-screen">
+  <header class="bg-navy-950 text-white">
+    <div class="max-w-6xl mx-auto px-5 h-16 flex items-center justify-between gap-3">
+      <a href="/admin/" class="flex items-center gap-3"><img src="/images/logo.webp" alt="Big Power" class="h-7 w-auto" /><span class="font-display font-bold text-gold-400">Shop &amp; orders</span></a>
+      <div class="flex items-center gap-1 text-sm">
+        <a href="/admin/" class="text-slate-300 hover:text-white px-3 min-h-[44px] inline-flex items-center">Posts</a>
+        <a href="/products" target="_blank" rel="noopener" class="text-slate-300 hover:text-white px-3 min-h-[44px] inline-flex items-center">View shop ↗</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-5 py-8">
+    <div id="toast" role="status" aria-live="polite" class="hidden mb-5 rounded-xl px-4 py-3 font-semibold"></div>
+    <p id="need-login" class="hidden bg-white rounded-2xl border border-slate-200 p-6">Please <a href="/admin/" class="font-bold underline">log in</a> first, then come back to this page.</p>
+
+    <div id="app" class="hidden space-y-6">
+      <nav class="flex gap-2" role="tablist">
+        <button type="button" class="btn btn-primary" data-tab="orders" role="tab">Orders <span id="new-count" class="rounded-full bg-red-600 text-white text-xs px-2 py-0.5 hidden"></span></button>
+        <button type="button" class="btn btn-ghost" data-tab="settings" role="tab">Shop settings</button>
+      </nav>
+
+      <!-- Orders -->
+      <section id="tab-orders" class="space-y-4">
+        <div class="flex items-end justify-between gap-4 flex-wrap">
+          <div><h1 class="font-display font-extrabold text-3xl text-navy-950">Orders</h1>
+            <p class="text-sm text-slate-500 mt-1">Every order sent from the website checkout. The customer also sends it to you on WhatsApp.</p></div>
+          <div class="flex gap-2 items-center">
+            <label class="sr-only" for="filter">Show</label>
+            <select id="filter" class="field !w-auto"><option value="">All orders</option></select>
+            <button type="button" class="btn btn-ghost" id="reload">Refresh</button>
+          </div>
+        </div>
+        <div id="orders" class="space-y-3"></div>
+      </section>
+
+      <!-- Settings -->
+      <form id="tab-settings" class="hidden space-y-6" novalidate>
+        <div class="flex items-end justify-between gap-4 flex-wrap">
+          <div><h1 class="font-display font-extrabold text-3xl text-navy-950">Shop settings</h1>
+            <p class="text-sm text-slate-500 mt-1">Changes show on the website as soon as you save.</p></div>
+          <button type="submit" class="btn btn-primary">Save changes</button>
+        </div>
+
+        <div id="placeholder-warn" class="hidden rounded-2xl border border-amber-300 bg-amber-50 p-4 text-amber-900 text-sm font-semibold">Prices are still placeholders. Enter your real prices below, then tick “Prices are confirmed”.</div>
+        <div id="wa-warn" class="hidden rounded-2xl border border-red-300 bg-red-50 p-4 text-red-900 text-sm font-semibold">Ordering is closed until you add the WhatsApp number that receives orders.</div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-6 grid sm:grid-cols-2 gap-5">
+          <div>
+            <label class="label" for="whatsapp">WhatsApp number for orders</label>
+            <input id="whatsapp" class="field" inputmode="tel" placeholder="60123456789" />
+            <p class="hint">With country code, e.g. 60123456789 (a number starting with 0 is changed to 60). Leave empty to close ordering.</p>
+          </div>
+          <div>
+            <label class="label" for="orderNote">Note under the order button</label>
+            <textarea id="orderNote" class="field" rows="3" maxlength="300"></textarea>
+          </div>
+          <div class="grid grid-cols-2 gap-4">
+            <div><label class="label" for="cartonSize">Cans per carton</label><input id="cartonSize" class="field" type="number" min="1" max="200" /></div>
+            <div><label class="label" for="wholesaleMin">Wholesale minimum (cartons)</label><input id="wholesaleMin" class="field" type="number" min="1" /></div>
+          </div>
+          <div class="space-y-3">
+            <label class="flex items-center gap-3 font-semibold"><input type="checkbox" id="showPrices" class="chk" /> Show prices on the website</label>
+            <p class="hint -mt-2">Untick to hide all prices: customers then ask for a quote on WhatsApp.</p>
+            <label class="flex items-center gap-3 font-semibold"><input type="checkbox" id="pricesConfirmed" class="chk" /> Prices are confirmed</label>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-6">
+          <h2 class="font-display font-bold text-lg text-navy-950">Prices and stock (RM)</h2>
+          <p class="hint">Leave a price empty to stop selling that pack. “Online” off hides the drink from the online shop; “In stock” off shows it as sold out.</p>
+          <div class="overflow-x-auto mt-4">
+            <table class="prices w-full text-sm">
+              <thead><tr class="text-left text-slate-500"><th class="py-2 pr-3">Drink</th><th class="px-2">Online</th><th class="px-2">In stock</th><th class="px-2">Single can</th><th class="px-2">Carton</th><th class="px-2">Wholesale carton</th></tr></thead>
+              <tbody id="price-rows"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-6">
+          <div class="flex items-center justify-between gap-3 flex-wrap">
+            <div><h2 class="font-display font-bold text-lg text-navy-950">Delivery and pickup</h2>
+              <p class="hint">Fee applies to retail orders. Wholesale delivery is always quoted on WhatsApp.</p></div>
+            <button type="button" class="btn btn-ghost" id="add-delivery">+ Add option</button>
+          </div>
+          <div id="delivery" class="mt-4 space-y-4"></div>
+        </div>
+
+        <div class="flex justify-end"><button type="submit" class="btn btn-primary">Save changes</button></div>
+      </form>
+    </div>
+  </main>
+  <script src="/admin/shop.js"></script>
+</body>
+</html>

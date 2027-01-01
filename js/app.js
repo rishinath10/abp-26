@@ -1,7 +1,7 @@
-// Asia Big Power — single-page site with clean URLs (/products, /events, /product/big-power, ...), served by server.js.
-// The same page-building code runs on the server (window.__SSR), so search engines and AI crawlers
-// get each page's full text without running JavaScript. Keep the page functions free of browser APIs.
-// The server runs this file on Node.js 10: no optional chaining (?.) or ?? here.
+// Asia Big Power: single-page site with clean URLs (/products, /product/big-power, /checkout, ...), served by server.js.
+// The same page-building code runs on the server (window.__SSR), so search engines get each page's full text
+// without running JavaScript. Keep the page functions free of browser APIs.
+// The server runs this file on Node.js 10: no optional chaining (?.), no ??, no Object.fromEntries in page code.
 (function () {
   const S = window.SITE;
   const C = S.company;
@@ -10,55 +10,85 @@
 
   const cat = (id) => S.categories.find((c) => c.id === id);
   const brand = (id) => S.brands.find((b) => b.id === id);
-  const esc = (s) => String(s).replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+  const prod = (slug) => S.products.find((p) => p.slug === slug);
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+  const rm = (n) => `RM ${Number(n).toFixed(2)}`;
+  const plural = (n, one, many) => `${n} ${n === 1 ? one : (many || one + 's')}`;
 
-  // ---------- Crisp inline SVG icons ----------
+  // ---------- Icons ----------
   const ICONS = {
-    trophy: '<path stroke-linecap="round" stroke-linejoin="round" d="M8 21h8m-4-4v4m-5-9a5 5 0 0 0 10 0V5H7v7Zm-2-6H3.5a1.5 1.5 0 0 0-1.5 1.5v1A3.5 3.5 0 0 0 5.5 12H7m10-6h1.5A1.5 1.5 0 0 1 20 7.5v1A3.5 3.5 0 0 1 16.5 12H15"/>',
-    pin: '<path stroke-linecap="round" stroke-linejoin="round" d="M12 21s-6-5.33-6-10a6 6 0 1 1 12 0c0 4.67-6 10-6 10Zm0-7a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"/>',
-    phone: '<path stroke-linecap="round" stroke-linejoin="round" d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92Z"/>',
-    mail: '<path stroke-linecap="round" stroke-linejoin="round" d="M4 4h16c1.1 0 2 .9 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6c0-1.1.9-2 2-2Zm18 2-10 7L2 6"/>',
-    bag: '<path stroke-linecap="round" stroke-linejoin="round" d="M6 7h12l1 13H5L6 7Zm3 0V5a3 3 0 0 1 6 0v2"/>',
-    calendar: '<path stroke-linecap="round" stroke-linejoin="round" d="M8 2v4m8-4v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z"/>',
-    camera: '<path stroke-linecap="round" stroke-linejoin="round" d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2v11Zm-11-3a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z"/>',
-    plus: '<path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14m-7-7h14"/>',
-    search: '<path stroke-linecap="round" stroke-linejoin="round" d="m21 21-4.35-4.35M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16Z"/>',
-    check: '<path stroke-linecap="round" stroke-linejoin="round" d="M20 6 9 17l-5-5"/>',
-    copy: '<path stroke-linecap="round" stroke-linejoin="round" d="M8 8V5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-3M5 8h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2Z"/>',
-    trash: '<path stroke-linecap="round" stroke-linejoin="round" d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2m3 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6h14Z"/>',
-    close: '<path stroke-linecap="round" stroke-linejoin="round" d="M18 6 6 18M6 6l12 12"/>',
-    chevronLeft: '<path stroke-linecap="round" stroke-linejoin="round" d="m15 18-6-6 6-6"/>',
-    chevronRight: '<path stroke-linecap="round" stroke-linejoin="round" d="m9 18 6-6-6-6"/>',
+    bag: '<path d="M6 7h12l1 13H5L6 7Z"/><path d="M9 7V5a3 3 0 0 1 6 0v2"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>',
+    check: '<path d="M20 6 9 17l-5-5"/>',
+    search: '<path d="m21 21-4.3-4.3M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16Z"/>',
+    pin: '<path d="M12 21s-6-5.3-6-10a6 6 0 1 1 12 0c0 4.7-6 10-6 10Z"/><circle cx="12" cy="11" r="2.5"/>',
+    phone: '<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2Z"/>',
+    mail: '<rect x="2.5" y="4.5" width="19" height="15" rx="2"/><path d="m3 6 9 7 9-7"/>',
+    calendar: '<rect x="3" y="4.5" width="18" height="16.5" rx="2"/><path d="M3 10h18M8 2.5v4M16 2.5v4"/>',
+    truck: '<path d="M2.5 6h11v10h-11zM13.5 9.5h4l3 3.5v3h-7"/><circle cx="6.5" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/>',
+    shield: '<path d="M12 2.5 4 5.5v6c0 5 3.4 8.6 8 10 4.6-1.4 8-5 8-10v-6l-8-3Z"/><path d="m8.5 12 2.5 2.5 4.5-5"/>',
+    arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+    info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
+    store: '<path d="M4 9.5V20h16V9.5M3 4h18l-1.5 5.5a2.5 2.5 0 0 1-5 0 2.5 2.5 0 0 1-5 0 2.5 2.5 0 0 1-5 0L3 4Z"/><path d="M10 20v-5h4v5"/>',
+    trophy: '<path d="M8 21h8M12 17v4M7 4h10v6a5 5 0 0 1-10 0V4ZM7 6H4v1.5A3.5 3.5 0 0 0 7.5 11M17 6h3v1.5a3.5 3.5 0 0 1-3.5 3.5"/>',
+    copy: '<rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/>',
   };
-  const icon = (name, cls = 'w-4 h-4') =>
-    `<svg class="${cls} shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">${ICONS[name] || ''}</svg>`;
+  const WA_PATH = '<path fill="currentColor" stroke="none" d="M17.5 14.4c-.3-.1-1.8-.9-2-1s-.5-.1-.7.1-.8 1-.9 1.2-.3.2-.6.1a8.2 8.2 0 0 1-2.4-1.5 9 9 0 0 1-1.7-2.1c-.2-.3 0-.5.1-.6l.4-.5.3-.5a.6.6 0 0 0 0-.5l-.9-2.2c-.2-.6-.5-.5-.7-.5h-.6a1.1 1.1 0 0 0-.8.4 3.4 3.4 0 0 0-1.1 2.5 5.900 5.900 0 0 0 1.2 3.1 13.4 13.4 0 0 0 5.2 4.6c.7.3 1.3.5 1.7.6a4.2 4.2 0 0 0 1.9.1 3.2 3.2 0 0 0 2.1-1.5 2.6 2.6 0 0 0 .2-1.5c-.1-.1-.3-.2-.6-.3ZM12 21.8a9.9 9.9 0 0 1-5-1.4l-.4-.2-3.7 1 1-3.6-.2-.4A9.8 9.8 0 1 1 12 21.8Zm8.4-18.3A11.8 11.8 0 0 0 1.8 17.7L.1 24l6.4-1.7a11.8 11.8 0 0 0 5.6 1.4A11.8 11.8 0 0 0 20.4 3.5Z"/>';
+  const icon = (name, cls) => `<svg${cls ? ` class="${cls}"` : ''} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${name === 'whatsapp' ? WA_PATH : (ICONS[name] || '')}</svg>`;
 
-  // ---------- Events, exhibitions & blog posts ----------
-  // Posts live in js/data.js (SITE.posts). Dates are ISO strings: '2026-03-14'.
+  // ---------- Colours ----------
+  // Background tint behind each can, picked from the can itself.
+  const TINT = {
+    'big-power': '#ffe45c', 'big-power-coffee': '#e9c9a6', 'big-power-tongkat-ali': '#ffdf5e', 'all-wiins': '#ffd27a',
+    'tiger-power-250': '#b9ecc9', 'tiger-power-315': '#ffe36a', 'big-bee-honey': '#ffe670', 'big-bee-pineapple': '#ffb3ac',
+    'big-bee-aloe-vera': '#d6f08a', 'big-bee-grass-jelly': '#ffd0c2', 'big-bee-birds-nest': '#f2e6d2', 'big-bee-honey-lemon-tea': '#ffcf7f',
+    'spoti-isotonic': '#cfe8ff', 'spoti-mint-lemon': '#b8eed5', 'spoti-vitamin-c-orange': '#ffc978', 'spoti-vitamin-c-lemon': '#ecf58a',
+  };
+  const tint = (p) => TINT[p.slug] || '#fff3b0';
+  const BRAND_STYLE = {
+    'big-power': { bg: '#ffd100', text: '#0d1530', can: 'big-power' },
+    'tiger-power': { bg: '#0f8a4f', text: '#ffffff', can: 'tiger-power-315' },
+    'all-wiins': { bg: '#ff6a13', text: '#ffffff', can: 'all-wiins' },
+    'big-bee': { bg: '#f6a500', text: '#0d1530', can: 'big-bee-honey' },
+    'spoti-boost': { bg: '#1594ff', text: '#ffffff', can: 'spoti-vitamin-c-orange' },
+  };
+  const bstyle = (id) => BRAND_STYLE[id] || BRAND_STYLE['big-power'];
+
+  // ---------- Shop data (prices come from the admin, see shop.js on the server) ----------
+  const SHOP = () => S.shop || { items: [], delivery: [], states: [], showPrices: true, whatsapp: '' };
+  const shopItem = (slug) => SHOP().items.find((x) => x.slug === slug) || null;
+  const packsOf = (slug) => { const it = shopItem(slug); return it ? it.packs : []; };
+  const canBuy = (slug) => { const it = shopItem(slug); return !!(it && it.inStock && it.packs.length); };
+  const unitNote = (k) => (k.units > 1 && k.price !== null ? `${rm(k.price / k.units)} per can` : '');
+  const waLink = (text) => (SHOP().whatsapp ? `https://wa.me/${SHOP().whatsapp}${text ? `?text=${encodeURIComponent(text)}` : ''}` : '');
+  function fromPrice(slug) {
+    const packs = packsOf(slug).filter((k) => !k.wholesale);
+    const k = packs[0] || packsOf(slug)[0];
+    if (!k) return '';
+    if (k.price === null) return '<span class="price">Ask for price<small>Quote on WhatsApp</small></span>';
+    return `<span class="price">${rm(k.price)}<small>${k.units === 1 ? 'per can' : esc(k.label)}</small></span>`;
+  }
+
+  // ---------- Events & news posts (managed in /admin, loaded from /js/posts.js) ----------
   const POST_TYPES = { blog: 'Blog', event: 'Event', exhibition: 'Exhibition' };
-  const parseDate = (iso) => { const [y, m, d] = String(iso).split('-').map(Number); return new Date(y, (m || 1) - 1, d || 1); };
+  const parseDate = (iso) => { const a = String(iso).split('-').map(Number); return new Date(a[0], (a[1] || 1) - 1, a[2] || 1); };
   const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   const fmtDate = (iso) => { const d = parseDate(iso); return `${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`; };
   const fmtRange = (p) => {
     if (!p.endDate || p.endDate === p.date) return fmtDate(p.date);
-    const a = parseDate(p.date), b = parseDate(p.endDate);
-    if (a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth()) {
-      return `${a.getDate()}–${fmtDate(p.endDate)}`;
-    }
+    const a = parseDate(p.date); const b = parseDate(p.endDate);
+    if (a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth()) return `${a.getDate()}–${fmtDate(p.endDate)}`;
     return `${fmtDate(p.date)} – ${fmtDate(p.endDate)}`;
   };
-  const allPosts = () => [...S.posts].sort((x, y) => parseDate(y.date) - parseDate(x.date));
+  const allPosts = () => S.posts.slice().sort((x, y) => parseDate(y.date) - parseDate(x.date));
   const isUpcoming = (p) => (p.type === 'event' || p.type === 'exhibition') && parseDate(p.endDate || p.date) >= new Date(new Date().toDateString());
   const typeLabel = (p) => (isUpcoming(p) ? 'Upcoming ' + POST_TYPES[p.type].toLowerCase() : POST_TYPES[p.type] || 'Blog');
-
-  // Post body: one string per paragraph. '## Heading' makes a subheading,
-  // '![Caption](images/events/photo.webp)' places a photo with a caption.
-  // Post text: blank line between paragraphs, "## " starts a subheading,
-  // a line like ![Caption](/uploads/photo.webp) places a photo.
+  const smUpload = (src) => (/^\/uploads\/.+\.(webp|jpe?g|png)$/i.test(src || '') ? src.replace(/\.(\w+)$/, '-sm.$1') : src);
+  // Post text: blank line between paragraphs, "## " starts a subheading, ![Caption](/uploads/photo.webp) places a photo.
   const renderLine = (line) => {
     const img = /^!\[(.*?)\]\((.+?)\)$/.exec(line.trim());
-    if (img) return `<figure class="my-8"><img src="${esc(img[2])}" alt="${esc(img[1])}" loading="lazy" class="w-full rounded-2xl border border-slate-200" />${img[1] ? `<figcaption class="text-sm text-slate-500 mt-2">${esc(img[1])}</figcaption>` : ''}</figure>`;
-    if (line.startsWith('## ')) return `<h2 class="font-display font-black text-2xl text-navy-950 pt-4">${esc(line.slice(3))}</h2>`;
+    if (img) return `<figure><img src="${esc(img[2])}" alt="${esc(img[1])}" loading="lazy" />${img[1] ? `<figcaption>${esc(img[1])}</figcaption>` : ''}</figure>`;
+    if (line.indexOf('## ') === 0) return `<h2>${esc(line.slice(3))}</h2>`;
     return null;
   };
   const renderBody = (body) => {
@@ -75,1386 +105,401 @@
     }).join('');
   };
 
-  // ---------- Shared building blocks ----------
-  const eyebrow = (text, dark) =>
-    `<span class="text-xs font-extrabold uppercase tracking-[0.22em] ${dark ? 'text-gold-400' : 'text-gold-700'}">${text}</span>`;
+  // ---------- Building blocks ----------
+  const crumbs = (list) => `<nav class="crumbs" aria-label="Breadcrumb">${list.map((c, i) => (i < list.length - 1 ? `<a href="${c[1]}">${esc(c[0])}</a><span aria-hidden="true">/</span>` : `<span aria-current="page">${esc(c[0])}</span>`)).join('')}</nav>`;
 
-  const pageHero = (kicker, title, text, extraHtml = '') => `
-    <section class="bg-navy-glow relative pt-32 pb-16 sm:pb-20 overflow-hidden">
-      <div class="absolute top-10 right-10 w-96 h-96 bg-gold-400/10 rounded-full blur-[120px] animate-pulse-glow pointer-events-none"></div>
-      <div class="max-w-7xl mx-auto px-6 relative flex flex-col lg:flex-row lg:items-end justify-between gap-8">
-        <div>
-          ${eyebrow(kicker, true)}
-          <h1 class="font-display font-black text-4xl sm:text-6xl text-white tracking-tight mt-3 max-w-3xl">${title}</h1>
-          ${text ? `<p class="text-slate-300 text-lg leading-relaxed mt-5 max-w-2xl">${text}</p>` : ''}
-        </div>
-        ${extraHtml ? `<div class="shrink-0">${extraHtml}</div>` : ''}
+  const pageHead = (o) => `
+    <section class="page-head ${o.tone ? `tone-${o.tone}` : ''}">
+      <div class="wrap">
+        ${o.crumbs ? crumbs(o.crumbs) : ''}
+        ${o.kicker ? `<p class="kicker">${o.kicker}</p>` : ''}
+        <h1 class="display h2" style="margin-top:12px">${o.title}</h1>
+        ${o.lead ? `<p class="lead ${o.tone === 'ink' ? 'muted' : ''}">${o.lead}</p>` : ''}
+        ${o.extra || ''}
       </div>
     </section>`;
 
-  const badges = (p, size = 'h-9') => `
-    ${p.halal ? `<img src="images/halal-malaysia.webp" alt="JAKIM Halal" title="JAKIM Halal certified" class="${size} w-auto object-contain" />` : ''}
-    ${p.healthierChoice ? `<img src="images/healthier-choice-malaysia.webp" alt="Healthier Choice" title="Healthier Choice Malaysia" class="${size} w-auto object-contain" />` : ''}`;
-
-  const canHeightCls = (p) => (p.volume === '250ml' ? 'h-[194px]' : p.volume === '300ml' ? 'h-[214px]' : 'h-56');
-  // Smaller cans on phones, where cards sit two to a row.
-  const canHeightSmCls = (p) => (p.volume === '250ml' ? 'h-[136px] sm:h-[194px]' : p.volume === '300ml' ? 'h-[150px] sm:h-[214px]' : 'h-[158px] sm:h-56');
-
   const productCard = (p) => {
-    const c = cat(p.category);
-    const tintMap = {
-      energy: 'radial-gradient(circle at 50% 58%, rgba(249,115,22,0.28), rgba(250,204,21,0.16) 52%, transparent 74%)',
-      honey: 'radial-gradient(circle at 50% 58%, rgba(245,158,11,0.30), rgba(253,224,71,0.16) 52%, transparent 74%)',
-      isotonic: 'radial-gradient(circle at 50% 58%, rgba(14,165,233,0.30), rgba(56,189,248,0.16) 52%, transparent 74%)',
-    };
+    const b = brand(p.brand);
+    const buyable = canBuy(p.slug);
+    const listed = !!shopItem(p.slug);
     return `
-    <a href="/product/${p.slug}" class="lift reveal group bg-white rounded-2xl sm:rounded-3xl p-3 sm:p-5 border border-slate-200 flex flex-col">
-      <div class="glass-product-thumb ${c.id === 'honey' ? 'glass-thumb-honey' : ''} h-44 sm:h-64 rounded-xl sm:rounded-2xl relative overflow-hidden flex items-center justify-center">
-        <div class="absolute inset-0 pointer-events-none" style="background:${tintMap[c.id] || tintMap.energy}"></div>
-        <img src="${p.image}" alt="${esc(p.name)} can" loading="lazy" class="relative z-10 ${canHeightSmCls(p)} w-auto object-contain can-shadow-glass group-hover:scale-110 group-hover:-rotate-3 transition duration-500" />
-        <span class="absolute top-2 right-2 sm:top-3 sm:right-3 z-10 px-2 sm:px-2.5 py-1 rounded-full bg-white/85 text-navy-950 border border-slate-200/90 shadow-sm text-[10px] font-bold uppercase tracking-wider backdrop-blur-md">${p.volume}</span>
+    <article class="pcard" data-search="${esc([p.name, p.type, p.volume, b ? b.name : '', cat(p.category) ? cat(p.category).name : '', p.shortDesc].join(' ').toLowerCase())}">
+      <div class="pcard-media" style="--tint:${tint(p)}">
+        <img src="${p.image}" alt="" loading="lazy" width="341" height="640" />
+        <span class="tag pcard-size">${esc(p.volume)}</span>
+        ${listed && !buyable ? '<span class="tag tag-red pcard-out">Sold out</span>' : ''}
       </div>
-      <div class="pt-3 sm:pt-5 flex-1 flex flex-col">
-        <span class="self-start px-2 sm:px-2.5 py-1 rounded-full ${c.chip} text-[9px] sm:text-[10px] font-bold uppercase tracking-wider">${p.type}</span>
-        <h3 class="font-display font-extrabold text-base sm:text-xl leading-tight text-navy-950 mt-2 sm:mt-3">${esc(p.name)}</h3>
-        <p class="hidden sm:block text-slate-600 text-sm leading-relaxed mt-1.5 flex-1">${esc(p.shortDesc)}</p>
-        <div class="hidden sm:flex mt-4 pt-4 border-t border-slate-100 items-center justify-between">
-          <span class="text-xs font-bold uppercase tracking-wider text-navy-950 group-hover:text-gold-700 transition">View details</span>
-          <span class="w-8 h-8 rounded-full bg-navy-950 text-gold-400 flex items-center justify-center group-hover:bg-gold-400 group-hover:text-navy-950 transition">→</span>
+      <div class="pcard-body">
+        <span class="pcard-brand">${esc(b ? b.name : '')}</span>
+        <h3 class="pcard-name"><a href="/product/${p.slug}">${esc(p.name)}</a></h3>
+        <div class="pcard-foot">
+          ${listed ? fromPrice(p.slug) : '<span class="price">Ask us<small>Not sold online yet</small></span>'}
+          ${buyable ? `<button type="button" class="add-btn" data-add="${p.slug}" aria-label="Add ${esc(p.name)} to cart">${icon('plus')}<span>Add</span></button>` : ''}
         </div>
-      </div>
-    </a>`;
-  };
-
-  const eventCard = (p, featured = false) => {
-    const imgSrc = p.image || 'images/klcc-night.webp';
-    const href = `/events/${esc(p.slug)}`;
-    const mediaBox = `
-      <div class="relative overflow-hidden ${featured ? 'h-64 lg:h-full min-h-[300px]' : 'h-52'} ${p.contain ? 'bg-navy-glow' : 'bg-slate-100'} rounded-2xl">
-        <img src="${esc(smUpload(imgSrc))}" alt="" loading="lazy" class="w-full h-full ${p.contain ? 'object-contain p-5 can-shadow' : 'object-cover'} group-hover:scale-105 transition duration-700" />
-        <span class="absolute top-3 left-3 px-3 py-1 rounded-full bg-navy-950/85 text-gold-400 text-xs font-bold backdrop-blur-md">${typeLabel(p)}</span>
-      </div>`;
-    const metaRow = `
-      <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-slate-500">
-        <span class="inline-flex items-center gap-1.5">${icon('calendar', 'w-4 h-4 text-gold-700')} ${fmtRange(p)}</span>
-        ${p.location ? `<span class="inline-flex items-center gap-1.5">${icon('pin', 'w-4 h-4 text-gold-700')} ${esc(p.location)}</span>` : ''}
-      </div>`;
-
-    if (featured) {
-      return `
-      <article class="reveal group bg-white rounded-3xl p-5 sm:p-6 border border-slate-200 grid lg:grid-cols-12 gap-6 lg:gap-10">
-        <a href="${href}" class="lg:col-span-7 block" tabindex="-1" aria-hidden="true">${mediaBox}</a>
-        <div class="lg:col-span-5 flex flex-col justify-center gap-4 py-2">
-          ${metaRow}
-          <h2 class="font-display font-black text-2xl sm:text-4xl text-navy-950 leading-tight"><a href="${href}" class="hover:text-gold-700 transition">${esc(p.title)}</a></h2>
-          <p class="text-slate-600 sm:text-lg leading-relaxed">${esc(p.excerpt)}</p>
-          <a href="${href}" class="self-start mt-2 px-6 py-3 rounded-full bg-navy-950 hover:bg-navy-800 text-gold-400 font-display font-bold text-sm transition">Read more</a>
-        </div>
-      </article>`;
-    }
-
-    return `
-    <article class="reveal group bg-white rounded-3xl p-5 border border-slate-200 flex flex-col">
-      <a href="${href}" class="block" tabindex="-1" aria-hidden="true">${mediaBox}</a>
-      <div class="pt-5 flex-1 flex flex-col gap-2.5">
-        ${metaRow}
-        <h3 class="font-display font-extrabold text-xl text-navy-950 leading-snug"><a href="${href}" class="hover:text-gold-700 transition">${esc(p.title)}</a></h3>
-        <p class="text-slate-600 leading-relaxed">${esc(p.excerpt)}</p>
       </div>
     </article>`;
   };
 
-  const faqList = (dark, list) => `
-    <div class="space-y-3">
-      ${(list || S.faqs).map((f) => `
-        <details class="reveal group rounded-2xl ${dark ? 'bg-white/5 border border-white/10' : 'bg-white border border-slate-200'} p-5">
-          <summary class="flex items-center justify-between gap-4 font-display font-bold min-h-[36px] ${dark ? 'text-white' : 'text-navy-950'}">
-            <span>${f.q}</span>
-            <span class="faq-icon shrink-0 w-7 h-7 rounded-full bg-gold-400 text-navy-950 flex items-center justify-center text-lg leading-none transition">+</span>
-          </summary>
-          <p class="${dark ? 'text-slate-300' : 'text-slate-600'} text-sm leading-relaxed mt-3">${f.a}</p>
-        </details>`).join('')}
+  const rangeTiles = () => {
+    const cans = { energy: ['tiger-power-315', 'big-power', 'all-wiins'], honey: ['big-bee-pineapple', 'big-bee-honey', 'big-bee-aloe-vera'], isotonic: ['spoti-isotonic', 'spoti-vitamin-c-orange', 'spoti-vitamin-c-lemon'] };
+    const short = { energy: 'Energy', honey: 'Honey', isotonic: 'Isotonic & vitamin' };
+    return `<div class="ranges">${S.categories.map((c) => `
+      <a href="/products/${c.id}" class="range range-${c.id}">
+        <h3 class="display">${short[c.id] || esc(c.name)}</h3>
+        <p>${esc(c.blurb)}</p>
+        <span class="range-go">${plural(S.products.filter((p) => p.category === c.id).length, 'drink')} ${icon('arrow')}</span>
+        <span class="range-cans" aria-hidden="true">${(cans[c.id] || []).map((s) => { const p = prod(s); return p ? `<img src="${p.image}" alt="" loading="lazy" width="341" height="640" />` : ''; }).join('')}</span>
+      </a>`).join('')}</div>`;
+  };
+
+  const brandCards = () => `<div class="brands">${S.brands.map((b) => {
+    const st = bstyle(b.id); const can = prod(st.can);
+    return `
+      <a href="/products/brand/${b.id}" class="brand-card" style="--bc:${st.bg};--bt:${st.text}">
+        <img class="b-logo" src="${b.logo}" alt="" loading="lazy" />
+        <span class="b-name">${esc(b.name)}</span>
+        <span class="b-count">${plural(S.products.filter((p) => p.brand === b.id).length, 'drink')}</span>
+        ${can ? `<img class="b-can" src="${can.image}" alt="" loading="lazy" width="341" height="640" />` : ''}
+      </a>`;
+  }).join('')}</div>`;
+
+  const howToOrder = () => `
+    <section class="section dark">
+      <div class="wrap">
+        <div class="head-row">
+          <div><p class="kicker" style="color:var(--yellow)">How ordering works</p><h2 class="display h2" style="margin-top:12px">Order in 3 steps.</h2></div>
+          <p class="lead muted" style="max-width:440px">No account, no payment on the website. You send your order on WhatsApp and we reply to confirm.</p>
+        </div>
+        <ol class="steps">
+          <li class="step"><span class="num">1</span><h3>Fill your cart</h3><p>Pick your drinks by the can, by the carton or at wholesale prices for shops.</p></li>
+          <li class="step"><span class="num">2</span><h3>Send on WhatsApp</h3><p>Add your delivery details. Your order summary opens in WhatsApp, ready to send.</p></li>
+          <li class="step"><span class="num">3</span><h3>We confirm &amp; deliver</h3><p>We confirm stock and payment (bank transfer or DuitNow), then deliver or get it ready for pickup.</p></li>
+        </ol>
+      </div>
+    </section>`;
+
+  const canRow = (slugs) => slugs.map((s) => { const p = prod(s); return p ? `<img src="${p.image}" alt="" loading="lazy" width="341" height="640" />` : ''; }).join('');
+
+  const wholesaleBand = () => `
+    <div class="band band-red">
+      <div>
+        <p class="kicker" style="color:var(--yellow)">For shops &amp; distributors</p>
+        <h2 class="display h2" style="margin-top:12px">Wholesale prices by the carton.</h2>
+        <ul class="ticks">
+          <li>${icon('check')} Wholesale carton prices from ${plural(SHOP().wholesaleMin || 10, 'carton')} per drink</li>
+          <li>${icon('check')} Five brands across energy, honey and isotonic from one supplier</li>
+          <li>${icon('check')} JAKIM Halal on every drink. Distributor and export enquiries welcome</li>
+        </ul>
+        <div class="hero-ctas">
+          <a href="/products" class="btn btn-yellow">Order wholesale</a>
+          <a href="/partners" class="btn btn-line">Become a distributor</a>
+        </div>
+      </div>
+      <div class="band-cans" aria-hidden="true">${canRow(['big-bee-honey', 'tiger-power-315', 'spoti-vitamin-c-orange'])}</div>
     </div>`;
+
+  const qualityCards = () => `
+    <div class="quality">
+      <div class="q-card"><span class="q-ico"><img src="images/halal-malaysia.webp" alt="" loading="lazy" /></span><h3>JAKIM Halal</h3><p>Every drink is made in our JAKIM Halal certified facility (MS 1500).</p></div>
+      <div class="q-card"><span class="q-ico"><img src="images/healthier-choice-malaysia.webp" alt="" loading="lazy" /></span><h3>Healthier Choice</h3><p>${S.products.filter((p) => p.healthierChoice).length} drinks carry the Healthier Choice logo from the Ministry of Health Malaysia.</p></div>
+      <div class="q-card"><span class="q-ico">${icon('shield')}</span><h3>GMP &amp; HACCP</h3><p>Made to Good Manufacturing Practice and HACCP food safety standards.</p></div>
+      <div class="q-card"><span class="q-ico">${icon('trophy')}</span><h3>Award winning</h3><p>${esc(S.awards[0].title)}: ${esc(S.awards[0].text)}</p></div>
+    </div>`;
+
+  const postCard = (p) => {
+    const src = p.image || 'images/klcc-night.webp';
+    return `
+    <article class="post-card">
+      <div class="pc-img ${p.contain ? 'contain' : ''}"><img src="${esc(smUpload(src))}" alt="" loading="lazy" /><span class="tag tag-ink">${typeLabel(p)}</span></div>
+      <div class="pc-body">
+        <div class="meta"><span>${icon('calendar')} ${fmtRange(p)}</span>${p.location ? `<span>${icon('pin')} ${esc(p.location)}</span>` : ''}</div>
+        <h3><a href="/events/${esc(p.slug)}">${esc(p.title)}</a></h3>
+        ${p.excerpt ? `<p>${esc(p.excerpt)}</p>` : ''}
+      </div>
+    </article>`;
+  };
+
+  const faqList = (list) => `<div class="faq">${list.map((f) => `<details><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join('')}</div>`;
 
   const ctaBand = () => `
-    <section class="bg-gold-400 text-navy-950">
-      <div class="max-w-7xl mx-auto px-6 py-14 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-        <div>
-          <h2 class="font-display font-black text-3xl sm:text-4xl tracking-tight">Become a distribution partner.</h2>
-          <p class="mt-2 text-navy-900/80 max-w-xl">Retail, wholesale or export: talk to our sales team in Seri Kembangan.</p>
+    <section class="section-sm">
+      <div class="wrap">
+        <div class="band band-yellow">
+          <div>
+            <h2 class="display h2">Thirsty? Order now.</h2>
+            <p class="lead" style="margin-top:12px">Add your drinks to the cart and send the order on WhatsApp. Delivery in the Klang Valley, courier across Malaysia, or pickup in Seri Kembangan.</p>
+            <div class="hero-ctas"><a href="/products" class="btn btn-ink">Shop drinks</a><a href="/contact" class="btn btn-line">Contact us</a></div>
+          </div>
+          <div class="band-cans" aria-hidden="true">${canRow(['big-power-coffee', 'big-power', 'all-wiins'])}</div>
         </div>
-        <a href="/partners" data-magnetic class="px-7 py-4 rounded-full bg-navy-950 hover:bg-navy-800 text-gold-400 font-display font-bold text-sm shadow-xl transition hover:-translate-y-0.5">Partner with us</a>
       </div>
     </section>`;
-
-  const newsletterBanner = () => `
-    <div class="reveal rounded-3xl bg-navy-950 border border-gold-400/25 p-8 sm:p-10 text-white relative overflow-hidden">
-      <div class="absolute -top-16 -right-16 w-56 h-56 bg-gold-400/15 rounded-full blur-3xl pointer-events-none"></div>
-      <div class="grid lg:grid-cols-12 gap-6 items-center relative">
-        <div class="lg:col-span-7 space-y-2">
-          <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-gold-400/15 border border-gold-400/35 text-gold-300 text-xs font-bold uppercase tracking-wider">Newsletter</span>
-          <h3 class="font-display font-extrabold text-2xl sm:text-3xl">Get event recaps &amp; new flavour drops.</h3>
-          <p class="text-slate-300 text-sm leading-relaxed">Subscribe for updates on sponsorships, community activations, and upcoming beverage releases across Malaysia.</p>
-        </div>
-        <div class="lg:col-span-5">
-          <form data-form="newsletter" class="flex flex-col sm:flex-row gap-2.5">
-            <input name="email" type="email" autocomplete="email" required placeholder="Enter your email" class="flex-1 min-h-[46px] px-4 py-3 rounded-full bg-white/10 border border-white/15 text-white placeholder-slate-400 text-sm focus:outline-none focus:border-gold-400" />
-            <button type="submit" class="min-h-[46px] px-6 py-3 rounded-full bg-gold-400 hover:bg-gold-300 text-navy-950 font-display font-bold text-xs uppercase tracking-wider transition shrink-0">Subscribe</button>
-          </form>
-          <p class="form-feedback hidden mt-2.5 text-xs text-gold-300 font-medium"></p>
-        </div>
-      </div>
-    </div>`;
 
   // ---------- Pages ----------
-  // Five brands, one per screen of scrolling. The section pins while the brands change.
-  const REEL = {
-    'big-power': { lead: 'big-power', accent: '#FACC15' },
-    'all-wiins': { lead: 'all-wiins', accent: '#FB923C' },
-    'tiger-power': { lead: 'tiger-power-315', accent: '#F59E0B' },
-    'big-bee': { lead: 'big-bee-honey', accent: '#FCD34D' },
-    'spoti-boost': { lead: 'spoti-vitamin-c-orange', accent: '#38BDF8' },
-  };
-  function brandReel() {
-    const list = S.brands.map((b) => {
-      const r = REEL[b.id] || {};
-      const lead = S.products.find((p) => p.slug === r.lead) || S.products.find((p) => p.brand === b.id);
-      return { b, lead, accent: r.accent || '#FACC15', count: S.products.filter((p) => p.brand === b.id).length };
-    });
-    const n = String(list.length).padStart(2, '0');
-    return `
-    <section id="brand-reel" class="brand-reel bg-navy-950 text-white" style="--count:${list.length}" aria-label="Our brands">
-      <div class="brand-reel-pin">
-        ${list.map(({ b }, i) => `<img src="images/brands/scenes/${b.id}.webp" alt="" aria-hidden="true" loading="lazy" class="br-bg ${i === 0 ? 'is-active' : ''}" data-i="${i}" />`).join('')}
-        <div class="br-shade" aria-hidden="true"></div>
-        <div class="fizz-layer z-[1]" data-fizz="reel" aria-hidden="true"></div>
-        <div class="br-inner max-w-7xl mx-auto px-6">
-          <div class="br-copy">
-            <div class="flex items-center gap-4">
-              ${eyebrow('Our Household Names', true)}
-              <span class="h-px flex-1 max-w-[120px] bg-white/20"></span>
-            </div>
-            <h2 data-split class="font-display font-black text-2xl sm:text-3xl tracking-tight text-white/90 mt-3">Five brands. One standard.</h2>
-            <div class="br-texts">
-              ${list.map(({ b, accent, count }, i) => `
-              <article class="br-text ${i === 0 ? 'is-active' : ''}" data-i="${i}" style="--accent:${accent}">
-                <p class="br-num font-display font-bold"><span>${String(i + 1).padStart(2, '0')}</span> / ${n}</p>
-                <h3 class="br-name font-display font-black">${esc(b.name)}</h3>
-                <p class="br-blurb">${esc(b.blurb)}</p>
-                <a href="/products/brand/${b.id}" data-magnetic class="br-link">Explore ${count} ${count === 1 ? 'drink' : 'drinks'} <span aria-hidden="true">→</span></a>
-              </article>`).join('')}
-            </div>
-            <div class="br-dots" aria-hidden="true">${list.map((x, i) => `<span class="${i === 0 ? 'is-active' : ''}" style="--accent:${x.accent}"></span>`).join('')}</div>
-          </div>
-          <div class="br-cans" aria-hidden="true">
-            ${list.map(({ lead, accent }, i) => (lead ? `<div class="br-can ${i === 0 ? 'is-active' : ''}" data-i="${i}" style="--accent:${accent}"><span class="br-glow"></span><img src="${splashSmSrc(lead)}" ${canDims(lead)} alt="" loading="lazy" /></div>` : '')).join('')}
-          </div>
-        </div>
-        <div class="br-progress" aria-hidden="true"><span></span></div>
-      </div>
-    </section>`;
-  }
-
   function home() {
-    const featured = S.products.filter((p) => p.featured);
-    const latestEvents = allPosts().slice(0, 3);
-    const heroItems = [
-      { slug: 'big-power', name: 'Big Power', shortName: 'Big Power', subtitle: 'Energy · 300ml', cat: 'energy', image: 'images/hero/hero-splash-big-power.webp', label3d: 'images/cans3d/big-power-label', thumb: 'images/hero/thumb-big-power.webp', accent: '#FF7A1A', glow: 'rgba(255, 138, 28, 0.38)' },
-      { slug: 'big-bee-honey', name: 'Big Bee', shortName: 'Big Bee', subtitle: 'Sparkling Honey · 325ml', cat: 'honey', image: 'images/hero/hero-splash-big-bee.webp', thumb: 'images/hero/thumb-big-bee.webp', accent: '#FBBF24', glow: 'rgba(251, 191, 36, 0.36)' },
-      { slug: 'spoti-vitamin-c-orange', name: 'Spoti Boost', shortName: 'Spoti Vit C', subtitle: 'Vitamin C · 325ml', cat: 'isotonic', image: 'images/hero/hero-splash-spoti-orange.webp', thumb: 'images/hero/thumb-spoti-orange.webp', accent: '#38BDF8', glow: 'rgba(56, 189, 248, 0.38)' },
-      { slug: 'tiger-power-315', name: 'Tiger Power', shortName: 'Tiger Power', subtitle: 'Energy · 315ml', cat: 'energy', image: 'images/hero/hero-splash-tiger.webp', thumb: 'images/hero/thumb-tiger.webp', accent: '#F59E0B', glow: 'rgba(245, 158, 11, 0.38)' },
-    ];
-    const marquee = ['Big Power Energy', 'Tiger Power', 'All Wiins', 'Big Bee Honey Drinks', 'Spoti Boost Isotonic', 'JAKIM Halal Certified', 'Healthier Choice', 'Crafted in Malaysia since 2016'];
-
+    const best = ['big-power', 'tiger-power-315', 'all-wiins', 'big-bee-honey', 'spoti-vitamin-c-orange', 'big-power-coffee', 'big-bee-pineapple', 'spoti-isotonic'].map(prod).filter(Boolean);
+    const posts = allPosts().slice(0, 3);
     return `
-    <section id="hero" class="bg-navy-glow relative min-h-screen flex items-center pt-24 pb-16 overflow-hidden">
-      <img src="images/hero/cinematic-arena.webp" alt="" aria-hidden="true" fetchpriority="high" class="brand-scene-img absolute inset-0 w-full h-full object-cover opacity-90 pointer-events-none select-none" />
-      <div class="absolute inset-0 bg-gradient-to-r from-[#030816]/92 via-[#040e27]/72 to-[#030816]/25 pointer-events-none" aria-hidden="true"></div>
-      <div class="fizz-layer z-10" data-fizz="hero" aria-hidden="true"></div>
-      <div class="absolute top-20 left-10 w-80 h-80 bg-blue-600/20 rounded-full blur-[110px] animate-pulse-glow pointer-events-none"></div>
-
-      <div class="max-w-7xl mx-auto px-6 grid lg:grid-cols-12 gap-8 lg:gap-10 items-center relative z-20 w-full">
-        <div class="lg:col-span-6 space-y-6 sm:space-y-7 relative z-30">
-          <div class="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-white/5 border border-gold-400/30 backdrop-blur-md">
-            <span class="w-2 h-2 rounded-full bg-gold-400 animate-ping"></span>
-            <span class="text-xs font-semibold tracking-widest uppercase text-gold-300">Malaysian Beverage Manufacturer · Since 2016</span>
-          </div>
-          <h1 class="font-display font-black text-5xl sm:text-6xl lg:text-7xl leading-[1.03] tracking-tight text-white">
-            <span class="line-mask"><span class="line-inner">Quality Is Our</span></span>
-            <span class="line-mask"><span class="line-inner" style="--d:.12s"><span class="text-transparent bg-clip-text bg-gradient-to-r from-gold-300 via-gold-400 to-amber-500">Top Priority.</span></span></span>
-          </h1>
-          <p class="text-slate-300 text-lg sm:text-xl leading-relaxed max-w-xl">
-            Asia Big Power Sdn Bhd makes energy, honey, isotonic and vitamin drinks — committed to quality, innovation and consistent excellence across local and regional markets.
-          </p>
-          <div class="flex flex-wrap items-center gap-4 pt-1">
-            <a href="/products" data-magnetic class="px-7 py-4 rounded-full bg-gold-400 hover:bg-gold-300 text-navy-950 font-display font-bold text-sm uppercase tracking-wider shadow-xl shadow-gold-400/25 transition hover:-translate-y-0.5">Explore Our Drinks</a>
-            <a href="/events" data-magnetic class="px-7 py-4 rounded-full bg-white/5 hover:bg-white/10 text-white border border-white/15 font-display font-semibold text-sm uppercase tracking-wider backdrop-blur-md transition hover:-translate-y-0.5">Events &amp; News</a>
-          </div>
-          <div class="grid grid-cols-4 gap-4 pt-6 border-t border-white/10 max-w-lg">
-            <div><p class="font-display font-extrabold text-2xl sm:text-3xl text-gold-400">${C.founded}</p><p class="text-[11px] text-slate-400 uppercase tracking-wider mt-0.5">Established</p></div>
-            <div><p class="font-display font-extrabold text-2xl sm:text-3xl text-white" data-count="${S.brands.length}">${S.brands.length}</p><p class="text-[11px] text-slate-400 uppercase tracking-wider mt-0.5">Brands</p></div>
-            <div><p class="font-display font-extrabold text-2xl sm:text-3xl text-white" data-count="${S.products.length}">${S.products.length}</p><p class="text-[11px] text-slate-400 uppercase tracking-wider mt-0.5">Drinks</p></div>
-            <div><p class="font-display font-extrabold text-2xl sm:text-3xl text-white" data-count="100" data-suffix="%">100%</p><p class="text-[11px] text-slate-400 uppercase tracking-wider mt-0.5">Halal</p></div>
+    <section class="hero">
+      <div class="wrap">
+        <div class="hero-copy">
+          <p class="kicker" style="color:var(--red)">Proudly Malaysian since ${C.founded}</p>
+          <h1 class="display h1" style="margin-top:14px">Energy<br>for <em>all.</em></h1>
+          <p class="lead">Energy, honey and isotonic drinks from Big Power, Tiger Power, All Wiins, Big Bee and Spoti Boost. Fill your cart, send the order on WhatsApp, and we deliver.</p>
+          <div class="hero-ctas">
+            <a href="/products" class="btn btn-ink">${icon('bag')} Shop drinks</a>
+            <a href="/partners" class="btn btn-line">Wholesale prices</a>
           </div>
         </div>
-
-        <div class="lg:col-span-6">
-          <div id="hero-stage" class="hero-stage relative h-[500px] sm:h-[600px] flex flex-col items-center justify-between select-none">
-            <div id="hero-aura" class="hero-aura" aria-hidden="true"></div>
-            <div id="hero-honeycomb" class="hero-honeycomb-veil" aria-hidden="true"></div>
-            <canvas id="hero-mist" class="absolute inset-0 w-full h-full pointer-events-none z-[35]" aria-hidden="true"></canvas>
-
-            <div class="hero-visual relative w-full flex-1 flex items-center justify-center">
-              <div id="hero-can-layer" class="hero-layer-can">
-                ${heroItems.map((h, i) => `
-                  <a href="/product/${h.slug}" data-hero-idx="${i}" data-accent="${h.accent}" data-glow="${h.glow}" data-slug="${h.slug}" data-name="${esc(h.name)}" data-sub="${esc(h.subtitle)}" data-cat="${h.cat}" aria-label="Explore ${esc(h.name)}"
-                     class="hero-product-card ${i === 0 ? 'is-active' : ''}">
-                    ${i === 0
-                      ? `<img src="${h.image}" alt="${esc(h.name)}" class="hero-product-img" draggable="false" fetchpriority="high" />
-                    <span class="hero-can-specular" style="mask-image:url('${h.image}');-webkit-mask-image:url('${h.image}')" aria-hidden="true"></span>${h.label3d ? `
-                    <span class="hero-can3d" data-can3d="${h.label3d}" data-front="0.19" aria-hidden="true"></span>` : ''}`
-                      : `<img data-src="${h.image}" alt="${esc(h.name)}" class="hero-product-img" draggable="false" />
-                    <span class="hero-can-specular" data-mask="${h.image}" aria-hidden="true"></span>`}
-                  </a>
-                `).join('')}
-              </div>
-            </div>
-
-            <div class="hero-dock relative z-40 w-full flex flex-col items-center gap-2.5 pt-1">
-              <div class="flex items-center gap-2 sm:gap-2.5 px-3.5 sm:px-4 py-1.5 rounded-full bg-navy-950/80 border border-white/15 backdrop-blur-md shadow-xl whitespace-nowrap">
-                <span id="hero-caption-dot" class="w-2 h-2 rounded-full bg-[#FF7A1A] shrink-0 transition-colors duration-500"></span>
-                <span id="hero-caption-title" class="font-display font-bold text-xs sm:text-sm text-white">${esc(heroItems[0].name)}</span>
-                <span class="text-gold-400/75" aria-hidden="true">·</span>
-                <span id="hero-caption-sub" class="text-[11px] sm:text-xs text-slate-300">${esc(heroItems[0].subtitle)}</span>
-                <a id="hero-caption-link" href="/product/${heroItems[0].slug}" class="ml-1 shrink-0 whitespace-nowrap text-[11px] font-bold uppercase tracking-wider text-gold-400 hover:text-gold-300 transition">Details →</a>
-              </div>
-
-              <div class="flex items-center gap-1.5">
-                <button type="button" id="hero-prev" class="w-9 h-9 rounded-xl bg-white/[0.06] hover:bg-white/15 border border-white/12 text-slate-300 hover:text-white flex items-center justify-center transition" aria-label="Previous drink">
-                  ${icon('chevronLeft', 'w-4 h-4')}
-                </button>
-                <div class="flex items-center gap-1.5 sm:gap-2 p-1.5 rounded-2xl bg-white/[0.06] border border-white/12 backdrop-blur-md shadow-2xl" role="tablist" aria-label="Featured drinks">
-                  ${heroItems.map((h, i) => `
-                    <button type="button" role="tab" aria-selected="${i === 0 ? 'true' : 'false'}"
-                            data-hero-pick="${i}"
-                            class="hero-pick ${i === 0 ? 'is-active' : ''}"
-                            title="${esc(h.name)}">
-                      <img src="${h.thumb}" alt="" class="h-8 w-auto object-contain" draggable="false" />
-                      <span class="hidden sm:inline font-display font-bold text-[11px] tracking-wide">${esc(h.shortName)}</span>
-                    </button>
-                  `).join('')}
-                </div>
-                <button type="button" id="hero-next" class="w-9 h-9 rounded-xl bg-white/[0.06] hover:bg-white/15 border border-white/12 text-slate-300 hover:text-white flex items-center justify-center transition" aria-label="Next drink">
-                  ${icon('chevronRight', 'w-4 h-4')}
-                </button>
-              </div>
-            </div>
-          </div>
+        <div class="hero-cans">
+          <span class="hero-disc" aria-hidden="true"></span>
+          <img src="images/splash/tiger-power-315.webp" alt="Tiger Power energy drink can" width="351" height="660" />
+          <img src="images/splash/big-power.webp" alt="Big Power energy drink can" width="351" height="660" fetchpriority="high" />
+          <img src="images/splash/big-bee-honey.webp" alt="Big Bee sparkling honey drink can" width="351" height="660" />
+          <span class="hero-badge" aria-hidden="true">JAKIM<b>Halal</b>certified</span>
         </div>
       </div>
     </section>
+    <section class="trust" aria-label="Why buy from us">
+      <div class="wrap"><ul>
+        <li>${icon('shield')} JAKIM Halal on every drink</li>
+        <li>${icon('truck')} Klang Valley delivery &amp; courier nationwide</li>
+        <li>${icon('store')} Wholesale prices for shops</li>
+        <li>${icon('whatsapp')} Order easily on WhatsApp</li>
+      </ul></div>
+    </section>
 
-    <div class="bg-gold-400 text-navy-950 py-3.5 overflow-hidden border-y border-gold-300">
-      <div class="flex whitespace-nowrap animate-marquee font-display font-extrabold text-sm tracking-widest uppercase w-max">
-        ${[...marquee, ...marquee].map((m) => `<span class="mx-8 inline-flex items-center gap-3"><span class="w-1.5 h-1.5 rounded-full bg-navy-950"></span>${m}</span>`).join('')}
-      </div>
-    </div>
-
-    <!-- Brands: pinned scene, one brand per screen of scrolling -->
-    ${brandReel()}
-
-    <!-- Manifesto: words light up as you scroll -->
-    <section class="manifesto bg-navy-950 text-white py-28 sm:py-40">
-      <div class="max-w-6xl mx-auto px-6">
-        ${eyebrow('Since ' + C.founded, true)}
-        <p data-scrub class="mt-6 font-display font-extrabold text-3xl sm:text-5xl lg:text-6xl leading-[1.12] tracking-tight">
-          We brew energy, honey and isotonic drinks in Seri Kembangan, Malaysia. Every can is JAKIM Halal certified, stocked by retail chains across Malaysia and shipped to ${S.countries.length - 1} markets.
-        </p>
-        <div class="mt-12 flex flex-wrap gap-4">
-          <a href="/about" data-magnetic class="px-7 py-4 rounded-full bg-gold-400 hover:bg-gold-300 text-navy-950 font-display font-bold text-sm uppercase tracking-wider transition">Our story</a>
-          <a href="/partners" data-magnetic class="px-7 py-4 rounded-full border border-white/20 hover:bg-white/10 text-white font-display font-semibold text-sm uppercase tracking-wider transition">Become a distributor</a>
+    <section class="section">
+      <div class="wrap">
+        <div class="head-row">
+          <div><p class="kicker" style="color:var(--red)">Best sellers</p><h2 class="display h2" style="margin-top:12px">Grab a can.</h2></div>
+          <a href="/products" class="link-arrow">Shop all ${S.products.length} drinks ${icon('arrow')}</a>
         </div>
+        <div class="grid-products">${best.map(productCard).join('')}</div>
       </div>
     </section>
 
-    <!-- World Switcher Bar + Interactive Stage & Flavor Dock -->
-    <section id="drinks-worlds" class="bg-navy-950 text-white py-24 relative overflow-hidden">
-      <div class="absolute inset-0 bg-[radial-gradient(circle_at_50%_0%,rgba(250,204,21,0.08),transparent_55%)] pointer-events-none"></div>
-      <div class="max-w-7xl mx-auto px-6 relative">
-        <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10 reveal">
-          <div>
-            ${eyebrow('Our Drinks', true)}
-            <h2 data-split class="font-display font-black text-4xl sm:text-5xl tracking-tight mt-2 text-white">Engineered for performance,<br class="hidden sm:block" /> taste and vitality.</h2>
-          </div>
-          <a href="/products" class="text-sm font-bold uppercase tracking-wider text-gold-400 hover:text-gold-300 transition shrink-0">View all ${S.products.length} drinks →</a>
-        </div>
-
-        ${(() => {
-          const worlds = [
-            {
-              id: 'energy', num: '01', tagline: 'Explosive Focus & Endurance',
-              pills: ['Taurine & B-Vitamins', 'Clean Kick', 'Halal Certified'],
-              scene: 'images/brands/scenes/big-power.webp', light: false,
-              wrapCls: 'bg-[#09193d] text-white border border-blue-400/25',
-              scrim: 'bg-gradient-to-r from-[#091b42]/88 via-[#102963]/58 to-transparent',
-              kickerCls: 'text-gold-300', pillCls: 'bg-white/10 border-white/20 text-white',
-              primaryBtn: 'bg-gold-400 hover:bg-gold-300 text-navy-950',
-              secondaryBtn: 'bg-white/12 hover:bg-white/22 text-white border border-white/25',
-              dockBg: 'border-white/15', chipIdle: 'bg-white/8 border-white/15 text-white hover:bg-white/15',
-            },
-            {
-              id: 'honey', num: '02', tagline: 'Pure Honey · Golden Fun',
-              pills: ['Pure Honey Nectar', 'Botanical Blends', 'Healthier Choice'],
-              scene: 'images/brands/scenes/big-bee.webp', light: true,
-              wrapCls: 'bg-[#FFFDF5] text-slate-900 border border-amber-300/60',
-              scrim: 'bg-gradient-to-r from-[#FFFDF5]/95 via-[#FEF3C7]/82 to-transparent',
-              kickerCls: 'text-amber-700', pillCls: 'bg-white/85 border-amber-300/70 text-amber-950',
-              primaryBtn: 'bg-amber-500 hover:bg-amber-400 text-white',
-              secondaryBtn: 'bg-white/90 hover:bg-white text-slate-900 border border-amber-300',
-              dockBg: 'border-amber-200/80', chipIdle: 'bg-white/75 border-amber-200/80 text-slate-900 hover:bg-white',
-            },
-            {
-              id: 'isotonic', num: '03', tagline: 'Icy Cold Hydration & Vitamin C',
-              pills: ['Electrolyte Recovery', 'Mint, Lemon & Orange', 'Lower in Sugar'],
-              scene: 'images/brands/scenes/spoti-boost.webp', light: true,
-              wrapCls: 'bg-[#F0F9FF] text-navy-950 border border-sky-300/60',
-              scrim: 'bg-gradient-to-r from-[#F0F9FF]/96 via-[#E0F2FE]/86 to-transparent',
-              kickerCls: 'text-sky-700', pillCls: 'bg-white/85 border-sky-300/70 text-sky-950',
-              primaryBtn: 'bg-sky-950 hover:bg-sky-800 text-cyan-200',
-              secondaryBtn: 'bg-white/90 hover:bg-white text-sky-950 border border-sky-300',
-              dockBg: 'border-sky-200/80', chipIdle: 'bg-white/80 border-sky-200/80 text-navy-950 hover:bg-white',
-            },
-          ];
-          const switchTabs = worlds.map((w, idx) => {
-            const c = cat(w.id);
-            const list = S.products.filter((p) => p.category === w.id);
-            const lead = list[0];
-            return `
-            <button type="button" role="tab" aria-selected="${idx === 0 ? 'true' : 'false'}" data-world-tab="${w.id}"
-                    class="world-switch-btn ${idx === 0 ? 'is-active' : ''} flex items-center justify-between gap-3 p-4 sm:p-5 rounded-2xl bg-white/[0.06] border border-white/15 text-left text-white cursor-pointer">
-              <div class="min-w-0">
-                <div class="flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-[0.2em] opacity-75">
-                  <span>${w.num}</span>
-                  <span aria-hidden="true">·</span>
-                  <span>${list.length} Drinks</span>
-                </div>
-                <p class="font-display font-black text-lg sm:text-xl tracking-tight mt-1 truncate">${esc(c.name)}</p>
-                <p class="world-switch-sub text-xs text-slate-300 mt-0.5 truncate">${esc(w.tagline)}</p>
-              </div>
-              <img src="${splashSrc(lead)}" alt="" class="h-14 w-auto object-contain shrink-0" />
-            </button>`;
-          }).join('');
-
-          const panes = worlds.map((w, idx) => {
-            const c = cat(w.id);
-            const list = S.products.filter((p) => p.category === w.id);
-            const lead = list[0];
-            const sp = splashProfile(lead);
-            const isEnergy = w.id === 'energy';
-            return `
-            <div class="world-stage-pane ${idx === 0 ? 'is-active' : ''} relative rounded-3xl overflow-hidden shadow-2xl ${w.wrapCls}" data-world-pane="${w.id}">
-              <img src="${w.scene}" alt="" aria-hidden="true" class="absolute inset-0 w-full h-full object-cover ${isEnergy ? 'object-right opacity-95' : 'opacity-90'} pointer-events-none select-none" />
-              <div class="absolute inset-0 ${w.scrim} pointer-events-none" aria-hidden="true"></div>
-
-              <div class="relative z-10 p-6 sm:p-10 lg:p-12">
-                <div class="grid lg:grid-cols-12 gap-6 lg:gap-8 items-center">
-                  <div class="${isEnergy ? 'lg:col-span-5' : 'lg:col-span-6'} space-y-5">
-                    <div class="inline-flex items-center gap-2.5">
-                      <span class="font-display font-black text-xs tracking-[0.22em] ${w.kickerCls}">${w.num}</span>
-                      <span class="w-6 h-px ${w.light ? 'bg-slate-400/60' : 'bg-white/30'}"></span>
-                      <span class="text-xs font-extrabold uppercase tracking-[0.18em] ${w.kickerCls}">${esc(w.tagline)}</span>
-                    </div>
-                    <h3 class="font-display font-black text-3xl sm:text-5xl tracking-tight leading-tight">${esc(c.name)}</h3>
-                    <p class="${w.light ? 'text-slate-700' : 'text-slate-100/90'} text-base sm:text-lg leading-relaxed max-w-lg">${esc(c.blurb)}</p>
-                    <div class="flex flex-wrap gap-2">
-                      ${w.pills.map((pill) => `<span class="px-3 py-1 rounded-full border text-xs font-semibold backdrop-blur-sm ${w.pillCls}">${pill}</span>`).join('')}
-                    </div>
-                    <div class="pt-2 flex flex-wrap items-center gap-3">
-                      <a data-stage-drink-link href="/product/${lead.slug}" class="inline-flex items-center gap-2 px-6 py-3.5 rounded-full ${w.primaryBtn} font-display font-bold text-xs uppercase tracking-wider shadow-lg transition hover:-translate-y-0.5">
-                        View <span data-stage-drink-btn>${esc(lead.name)}</span> →
-                      </a>
-                      <a href="/products/${w.id}" class="inline-flex items-center gap-2 px-6 py-3.5 rounded-full ${w.secondaryBtn} font-display font-bold text-xs uppercase tracking-wider backdrop-blur-md transition">
-                        Explore ${list.length} Drinks →
-                      </a>
-                    </div>
-                  </div>
-
-                  <div class="${isEnergy ? 'lg:col-span-3 lg:self-end' : 'lg:col-span-6'} flex flex-col items-center justify-center relative py-2">
-                    <a data-stage-can-link href="/product/${lead.slug}" class="group relative flex items-center justify-center">
-                      <img data-stage-hero-img src="${splashSrc(lead)}" alt="${esc(lead.name)}" class="${isEnergy ? 'h-[205px] sm:h-[230px]' : 'h-[260px] sm:h-[320px]'} w-auto object-contain ${w.light ? 'can-shadow-glass' : 'can-shadow'} transition duration-300 group-hover:scale-105" />
-                    </a>
-                    <div class="mt-2 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full ${w.light ? 'bg-white/90 border border-slate-200 text-navy-950' : 'bg-navy-950/75 border border-white/20 text-white'} shadow-sm backdrop-blur-md text-xs font-bold">
-                      <span data-stage-hero-name>${esc(lead.name)}</span>
-                      <span class="opacity-50" aria-hidden="true">·</span>
-                      <span data-stage-hero-vol class="${w.kickerCls}">${lead.volume}</span>
-                    </div>
-                  </div>
-                  ${isEnergy ? '<div class="hidden lg:block lg:col-span-4" aria-hidden="true"></div>' : ''}
-                </div>
-
-                <!-- Live Flavor Dock: One-click access to every drink inside this category -->
-                <div class="mt-8 pt-6 border-t ${w.dockBg}">
-                  <p class="text-[11px] font-extrabold uppercase tracking-[0.2em] ${w.light ? 'text-slate-500' : 'text-slate-300/85'} mb-3">
-                    Quick Flavor Preview · Click a drink to inspect (${list.length} Available)
-                  </p>
-                  <div class="grid grid-cols-2 sm:grid-cols-3 ${list.length === 4 ? 'lg:grid-cols-4' : 'lg:grid-cols-6'} gap-2.5">
-                    ${list.map((p, pIdx) => `
-                      <button type="button"
-                              data-flavor-pick="${p.slug}"
-                              data-hero-src="${splashSrc(p)}"
-                              data-name="${esc(p.name)}"
-                              data-vol="${p.volume}"
-                              data-href="/product/${p.slug}"
-                              class="world-flavor-chip ${pIdx === 0 ? 'is-active' : ''} flex items-center gap-2.5 p-2.5 rounded-2xl border backdrop-blur-md transition text-left cursor-pointer ${w.chipIdle}">
-                        <img src="${p.image}" alt="" loading="lazy" class="h-11 w-auto object-contain shrink-0" />
-                        <div class="min-w-0">
-                          <p class="font-display font-bold text-xs leading-tight truncate">${esc(p.name.replace('Big Bee ', '').replace('Spoti Boost ', ''))}</p>
-                          <p class="text-[10px] font-semibold opacity-75 mt-0.5">${p.volume}</p>
-                        </div>
-                      </button>
-                    `).join('')}
-                  </div>
-                </div>
-              </div>
-            </div>`;
-          }).join('');
-
-          return `
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5 mb-5" role="tablist" aria-label="Drink categories">${switchTabs}</div>
-            <div id="worlds-stage">${panes}</div>`;
-        })()}
+    <section class="section bg-cream">
+      <div class="wrap">
+        <div class="head-row"><div><p class="kicker" style="color:var(--red)">Shop by range</p><h2 class="display h2" style="margin-top:12px">What's your drink?</h2></div></div>
+        ${rangeTiles()}
       </div>
     </section>
 
-    <!-- Featured -->
-    <section class="bg-white text-navy-950 py-24">
-      <div class="max-w-7xl mx-auto px-6">
-        <div class="reveal mb-12 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-          <div>
-            ${eyebrow('Best Sellers')}
-            <h2 data-split class="font-display font-black text-4xl sm:text-5xl tracking-tight mt-2">Fan Favourites</h2>
-          </div>
-          <a href="/products" class="text-sm font-bold uppercase tracking-wider text-navy-950 hover:text-gold-700">Browse full range →</a>
+    <section class="section" id="brands">
+      <div class="wrap">
+        <div class="head-row">
+          <div><p class="kicker" style="color:var(--red)">Our brands</p><h2 class="display h2" style="margin-top:12px">Five brands. One maker.</h2></div>
+          <p class="lead muted">Made by ${esc(C.name)} in Seri Kembangan, Selangor, and sold across Malaysia and in ${S.countries.length - 1} export markets.</p>
         </div>
-        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">${featured.map(productCard).join('')}</div>
+        ${brandCards()}
       </div>
     </section>
 
-    <!-- Who we are -->
-    <section class="bg-navy-glow py-24 relative overflow-hidden">
-      <div class="max-w-7xl mx-auto px-6 grid lg:grid-cols-2 gap-14 items-center">
-        <div class="reveal relative">
-          <div class="absolute -inset-4 bg-gold-400/20 blur-3xl rounded-full"></div>
-          <img src="images/manufacturing.webp" alt="Asia Big Power production line" loading="lazy" class="relative rounded-3xl border border-white/10 shadow-2xl w-full" />
-        </div>
-        <div class="reveal space-y-6">
-          ${eyebrow('Who We Are', true)}
-          <h2 data-split class="font-display font-black text-4xl sm:text-5xl text-white leading-tight">World-Class Manufacturing.</h2>
-          <p class="text-slate-300 text-lg leading-relaxed">We combine modern production technology with strict quality controls to deliver premium products that meet global standards.</p>
-          <div class="grid sm:grid-cols-3 gap-4">
-            ${[['Quality Assurance', 'Rigorous testing at every stage.'], ['Halal Certified', 'Fully JAKIM Halal compliant.'], ['High Volume', 'Ready for large-scale orders.']].map(([t, d]) => `
-              <div class="p-5 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-md">
-                <p class="font-display font-bold text-gold-400">${t}</p>
-                <p class="text-slate-400 text-sm mt-1">${d}</p>
-              </div>`).join('')}
-          </div>
-          <a href="/about" class="inline-block text-sm font-bold uppercase tracking-wider text-gold-400 hover:text-gold-300">Our story →</a>
-        </div>
+    ${howToOrder()}
+
+    <section class="section"><div class="wrap">${wholesaleBand()}</div></section>
+
+    <section class="section bg-cream">
+      <div class="wrap">
+        <div class="head-row"><div><p class="kicker" style="color:var(--red)">Quality</p><h2 class="display h2" style="margin-top:12px">Made right, in Malaysia.</h2></div>
+        <a href="/about" class="link-arrow">Our story ${icon('arrow')}</a></div>
+        ${qualityCards()}
       </div>
     </section>
 
-    <!-- Latest Events & Newsletter -->
-    <section class="bg-white text-navy-950 py-24">
-      <div class="max-w-7xl mx-auto px-6">
-        <div class="reveal flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
-          <div>
-            ${eyebrow('Events & Newsletter')}
-            <h2 data-split class="font-display font-black text-4xl sm:text-5xl tracking-tight mt-2">Latest Moments &amp; Updates</h2>
+    ${posts.length ? `
+    <section class="section">
+      <div class="wrap">
+        <div class="head-row"><div><p class="kicker" style="color:var(--red)">Events &amp; news</p><h2 class="display h2" style="margin-top:12px">Where we've been.</h2></div>
+        <a href="/events" class="link-arrow">All events ${icon('arrow')}</a></div>
+        <div class="posts">${posts.map(postCard).join('')}</div>
+      </div>
+    </section>` : ''}`;
+  }
+
+  function shopPage(filter) {
+    const c = filter ? cat(filter) : null;
+    if (filter && !c) return null;
+    const list = c ? S.products.filter((p) => p.category === c.id) : S.products;
+    const chip = (href, label, on) => `<a href="${href}" class="chip ${on ? 'is-on' : ''}" ${on ? 'aria-current="page"' : ''}>${label}</a>`;
+    return `
+    ${pageHead({
+      crumbs: c ? [['Home', '/'], ['Shop', '/products'], [c.name, '']] : [['Home', '/'], ['Shop', '']],
+      kicker: 'Shop', title: c ? esc(c.name) : 'All drinks',
+      lead: c ? esc(c.blurb) : 'Energy, honey, isotonic and vitamin drinks, all JAKIM Halal. Buy by the can, by the carton, or at wholesale prices for your shop.',
+    })}
+    <section class="section-sm" style="padding-top:28px">
+      <div class="wrap">
+        <div class="shop-bar">
+          <div class="chips">
+            ${chip('/products', `All (${S.products.length})`, !c)}
+            ${S.categories.map((x) => chip(`/products/${x.id}`, `${esc(x.name.replace(' Drinks', ''))} (${S.products.filter((p) => p.category === x.id).length})`, c && c.id === x.id)).join('')}
           </div>
-          <div class="flex flex-wrap items-center gap-3">
-            <a href="/events" class="text-sm font-bold uppercase tracking-wider text-navy-950 hover:text-gold-700 px-2">All updates →</a>
-          </div>
+          <label class="search"><span class="sr-only">Search drinks</span>${icon('search')}<input id="shop-search" type="search" placeholder="Search drinks or flavours" autocomplete="off" /></label>
         </div>
-        <div class="grid md:grid-cols-3 gap-6">
-          ${latestEvents.map((ev) => eventCard(ev, false)).join('')}
+        <div class="chips" style="margin-bottom:22px">
+          ${S.brands.map((b) => `<a href="/products/brand/${b.id}" class="chip"><img src="${b.logo}" alt="" loading="lazy" />${esc(b.name)}</a>`).join('')}
+        </div>
+        <p class="shop-count" id="shop-count">${plural(list.length, 'drink')}</p>
+        <div class="grid-products" id="shop-grid">${list.map(productCard).join('')}</div>
+        <div class="empty" id="shop-empty" hidden>
+          <h2 class="display h3">No drinks found</h2>
+          <p class="muted" style="margin-top:8px">Try another flavour or brand name.</p>
+          <button type="button" class="btn btn-ink btn-sm" style="margin-top:16px" data-clear-search>Clear search</button>
         </div>
       </div>
     </section>
-
-    <!-- FAQ + store -->
-    <section class="bg-slate-50 text-navy-950 py-24">
-      <div class="max-w-7xl mx-auto px-6 grid lg:grid-cols-12 gap-12">
-        <div class="lg:col-span-7">
-          <div class="reveal mb-8">
-            ${eyebrow('Have Questions?')}
-            <h2 data-split class="font-display font-black text-4xl tracking-tight mt-2">Frequently Asked Questions</h2>
-          </div>
-          ${faqList(false)}
-        </div>
-        <div class="lg:col-span-5">
-          <div class="reveal p-8 sm:p-10 rounded-3xl bg-navy-950 border border-gold-400/30 shadow-2xl relative overflow-hidden text-white">
-            <div class="absolute -top-12 -right-12 w-40 h-40 bg-gold-400/20 rounded-full blur-2xl"></div>
-            <span class="inline-flex px-3.5 py-1 rounded-full bg-gold-400/15 border border-gold-400/40 text-gold-300 text-xs font-bold uppercase tracking-wider">Online Store Coming Soon</span>
-            <h3 class="font-display font-extrabold text-3xl mt-5">Order direct to your doorstep.</h3>
-            <p class="text-slate-300 text-sm leading-relaxed mt-3">Our official online store is in development. Leave your email and we'll let you know when you can order cartons of your favourite drinks online.</p>
-            <form data-form="notify" class="mt-6 flex flex-col sm:flex-row gap-3">
-              <input name="email" type="email" autocomplete="email" required placeholder="Your email" class="flex-1 min-h-[46px] px-5 py-3.5 rounded-full bg-white/10 border border-white/15 text-white placeholder-slate-400 text-sm focus:outline-none focus:border-gold-400" />
-              <button type="submit" class="min-h-[46px] px-6 py-3.5 rounded-full bg-gold-400 hover:bg-gold-300 text-navy-950 font-display font-bold text-xs uppercase tracking-wider transition">Notify Me</button>
-            </form>
-            <p class="form-feedback hidden mt-3 text-xs text-gold-300 font-medium"></p>
-          </div>
-        </div>
-      </div>
-    </section>
-    ${ctaBand()}`;
+    ${howToOrder()}
+    <section class="section"><div class="wrap">${wholesaleBand()}</div></section>`;
   }
 
-  // ---------- Brand-Specific Showcase Pages ----------
-  const SPLASH_SLUGS = new Set([
-    'big-power', 'big-power-coffee', 'big-power-tongkat-ali', 'all-wiins',
-    'tiger-power-250', 'tiger-power-315', 'big-bee-honey', 'big-bee-aloe-vera',
-    'big-bee-birds-nest', 'big-bee-grass-jelly', 'big-bee-honey-lemon-tea',
-    'big-bee-pineapple', 'spoti-vitamin-c-orange', 'spoti-vitamin-c-lemon',
-  ]);
-  const splashSrc = (p) => (SPLASH_SLUGS.has(p.slug) ? `images/splash/${p.slug}.webp` : p.image);
-  // Pixel sizes of the can pictures, so the page does not jump while they load.
-  const CAN_SIZES = {"all-wiins":[351,660],"big-bee-aloe-vera":[351,660],"big-bee-birds-nest":[350,660],"big-bee-grass-jelly":[351,660],"big-bee-honey-lemon-tea":[358,660],"big-bee-honey":[351,660],"big-bee-pineapple":[351,660],"big-power-coffee":[350,660],"big-power-tongkat-ali":[448,660],"big-power":[473,660],"spoti-vitamin-c-lemon":[353,660],"spoti-vitamin-c-orange":[351,660],"tiger-power-250":[448,660],"tiger-power-315":[351,660],"spoti-isotonic":[479,900],"spoti-mint-lemon":[479,900]};
-  const canDims = (p) => { const d = CAN_SIZES[p.slug]; return d ? `width="${d[0]}" height="${d[1]}"` : ''; };
-  // Smaller copy for product cards.
-  const splashSmSrc = (p) => (SPLASH_SLUGS.has(p.slug) ? `images/splash/sm/${p.slug}.webp` : p.image);
-  // Smaller copy of an uploaded photo (the server falls back to the full photo).
-  const smUpload = (src) => (/^\/uploads\/.+\.(webp|jpe?g|png)$/i.test(src || '') ? src.replace(/\.(\w+)$/, '-sm.$1') : src);
-
-  function brandSwitcher(activeId, dark = false) {
-    const basePill = dark
-      ? 'bg-white/5 border-white/15 text-slate-200 hover:bg-white/10'
-      : 'bg-white/90 border-slate-200 text-slate-700 hover:border-gold-500';
-    return `
-    <div class="flex flex-wrap items-center gap-2">
-      <a href="/products" class="px-3.5 py-2 rounded-full border text-xs font-bold uppercase tracking-wider transition ${basePill}">← All Drinks</a>
-      ${S.brands.map((b) => `
-        <a href="/products/brand/${b.id}" class="inline-flex items-center gap-2 pl-1.5 pr-3.5 py-1.5 rounded-full border text-xs font-bold transition ${b.id === activeId ? 'bg-gold-400 border-gold-300 text-navy-950 shadow-md' : basePill}">
-          <img src="${b.logo}" alt="" class="h-5 w-5 object-contain bg-white rounded-full p-0.5" />${b.name}
-        </a>`).join('')}
-    </div>`;
-  }
-
-  function brandCertSection(b, list, cfg) {
-    const hasHcl = list.some((p) => p.healthierChoice);
-    const cardCls = 'bg-white border border-slate-200 shadow-sm text-navy-950';
-    const subText = 'text-slate-600';
-
-    return `
-    <section class="bg-white text-navy-950 border-t border-slate-100 py-20 relative overflow-hidden">
-      <div class="max-w-7xl mx-auto px-6 relative">
-        <div class="reveal mb-10 flex flex-col md:flex-row md:items-end justify-between gap-4">
-          <div>
-            <span class="text-xs font-extrabold uppercase tracking-[0.22em] text-gold-700">Certified Quality &amp; Trust</span>
-            <h2 class="font-display font-black text-3xl sm:text-4xl mt-2 text-navy-950">Halal Certified &amp; Crafted To Standard</h2>
-          </div>
-          <p class="text-xs font-bold uppercase tracking-wider text-slate-500">MS 1500 · GMP · HACCP</p>
-        </div>
-        <div class="grid md:grid-cols-2 gap-6">
-          <div class="reveal rounded-3xl p-7 sm:p-8 flex flex-col sm:flex-row gap-6 items-center sm:items-start ${cardCls}">
-            <img src="images/halal-malaysia.webp" alt="JAKIM Halal Malaysia" loading="lazy" class="h-24 w-24 shrink-0 object-contain" />
-            <div>
-              <span class="inline-flex px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700 text-[10px] font-extrabold uppercase tracking-wider">100% Certified</span>
-              <h3 class="font-display font-extrabold text-2xl mt-2">JAKIM Halal Malaysia</h3>
-              <p class="${subText} text-sm leading-relaxed mt-2">Every ${esc(b.name)} drink is produced in our JAKIM Halal certified facility in Seri Kembangan under strict Shariah, hygiene, and MS 1500 quality controls.</p>
-            </div>
-          </div>
-
-          <div class="reveal rounded-3xl p-7 sm:p-8 flex flex-col sm:flex-row gap-6 items-center sm:items-start ${cardCls}">
-            <div class="flex items-center gap-3 shrink-0">
-              <img src="images/healthier-choice-malaysia.webp" alt="Healthier Choice Malaysia" loading="lazy" class="h-16 sm:h-20 w-auto object-contain" />
-              <img src="images/healthier-choice-sg.webp" alt="Healthier Choice Singapore" loading="lazy" class="h-16 sm:h-20 w-auto object-contain" />
-            </div>
-            <div>
-              <span class="inline-flex px-2.5 py-1 rounded-full bg-amber-100 text-amber-900 text-[10px] font-extrabold uppercase tracking-wider">${hasHcl ? 'Lower In Sugar' : 'Quality Tested'}</span>
-              <h3 class="font-display font-extrabold text-2xl mt-2">${hasHcl ? 'Healthier Choice Logo' : 'Balanced Functional Formula'}</h3>
-              <p class="${subText} text-sm leading-relaxed mt-2">${hasHcl
-                ? `${esc(b.name)} features formulations certified with the Ministry of Health Healthier Choice logo — crafted for refreshing flavour with lower sugar levels.`
-                : `Formulated to international HACCP and GMP standards with calibrated active ingredients, consistent carbonation, and strict batch testing.`}</p>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>`;
-  }
-
-  function brandWhereToBuySection(b, cfg) {
-    const light = cfg.light;
-    const lightBorder = cfg.lightBorder || 'border-amber-200/80';
-    const cardCls = light
-      ? `bg-white border ${lightBorder} shadow-md text-slate-900`
-      : 'bg-white/[0.08] border border-white/16 backdrop-blur-md text-white';
-    const muted = light ? 'text-slate-600' : 'text-slate-200/85';
-    const channels = [
-      ['Hypermarkets & Supermarkets', 'Stocked across leading national retail chains and neighborhood grocers throughout Malaysia.'],
-      ['Convenience & Petrol Marts', 'Chilled single-can grab-and-go availability at highway stops, convenience stores, and mini-marts.'],
-      ['Wholesale, Events & Export', 'Direct carton supply for corporate events, sports sponsorships, foodservice, and 12+ export markets.'],
-    ];
-
-    return `
-    <section class="${cfg.buyBg} py-24 relative overflow-hidden">
-      <div class="max-w-7xl mx-auto px-6 space-y-14">
-        <div class="grid lg:grid-cols-12 gap-10 items-center">
-          <div class="lg:col-span-6 space-y-5 reveal">
-            <span class="text-xs font-extrabold uppercase tracking-[0.22em] ${cfg.kickerCls}">Where Listed &amp; Where To Buy</span>
-            <h2 class="font-display font-black text-4xl sm:text-5xl tracking-tight ${light ? 'text-slate-900' : 'text-white'}">Find ${esc(b.name)} Across Malaysia &amp; Beyond.</h2>
-            <p class="${muted} text-base sm:text-lg leading-relaxed">Stocked by retail chains and distributors across Malaysia, and exported to 11 markets through regional partners.</p>
-            <div class="grid grid-cols-3 gap-4 pt-2">
-              ${S.domestic.map((d) => `
-                <div class="p-4 rounded-2xl ${cardCls}">
-                  <p class="font-display font-black text-2xl sm:text-3xl ${cfg.statCls}">${d.value}</p>
-                  <p class="${muted} text-[11px] font-semibold mt-1 leading-snug">${d.label}</p>
-                </div>`).join('')}
-            </div>
-            <div class="pt-3">
-              <p class="text-xs font-bold uppercase tracking-wider ${muted} mb-3">International Presence</p>
-              <div class="flex flex-wrap gap-2">
-                ${S.countries.map((c) => `<span class="px-3 py-1.5 rounded-full text-xs font-semibold ${c === 'Malaysia' ? cfg.countryActive : (light ? (cfg.countryPill || 'bg-amber-100/80 text-amber-900 border border-amber-300/60') : 'bg-white/12 text-slate-100 border border-white/18')}">${c}</span>`).join('')}
-              </div>
-            </div>
-          </div>
-
-          <div class="lg:col-span-6 space-y-4 reveal">
-            ${channels.map(([title, desc]) => `
-              <div class="p-5 sm:p-6 rounded-2xl ${cardCls} flex items-start gap-4">
-                <span class="w-10 h-10 rounded-xl ${cfg.iconBox} flex items-center justify-center shrink-0">${icon('pin', 'w-5 h-5')}</span>
-                <div>
-                  <h3 class="font-display font-extrabold text-lg">${title}</h3>
-                  <p class="${muted} text-sm leading-relaxed mt-1">${desc}</p>
-                </div>
-              </div>`).join('')}
-
-            <div class="p-6 rounded-3xl ${cfg.orderCard} flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-              <div>
-                <p class="font-display font-extrabold text-lg">Looking to stock or order cartons?</p>
-                <p class="text-xs opacity-85 mt-1">Contact our Seri Kembangan sales desk for nearest retailers or wholesale pricing.</p>
-              </div>
-              <a href="/contact?product=${encodeURIComponent(b.name)}" class="shrink-0 px-6 py-3 rounded-full ${cfg.orderBtn} font-display font-bold text-xs uppercase tracking-wider transition hover:-translate-y-0.5">Find / Order →</a>
-            </div>
-          </div>
-        </div>
-
-        <div class="pt-4 border-t ${light ? lightBorder : 'border-white/15'} flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <p class="text-xs font-bold uppercase tracking-[0.2em] ${muted}">Explore Other Brands</p>
-          ${brandSwitcher(b.id, !light)}
-        </div>
-      </div>
-    </section>`;
-  }
-
-  const SPLASH_PROFILE = {
-    'big-bee-honey': {
-      tag: 'Golden Honey Swirl',
-      a: '#FDE047', b: '#F59E0B', c: '#FFFBEB',
-      badgeCls: 'bg-amber-100 text-amber-900 border-amber-300',
-      flavor: 'honey',
-    },
-    'big-bee-pineapple': {
-      tag: 'Pineapple Fizz Splash',
-      a: '#FACC15', b: '#FB923C', c: '#FEF08A',
-      badgeCls: 'bg-yellow-100 text-amber-900 border-yellow-300',
-      flavor: 'citrus',
-    },
-    'big-bee-aloe-vera': {
-      tag: 'Dewy Aloe & Honey',
-      a: '#34D399', b: '#FBBF24', c: '#D1FAE5',
-      badgeCls: 'bg-emerald-100 text-emerald-900 border-emerald-300',
-      flavor: 'botanical',
-    },
-    'big-bee-grass-jelly': {
-      tag: 'Cooling Herbal & Honey',
-      a: '#2DD4BF', b: '#F59E0B', c: '#CCFBF1',
-      badgeCls: 'bg-teal-100 text-teal-900 border-teal-300',
-      flavor: 'botanical',
-    },
-    'big-bee-birds-nest': {
-      tag: "Pearl & Honey Nectar",
-      a: '#FDA4AF', b: '#FDE68A', c: '#FFF1F2',
-      badgeCls: 'bg-rose-100 text-rose-900 border-rose-300',
-      flavor: 'honey',
-    },
-    'big-bee-honey-lemon-tea': {
-      tag: 'Iced Honey Lemon Splash',
-      a: '#FDE047', b: '#EA580C', c: '#FEF9C3',
-      badgeCls: 'bg-orange-100 text-orange-900 border-orange-300',
-      flavor: 'citrus',
-    },
-    'spoti-isotonic': {
-      tag: 'Glacier Rock Salt Splash',
-      a: '#38BDF8', b: '#0284C7', c: '#E0F2FE',
-      badgeCls: 'bg-sky-100 text-sky-900 border-sky-300',
-      flavor: 'ice',
-    },
-    'spoti-vitamin-c-orange': {
-      tag: 'Chilled Orange & Ice Splash',
-      a: '#FB923C', b: '#38BDF8', c: '#FFEDD5',
-      badgeCls: 'bg-orange-100 text-orange-900 border-orange-300',
-      flavor: 'citrus',
-    },
-    'spoti-vitamin-c-lemon': {
-      tag: 'Frosted Lemon & Ice Splash',
-      a: '#FACC15', b: '#38BDF8', c: '#FEF9C3',
-      badgeCls: 'bg-yellow-100 text-sky-900 border-yellow-300',
-      flavor: 'citrus',
-    },
-    'spoti-mint-lemon': {
-      tag: 'Mint Leaf & Lemon Ice',
-      a: '#10B981', b: '#38BDF8', c: '#D1FAE5',
-      badgeCls: 'bg-emerald-100 text-emerald-900 border-emerald-300',
-      flavor: 'botanical',
-    },
-    'big-power': {
-      tag: 'Electric Taurine Gold',
-      a: '#FACC15', b: '#3B82F6', c: '#1E40AF',
-      badgeCls: 'bg-gold-400/20 text-gold-300 border-gold-300/40',
-      flavor: 'energy',
-    },
-    'big-power-coffee': {
-      tag: 'Roasted Espresso Splash',
-      a: '#F59E0B', b: '#92400E', c: '#FDE68A',
-      badgeCls: 'bg-amber-400/20 text-amber-200 border-amber-300/40',
-      flavor: 'energy',
-    },
-    'big-power-tongkat-ali': {
-      tag: 'Herbal Tongkat Ali Splash',
-      a: '#FBBF24', b: '#059669', c: '#FEF08A',
-      badgeCls: 'bg-gold-400/20 text-emerald-200 border-gold-300/40',
-      flavor: 'energy',
-    },
-    'tiger-power-250': {
-      tag: 'Emerald Stamina Strike',
-      a: '#34D399', b: '#FACC15', c: '#059669',
-      badgeCls: 'bg-emerald-400/20 text-emerald-100 border-emerald-300/40',
-      flavor: 'energy',
-    },
-    'tiger-power-315': {
-      tag: 'Max Emerald Energy Splash',
-      a: '#34D399', b: '#FACC15', c: '#047857',
-      badgeCls: 'bg-emerald-400/20 text-emerald-100 border-emerald-300/40',
-      flavor: 'energy',
-    },
-    'all-wiins': {
-      tag: 'Mixed Fruit & Victory Gold',
-      a: '#FB7185', b: '#FACC15', c: '#991B1B',
-      badgeCls: 'bg-rose-400/20 text-rose-100 border-gold-300/40',
-      flavor: 'energy',
-    },
-  };
-
-  function splashProfile(p) {
-    return SPLASH_PROFILE[p.slug] || SPLASH_PROFILE['big-power'];
-  }
-
-  function renderSplashArtwork(p, large = false) {
-    const sp = splashProfile(p);
-    const size = large ? 'w-[350px] h-[350px] sm:w-[440px] sm:h-[440px]' : 'w-64 h-64';
-    return `
-      <div class="absolute inset-0 pointer-events-none flex items-center justify-center overflow-hidden" aria-hidden="true">
-        <div class="${size} rounded-full blur-2xl opacity-50" style="background:radial-gradient(circle, ${sp.a} 0%, ${sp.b}44 45%, transparent 72%)"></div>
-      </div>`;
-  }
-
-  const BRAND_CFG = {
-    'big-bee': {
-      light: true,
-      heroDark: false,
-      lightBorder: 'border-amber-300/55',
-      heroCls: 'brand-honey-hero text-slate-900',
-      scene: 'images/brands/scenes/big-bee.webp',
-      sceneOpacity: 'opacity-80',
-      heroScrimBrand: 'bg-gradient-to-r from-[#FFFDF5]/86 via-[#FEF3C7]/46 to-transparent',
-      heroScrimProduct: 'bg-gradient-to-l from-[#FFFDF5]/88 via-[#FEF3C7]/52 to-transparent',
-      fxHtml: '<div class="brand-honey-grid absolute inset-0 opacity-70 pointer-events-none"></div>',
-      kicker: "Nature's Liquid Gold · 6 Flavours",
-      headline: 'Pure Honey.<br /><span class="text-transparent bg-clip-text bg-gradient-to-r from-amber-600 via-amber-500 to-yellow-500">Golden Fun.</span>',
-      storyTitle: 'Playful golden honey sweetness with six refreshing flavours.',
-      storyBody: 'Big Bee brings cheerful golden honey energy to sparkling refreshment and smooth botanicals — Aloe Vera, Bird’s Nest, Grass Jelly, Pineapple, and Honey Lemon Tea crafted with Healthier Choice nutrition.',
-      pillars: [['Pure Honey Nectar', 'Natural honey swirl sweetness with bright everyday lift.'], ['6 Splash Flavours', 'Each can brings its own pineapple, aloe, jelly, tea, or nectar kick.'], ['Lower In Sugar', 'Healthier Choice certified across the Big Bee range.']],
-      introBg: 'brand-honey-body text-slate-900 border-t border-amber-200/80',
-      certBg: 'bg-[#FEF9E7] text-slate-900 border-t border-amber-200/80',
-      listBg: 'brand-honey-body text-slate-900 border-t border-amber-200/80',
-      buyBg: 'bg-[#FFFDF5] text-slate-900 border-t border-amber-200/80',
-      kickerCls: 'text-amber-700',
-      chipCls: 'bg-amber-400/25 text-amber-900',
-      heroKickerCls: 'text-amber-700',
-      heroChipCls: 'bg-amber-400/30 border border-amber-400/50 text-amber-950',
-      statCls: 'text-amber-600',
-      countryActive: 'bg-amber-500 text-white',
-      countryPill: 'bg-amber-100/80 text-amber-900 border border-amber-300/60',
-      iconBox: 'bg-amber-500 text-white',
-      orderCard: 'bg-amber-100/90 border border-amber-300 text-slate-900',
-      orderBtn: 'bg-amber-700 hover:bg-amber-600 text-white',
-    },
-    'big-power': {
-      light: false,
-      heroCls: 'brand-lion-hero text-white',
-      scene: 'images/brands/scenes/big-power.webp',
-      sceneOpacity: 'opacity-95',
-      heroScrimBrand: 'bg-gradient-to-r from-[#091b42]/80 via-[#102963]/38 to-transparent',
-      heroScrimProduct: 'bg-gradient-to-l from-[#091b42]/84 via-[#102963]/46 to-[#091b42]/18',
-      fxHtml: '<div class="absolute inset-0 pointer-events-none opacity-35" style="background:repeating-linear-gradient(-30deg, rgba(250,204,21,0.08) 0px, rgba(250,204,21,0.08) 6px, transparent 6px, transparent 38px)"></div>',
-      kicker: 'Flagship Energy',
-      headline: 'Unleash The<br /><span class="text-transparent bg-clip-text bg-gradient-to-r from-gold-300 via-gold-400 to-amber-500">Lion Within.</span>',
-      storyTitle: 'Born in Malaysia to fuel relentless focus and endurance.',
-      storyBody: 'Big Power is our flagship energy drink — combining Taurine, Inositol, and Vitamin B Complex across classic 300ml, bold roasted 300ml Coffee, and traditional 250ml Tongkat Ali blends.',
-      pillars: [['Taurine & Inositol', 'Sharpens mental alertness and powers physical drive.'], ['Vitamin B Complex', 'Supports energy metabolism during long workdays.'], ['Award Winning Brand', 'Superbrand 2024 & Malaysia IP Award recipient.']],
-      introBg: 'bg-[#0e2252] text-white border-t border-blue-400/20',
-      certBg: 'bg-[#122a63] text-white border-t border-blue-400/20',
-      listBg: 'bg-[#0b1b42] text-white border-t border-blue-400/20',
-      buyBg: 'bg-[#102659] text-white border-t border-blue-400/20',
-      kickerCls: 'text-gold-400',
-      chipCls: 'bg-gold-400/20 text-gold-200 border border-gold-300/35',
-      statCls: 'text-gold-400',
-      countryActive: 'bg-gold-400 text-navy-950',
-      iconBox: 'bg-gold-400 text-navy-950',
-      orderCard: 'bg-gradient-to-r from-blue-500/25 to-gold-400/15 border border-gold-400/40 text-white',
-      orderBtn: 'bg-gold-400 hover:bg-gold-300 text-navy-950',
-    },
-    'spoti-boost': {
-      light: true,
-      heroDark: false,
-      lightBorder: 'border-sky-200/80',
-      heroCls: 'brand-spoti-hero text-navy-950',
-      scene: 'images/brands/scenes/spoti-boost.webp',
-      sceneOpacity: 'opacity-90',
-      heroScrimBrand: 'bg-gradient-to-r from-[#F0F9FF] via-[#E0F2FE]/92 via-45% to-transparent',
-      heroScrimProduct: 'bg-gradient-to-l from-[#F0F9FF] via-[#E0F2FE]/92 via-45% to-transparent',
-      fxHtml: '<div class="spoti-track-lines absolute inset-0 pointer-events-none"></div><div class="spoti-condensation absolute inset-0 pointer-events-none"></div>',
-      kicker: 'Ice-Cold Hydration · All 4 Variants',
-      headline: 'Icy Fresh.<br /><span class="text-transparent bg-clip-text bg-gradient-to-r from-sky-800 via-cyan-700 to-emerald-600">Mint &amp; Citrus Chill.</span>',
-      storyTitle: 'Freezing-cold electrolyte recovery with zesty orange, lemon & cool mint.',
-      storyBody: 'Poured ice-cold with crisp water condensation, Spoti Boost rapidly replenishes electrolytes with Himalayan rock salt while delivering refreshing Valencia orange, frozen lemon, and spearmint chill.',
-      pillars: [['Cold Condensation Chill', 'Electrolyte replenishment with crisp glacial finish.'], ['Mint, Lemon & Orange', 'Vibrant fruit & cooling botanical Vitamin C hits.'], ['Healthier Choice', 'Lower in sugar across all 4 Spoti Boost drinks.']],
-      introBg: 'bg-[#F0F9FF] text-navy-950 border-t border-sky-200/80',
-      certBg: 'bg-[#E0F2FE] text-navy-950 border-t border-sky-200/80',
-      listBg: 'bg-gradient-to-b from-[#E0F2FE] to-[#F8FAFC] text-navy-950 border-t border-sky-200/80',
-      buyBg: 'bg-[#F0F9FF] text-navy-950 border-t border-sky-200/80',
-      kickerCls: 'text-sky-700',
-      chipCls: 'bg-cyan-500/15 border border-sky-300/60 text-sky-900',
-      heroKickerCls: 'text-sky-700',
-      heroChipCls: 'bg-white/85 border border-sky-300 text-sky-900',
-      statCls: 'text-sky-700',
-      countryActive: 'bg-sky-600 text-white',
-      countryPill: 'bg-sky-100/85 text-sky-900 border border-sky-300/70',
-      iconBox: 'bg-sky-600 text-white',
-      orderCard: 'bg-sky-100 border border-sky-300 text-navy-950',
-      orderBtn: 'bg-sky-950 hover:bg-sky-800 text-cyan-200',
-    },
-    'tiger-power': {
-      light: false,
-      heroCls: 'brand-tiger-hero text-white',
-      scene: 'images/brands/scenes/tiger-power.webp',
-      sceneOpacity: 'opacity-78',
-      heroScrimBrand: 'bg-gradient-to-r from-[#064e3b]/80 via-[#047857]/46 to-transparent',
-      heroScrimProduct: 'bg-gradient-to-l from-[#064e3b]/84 via-[#047857]/52 to-[#064e3b]/18',
-      fxHtml: '<div class="tiger-stripes absolute inset-0 pointer-events-none"></div>',
-      kicker: 'Fierce Physical Stamina',
-      headline: 'Strike With<br /><span class="text-transparent bg-clip-text bg-gradient-to-r from-emerald-200 via-gold-300 to-gold-400">Tiger Power.</span>',
-      storyTitle: 'Bold physical energy in 315ml standard and 250ml stubby cans.',
-      storyBody: 'Tiger Power delivers an intense, crisp energy kick built for high-output work, athletics, and endurance — available in both full 315ml standard cans and compact 250ml stubby packs.',
-      pillars: [['Dual Can Formats', '315ml standard & 250ml stubby convenience.'], ['Sustained Kick', 'Formulated for peak physical demand.'], ['Export Proven', 'Trusted across Southeast Asia and regional markets.']],
-      introBg: 'bg-[#064a37] text-white border-t border-emerald-400/20',
-      certBg: 'bg-[#085942] text-white border-t border-emerald-400/20',
-      listBg: 'bg-[#053d2e] text-white border-t border-emerald-400/20',
-      buyBg: 'bg-[#07523d] text-white border-t border-emerald-400/20',
-      kickerCls: 'text-emerald-200',
-      chipCls: 'bg-emerald-400/25 border border-emerald-200/40 text-emerald-100',
-      statCls: 'text-gold-300',
-      countryActive: 'bg-gold-400 text-navy-950',
-      iconBox: 'bg-gold-400 text-navy-950',
-      orderCard: 'bg-emerald-400/15 border border-emerald-300/35 text-white',
-      orderBtn: 'bg-gold-400 hover:bg-gold-300 text-navy-950',
-    },
-    'all-wiins': {
-      light: false,
-      heroCls: 'brand-wiins-hero text-white',
-      scene: 'images/brands/scenes/all-wiins.webp',
-      sceneOpacity: 'opacity-80',
-      heroScrimBrand: 'bg-gradient-to-r from-[#6e171e]/80 via-[#881b22]/46 to-transparent',
-      heroScrimProduct: 'bg-gradient-to-l from-[#6e171e]/84 via-[#881b22]/52 to-[#6e171e]/18',
-      fxHtml: '',
-      kicker: 'Victory & Mental Focus',
-      headline: 'Built For<br /><span class="text-transparent bg-clip-text bg-gradient-to-r from-rose-200 via-gold-300 to-gold-400">Every Victory.</span>',
-      storyTitle: 'Mixed-fruit energy infused with Tongkat Ali for sharp minds.',
-      storyBody: 'All Wiins pairs bold mixed-fruit taste with Tongkat Ali vitality and functional nutrients — keeping students, gamers, and professionals sharp when every moment counts.',
-      pillars: [['Tongkat Ali Blend', 'Natural herbal extract paired with crisp mixed fruit.'], ['Cognitive Focus', 'Crafted for study, gaming, and late-night work.'], ['IP Award Winner', 'Malaysia Intellectual Property Award 2018.']],
-      introBg: 'bg-[#6e171e] text-white border-t border-rose-300/20',
-      certBg: 'bg-[#801c24] text-white border-t border-rose-300/20',
-      listBg: 'bg-[#591218] text-white border-t border-rose-300/20',
-      buyBg: 'bg-[#751820] text-white border-t border-rose-300/20',
-      kickerCls: 'text-rose-200',
-      chipCls: 'bg-rose-400/25 border border-rose-200/40 text-rose-100',
-      statCls: 'text-gold-300',
-      countryActive: 'bg-gold-400 text-navy-950',
-      iconBox: 'bg-gold-400 text-navy-950',
-      orderCard: 'bg-rose-400/15 border border-gold-300/40 text-white',
-      orderBtn: 'bg-gold-400 hover:bg-gold-300 text-navy-950',
-    },
-  };
-
-  function renderBrandCard(p, brandId) {
-    const sp = splashProfile(p);
-    if (brandId === 'big-bee') {
-      return `
-      <a href="/product/${p.slug}" class="lift reveal group honey-card rounded-3xl p-5 flex flex-col">
-        <div class="honey-card-stage rounded-2xl h-64 relative overflow-hidden flex items-center justify-center p-4">
-          <div class="brand-honey-grid absolute inset-0 opacity-65 pointer-events-none"></div>
-          ${renderSplashArtwork(p)}
-          <img src="${splashSmSrc(p)}" ${canDims(p)} alt="${esc(p.name)}" loading="lazy" class="relative z-10 ${canHeightCls(p)} w-auto object-contain can-shadow-glass group-hover:scale-110 group-hover:-rotate-3 transition duration-500" />
-          <span class="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-white/95 text-amber-800 border border-amber-300/60 shadow-sm text-[10px] font-extrabold uppercase tracking-wider z-20">${p.volume}</span>
-        </div>
-        <div class="pt-4 flex-1 flex flex-col">
-          <span class="self-start px-2.5 py-0.5 rounded-full ${sp.badgeCls} border text-[10px] font-bold tracking-wide">${sp.tag}</span>
-          <h3 class="font-display font-extrabold text-xl text-slate-900 mt-2.5">${esc(p.name)}</h3>
-          <p class="text-slate-600 text-sm leading-relaxed mt-1.5 flex-1">${esc(p.shortDesc)}</p>
-          <div class="mt-4 pt-4 border-t border-amber-200/70 flex items-center justify-between">
-            <span class="text-xs font-bold uppercase tracking-wider text-amber-800 group-hover:text-amber-600 transition">View details</span>
-            <span class="w-8 h-8 rounded-full bg-amber-500 text-white flex items-center justify-center group-hover:bg-amber-400 group-hover:text-slate-900 transition">→</span>
-          </div>
-        </div>
-      </a>`;
-    }
-    if (brandId === 'spoti-boost') {
-      return `
-      <a href="/product/${p.slug}" class="lift reveal group spoti-ice-card rounded-3xl p-5 flex flex-col">
-        <div class="h-64 rounded-2xl relative overflow-hidden flex items-center justify-center p-4 bg-[radial-gradient(circle_at_50%_55%,rgba(56,189,248,0.28),rgba(224,242,254,0.45)_58%,rgba(255,255,255,0.75)_100%)] border border-white">
-          <div class="spoti-condensation absolute inset-0 opacity-75 pointer-events-none"></div>
-          ${renderSplashArtwork(p)}
-          <img src="${splashSmSrc(p)}" ${canDims(p)} alt="${esc(p.name)}" loading="lazy" class="relative z-10 ${canHeightCls(p)} w-auto object-contain can-shadow-glass group-hover:scale-110 group-hover:-rotate-3 transition duration-500" />
-          <span class="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-sky-950 text-cyan-200 text-[10px] font-bold uppercase tracking-wider z-20">${p.volume}</span>
-        </div>
-        <div class="pt-4 flex-1 flex flex-col">
-          <div class="flex flex-wrap items-center gap-1.5">
-            <span class="px-2.5 py-0.5 rounded-full bg-cyan-100 text-sky-900 text-[10px] font-bold uppercase tracking-wider">${p.type}</span>
-            <span class="px-2.5 py-0.5 rounded-full ${sp.badgeCls} border text-[10px] font-bold tracking-wide">${sp.tag}</span>
-          </div>
-          <h3 class="font-display font-extrabold text-xl text-navy-950 mt-2.5">${esc(p.name)}</h3>
-          <p class="text-slate-600 text-sm leading-relaxed mt-1.5 flex-1">${esc(p.shortDesc)}</p>
-          <div class="mt-4 pt-4 border-t border-sky-200/70 flex items-center justify-between text-xs font-bold uppercase tracking-wider text-sky-900">
-            <span>View details</span>
-            <span class="w-8 h-8 rounded-full bg-sky-950 text-cyan-300 flex items-center justify-center group-hover:bg-cyan-500 group-hover:text-white transition">→</span>
-          </div>
-        </div>
-      </a>`;
-    }
-    return `
-    <a href="/product/${p.slug}" class="lift reveal group rounded-3xl bg-white/[0.08] border border-white/18 p-6 flex flex-col">
-      <div class="h-64 rounded-2xl relative overflow-hidden flex items-center justify-center bg-[radial-gradient(circle_at_50%_55%,rgba(255,255,255,0.14),rgba(255,255,255,0.03)_58%,transparent_80%)]">
-        ${renderSplashArtwork(p)}
-        <img src="${splashSmSrc(p)}" ${canDims(p)} alt="${esc(p.name)}" loading="lazy" class="relative z-10 ${canHeightCls(p)} w-auto object-contain can-shadow group-hover:scale-110 group-hover:-rotate-3 transition duration-500" />
-        <span class="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-gold-400 text-navy-950 text-[10px] font-extrabold uppercase tracking-wider z-20">${p.volume}</span>
-      </div>
-      <span class="self-start mt-4 px-2.5 py-0.5 rounded-full ${sp.badgeCls} border text-[10px] font-bold tracking-wide">${sp.tag}</span>
-      <h3 class="font-display font-extrabold text-2xl text-white mt-2.5">${esc(p.name)}</h3>
-      <p class="text-slate-200/90 text-sm leading-relaxed mt-2 flex-1">${esc(p.shortDesc)}</p>
-      <div class="mt-5 pt-4 border-t border-white/15 flex items-center justify-between text-xs font-bold uppercase tracking-wider text-gold-300">
-        <span>View full specs</span>
-        <span class="group-hover:translate-x-1 transition">→</span>
-      </div>
-    </a>`;
-  }
-
-  function renderSpotiFourHero(list) {
-    const order = ['spoti-isotonic', 'spoti-vitamin-c-orange', 'spoti-vitamin-c-lemon', 'spoti-mint-lemon'];
-    const labels = {
-      'spoti-isotonic': 'Isotonic',
-      'spoti-vitamin-c-orange': 'Vit C Orange',
-      'spoti-vitamin-c-lemon': 'Vit C Lemon',
-      'spoti-mint-lemon': 'Mint & Lemon',
-    };
-    const four = order.map((s) => list.find((p) => p.slug === s)).filter(Boolean);
-    const items = four.length ? four : list;
-    const offsets = [
-      'sm:translate-y-4 sm:-rotate-6 z-10 sm:-mr-2',
-      'sm:-translate-y-2 sm:-rotate-2 z-20 sm:-mx-1',
-      'sm:-translate-y-2 sm:rotate-2 z-30 sm:-mx-1',
-      'sm:translate-y-4 sm:rotate-6 z-10 sm:-ml-2',
-    ];
-    return `
-      <div class="relative w-full py-4">
-        <div class="grid grid-cols-2 sm:flex sm:items-end sm:justify-center gap-4 sm:gap-1 relative z-20">
-          ${items.map((item, idx) => `
-            <a href="/product/${item.slug}" class="group flex flex-col items-center relative ${offsets[idx] || ''}" aria-label="${esc(item.name)}">
-              <img src="${splashSrc(item)}" alt="${esc(item.name)}" class="h-[195px] sm:h-[260px] lg:h-[295px] w-auto object-contain can-shadow-glass transition duration-500 group-hover:scale-110 group-hover:-translate-y-2" />
-              <span class="mt-2 whitespace-nowrap px-2.5 py-0.5 rounded-full bg-white/95 border border-sky-300 text-sky-950 text-[10px] font-bold shadow-sm">${labels[item.slug] || esc(item.name.replace('Spoti ', ''))}</span>
-            </a>`).join('')}
-        </div>
-      </div>`;
-  }
-
-  function brandPage(brandId) {
-    const b = brand(brandId);
+  function brandPage(id) {
+    const b = brand(id);
     if (!b) return null;
-    const list = S.products.filter((p) => p.brand === brandId);
-
-    const cfg = BRAND_CFG[brandId] || BRAND_CFG['big-power'];
-    const heroProducts = list.slice(0, 3);
-    const leadCan = heroProducts[0];
-    const leftCan = heroProducts[1];
-    const rightCan = heroProducts[2];
-    const renderCard = (p) => renderBrandCard(p, brandId);
-
-    const heroDark = cfg.heroDark !== undefined ? cfg.heroDark : !cfg.light;
-    const gridCols = list.length === 1 ? 'max-w-3xl mx-auto' : list.length === 2 ? 'sm:grid-cols-2 max-w-4xl mx-auto' : list.length === 4 ? 'sm:grid-cols-2 lg:grid-cols-4' : 'sm:grid-cols-2 lg:grid-cols-3';
-
+    const st = bstyle(id);
+    const list = S.products.filter((p) => p.brand === id);
+    const light = st.text === '#ffffff';
     return `
-    <!-- 1. Brand Hero Display + Nano Banana 3 Backdrop -->
-    <section class="${cfg.heroCls} relative min-h-[82vh] flex items-center pt-28 pb-24 overflow-hidden">
-      <img src="${cfg.scene}" alt="" aria-hidden="true" class="brand-scene-img absolute inset-0 w-full h-full object-cover ${brandId === 'big-power' ? 'object-right' : ''} ${cfg.sceneOpacity} pointer-events-none select-none" />
-      <div class="absolute inset-0 ${cfg.heroScrimBrand} pointer-events-none" aria-hidden="true"></div>
-      ${cfg.fxHtml}
-
-      <div class="max-w-7xl mx-auto px-6 relative z-10 w-full">
-        <div class="mb-8">${brandSwitcher(brandId, heroDark)}</div>
-        <div class="grid lg:grid-cols-12 gap-10 items-center">
-          <div class="${brandId === 'big-power' ? 'lg:col-span-6' : 'lg:col-span-5'} space-y-6">
-            <div class="inline-flex items-center gap-3 px-4 py-2 rounded-full ${!heroDark ? 'bg-white/85 border border-sky-200/80 text-slate-900' : 'bg-white/12 border border-white/25 text-gold-300'} ${brandId === 'big-bee' ? 'border-amber-400/50 text-amber-800' : ''} backdrop-blur-md shadow-sm">
-              <img src="${b.logo}" alt="${b.name}" class="h-9 w-auto bg-white rounded-full p-0.5" />
-              <span class="text-xs font-extrabold uppercase tracking-[0.18em]">${cfg.kicker}</span>
-            </div>
-            <h1 class="font-display font-black text-5xl sm:text-6xl leading-[1.02] tracking-tight">${cfg.headline}</h1>
-            <p class="${!heroDark ? 'text-slate-700' : 'text-slate-100/95'} text-lg leading-relaxed max-w-xl">${b.blurb}</p>
-            <div class="flex flex-wrap items-center gap-3 pt-1">
-              <a href="#brand-lineup" class="px-7 py-3.5 rounded-full ${cfg.orderBtn} font-display font-bold text-xs uppercase tracking-wider shadow-xl transition hover:-translate-y-0.5">Explore ${list.length} ${list.length === 1 ? 'Drink' : 'Drinks'} ↓</a>
-              <a href="#brand-buy" class="px-7 py-3.5 rounded-full ${!heroDark ? 'bg-white/85 hover:bg-white text-slate-900 border border-slate-300/70' : 'bg-white/12 hover:bg-white/22 text-white border border-white/25'} font-display font-bold text-xs uppercase tracking-wider backdrop-blur-md transition">Where To Buy</a>
-            </div>
-            ${brandId === 'big-power' ? `
-            <div class="flex items-end gap-3 pt-3">
-              ${leftCan ? `<a href="/product/${leftCan.slug}" class="hover:-translate-y-1.5 transition"><img src="${splashSrc(leftCan)}" alt="${esc(leftCan.name)}" class="h-[145px] sm:h-[170px] w-auto object-contain can-shadow -rotate-6" /></a>` : ''}
-              ${leadCan ? `<a href="/product/${leadCan.slug}" class="hover:-translate-y-1.5 transition"><img src="${splashSrc(leadCan)}" alt="${esc(leadCan.name)}" class="h-[185px] sm:h-[215px] w-auto object-contain can-shadow" /></a>` : ''}
-              ${rightCan ? `<a href="/product/${rightCan.slug}" class="hover:-translate-y-1.5 transition"><img src="${splashSrc(rightCan)}" alt="${esc(rightCan.name)}" class="h-[145px] sm:h-[170px] w-auto object-contain can-shadow rotate-6" /></a>` : ''}
-            </div>` : ''}
-          </div>
-
-          <!-- Multi-Can Splash Display (All 4 cans for Spoti Boost; Big Power keeps right 50% open for lion face; trio for others) -->
-          ${brandId === 'big-power' ? `
-          <div class="hidden lg:block lg:col-span-6" aria-hidden="true"></div>` : `
-          <div class="lg:col-span-7 flex items-center justify-center relative min-h-[340px] sm:min-h-[430px]">
-            ${brandId === 'spoti-boost'
-              ? renderSpotiFourHero(list)
-              : `
-                ${brandId === 'big-bee' && leadCan ? renderSplashArtwork(leadCan, true) : ''}
-                ${leftCan ? `<img src="${splashSrc(leftCan)}" alt="${esc(leftCan.name)}" class="hidden sm:block relative z-10 h-[250px] lg:h-[290px] w-auto object-contain can-shadow -rotate-12 -mr-10 opacity-95" />` : ''}
-                ${leadCan ? `<img src="${splashSrc(leadCan)}" alt="${esc(leadCan.name)}" fetchpriority="high" class="relative z-20 h-[340px] sm:h-[440px] w-auto object-contain ${!heroDark ? 'can-shadow-glass' : 'can-shadow'} animate-float" />` : ''}
-                ${rightCan ? `<img src="${splashSrc(rightCan)}" alt="${esc(rightCan.name)}" class="hidden sm:block relative z-10 h-[250px] lg:h-[290px] w-auto object-contain can-shadow rotate-12 -ml-10 opacity-95" />` : ''}
-              `}
-          </div>`}
+    <section class="page-head brand-head" style="background:${st.bg};color:${st.text}">
+      <div class="wrap two-col">
+        <div>
+          ${crumbs([['Home', '/'], ['Shop', '/products'], [b.name, '']])}
+          <img class="brand-logo" src="${b.logo}" alt="${esc(b.name)} logo" />
+          <h1 class="display h1" style="margin-top:16px">${esc(b.name)}</h1>
+          <p class="lead" style="margin-top:14px;max-width:520px">${esc(b.blurb)}</p>
+          <div class="hero-ctas"><a href="#brand-drinks" class="btn ${light ? 'btn-white' : 'btn-ink'}">Shop ${plural(list.length, 'drink')}</a></div>
         </div>
+        <div class="fan" aria-hidden="true">${list.slice(0, 3).map((p) => `<img src="${p.image}" alt="" width="341" height="640" />`).join('')}</div>
       </div>
     </section>
-
-    <!-- 2. Brief Brand Intro & Story -->
-    <section class="${cfg.introBg} py-20 relative">
-      <div class="max-w-7xl mx-auto px-6">
-        <div class="grid lg:grid-cols-12 gap-10 items-center">
-          <div class="lg:col-span-6 reveal space-y-4">
-            <span class="text-xs font-extrabold uppercase tracking-[0.22em] ${cfg.kickerCls}">The ${esc(b.name)} Story</span>
-            <h2 class="font-display font-black text-3xl sm:text-5xl tracking-tight leading-tight">${cfg.storyTitle}</h2>
-            <p class="${cfg.light ? 'text-slate-600' : 'text-slate-200/90'} text-base sm:text-lg leading-relaxed">${cfg.storyBody}</p>
-          </div>
-          <div class="lg:col-span-6 grid sm:grid-cols-3 gap-4 reveal">
-            ${cfg.pillars.map(([title, desc]) => `
-              <div class="p-5 rounded-2xl ${cfg.light ? `bg-white border ${cfg.lightBorder || 'border-amber-200/80'} shadow-sm` : 'bg-white/[0.08] border border-white/16'}">
-                <p class="font-display font-extrabold text-base ${cfg.statCls}">${title}</p>
-                <p class="${cfg.light ? 'text-slate-600' : 'text-slate-200/85'} text-xs leading-relaxed mt-2">${desc}</p>
-              </div>`).join('')}
-          </div>
-        </div>
+    <section class="section" id="brand-drinks">
+      <div class="wrap">
+        <div class="head-row"><h2 class="display h2">${esc(b.name)} drinks</h2><span class="muted" style="font-weight:700">${plural(list.length, 'drink')}</span></div>
+        <div class="grid-products">${list.map(productCard).join('')}</div>
+        <h3 class="display h3" style="margin-top:56px">More brands</h3>
+        <div class="chips" style="margin-top:14px">${S.brands.filter((x) => x.id !== id).map((x) => `<a href="/products/brand/${x.id}" class="chip"><img src="${x.logo}" alt="" loading="lazy" />${esc(x.name)}</a>`).join('')}<a href="/products" class="chip">All drinks</a></div>
       </div>
     </section>
-
-    <!-- 3. Halal & Healthier Choice Section -->
-    ${brandCertSection(b, list, cfg)}
-
-    <!-- 4. Full Product Listing (Official Splash Mockups + Product-Type Splashes) -->
-    <section id="brand-lineup" class="${cfg.listBg} py-24 relative overflow-hidden">
-      <div class="max-w-7xl mx-auto px-6 relative">
-        <div class="mb-12 flex flex-col sm:flex-row sm:items-end justify-between gap-4 reveal">
-          <div>
-            <span class="text-xs font-extrabold uppercase tracking-[0.22em] ${cfg.kickerCls}">Official Splash Lineup</span>
-            <h2 class="font-display font-black text-3xl sm:text-5xl mt-2">Explore Every ${esc(b.name)} Drink</h2>
-          </div>
-          <span class="text-xs font-bold uppercase tracking-wider ${cfg.light ? 'text-slate-600' : 'text-slate-200/85'}">${list.length} ${list.length === 1 ? 'Product' : 'Products'}</span>
-        </div>
-        <div class="grid ${gridCols} gap-6 sm:gap-8">
-          ${list.map(renderCard).join('')}
-        </div>
-      </div>
-    </section>
-
-    <!-- 5. Where Listed & Where To Buy -->
-    <div id="brand-buy">${brandWhereToBuySection(b, cfg)}</div>
-
-    ${ctaBand()}`;
-  }
-
-  function products(filter) {
-    if (filter && filter.brand && brand(filter.brand)) {
-      return brandPage(filter.brand);
-    }
-    let baseList = S.products;
-    let title = 'All Drinks';
-    if (filter && cat(filter)) {
-      baseList = baseList.filter((p) => p.category === filter);
-      title = cat(filter).name;
-    }
-    const tab = (href, label, active) =>
-      `<a href="${href}" class="px-4 py-2.5 rounded-full text-sm font-semibold transition ${active ? 'bg-navy-950 text-gold-400' : 'bg-slate-50 border border-slate-200 text-slate-700 hover:border-gold-500'}">${label}</a>`;
-
-    return `
-    ${pageHero('Our Products', 'Drinks for every moment.', 'Energy, honey, isotonic and vitamin drinks — all JAKIM Halal certified, many carrying the Healthier Choice logo.')}
-    <section class="bg-white text-navy-950 py-16 sm:py-20">
-      <div class="max-w-7xl mx-auto px-6">
-        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-6">
-          <div class="flex flex-wrap gap-2">
-            ${tab('/products', `All (${S.products.length})`, !filter)}
-            ${S.categories.map((c) => tab(`/products/${c.id}`, `${c.name} (${S.products.filter((p) => p.category === c.id).length})`, filter === c.id)).join('')}
-          </div>
-          <div class="relative w-full lg:w-72">
-            <span class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none">${icon('search', 'w-4 h-4')}</span>
-            <input id="product-search" type="search" placeholder="Search drinks or flavours…" aria-label="Search drinks"
-                   class="w-full pl-10 pr-4 py-2.5 rounded-full bg-slate-50 border border-slate-200 text-sm text-navy-950 placeholder-slate-400 focus:outline-none focus:border-gold-500" />
-          </div>
-        </div>
-        <div class="flex flex-wrap gap-2 mb-10">
-          ${S.brands.map((b) => `<a href="/products/brand/${b.id}" class="flex items-center gap-2 pl-1.5 pr-3.5 py-1.5 rounded-full text-xs font-semibold transition ${filter && filter.brand === b.id ? 'bg-gold-400 text-navy-950' : 'bg-slate-50 border border-slate-200 text-slate-600 hover:border-gold-500'}"><img src="${b.logo}" alt="" class="h-6 w-6 object-contain" />${b.name}</a>`).join('')}
-        </div>
-        <h2 class="font-display font-black text-3xl mb-8">${esc(title)} <span id="products-count" class="text-slate-500 font-bold text-xl">· ${baseList.length}</span></h2>
-        <div id="products-grid" class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">${baseList.map(productCard).join('')}</div>
-        <div id="products-empty" class="hidden text-center py-16 rounded-3xl bg-slate-50 border border-slate-200">
-          <p class="font-display font-bold text-xl text-navy-950">No matching drinks found.</p>
-          <p class="text-slate-500 text-sm mt-1">Try another flavour name or clear your search filter.</p>
-          <button type="button" id="products-reset" class="mt-5 px-6 py-2.5 rounded-full bg-navy-950 text-gold-400 font-display font-bold text-xs uppercase tracking-wider">Reset search</button>
-        </div>
-      </div>
-    </section>
-    ${ctaBand()}`;
+    <section class="section bg-cream"><div class="wrap">${qualityCards()}</div></section>
+    <section class="section"><div class="wrap">${wholesaleBand()}</div></section>`;
   }
 
   function product(slug) {
-    const p = S.products.find((x) => x.slug === slug);
+    const p = prod(slug);
     if (!p) return null;
-    const c = cat(p.category);
     const b = brand(p.brand);
-    const sp = splashProfile(p);
-    const cfg = BRAND_CFG[p.brand] || BRAND_CFG['big-power'];
-    const heroDark = cfg.heroDark !== undefined ? cfg.heroDark : !cfg.light;
-    const siblingProducts = S.products.filter((x) => x.slug !== p.slug && x.brand === p.brand);
-    const moreProducts = siblingProducts.length
-      ? siblingProducts.slice(0, 4)
-      : S.products.filter((x) => x.slug !== p.slug && x.category === p.category).slice(0, 4);
-    const moreGridCols = moreProducts.length === 1 ? 'max-w-3xl' : moreProducts.length === 2 ? 'sm:grid-cols-2 max-w-4xl' : moreProducts.length === 3 ? 'sm:grid-cols-2 lg:grid-cols-3' : 'sm:grid-cols-2 lg:grid-cols-4';
-    const bigPowerHero = p.brand === 'big-power';
-    const lightBorder = cfg.lightBorder || 'border-amber-300/60';
-
+    const c = cat(p.category);
+    const item = shopItem(p.slug);
+    const packs = item ? item.packs : [];
+    const buyable = canBuy(p.slug);
+    const first = packs.find((k) => !k.wholesale) || packs[0];
+    const more = S.products.filter((x) => x.slug !== p.slug && x.brand === p.brand).concat(S.products.filter((x) => x.brand !== p.brand && x.category === p.category)).slice(0, 4);
+    const askText = `Hi, I'd like to order ${productTitle(p)}.`;
     return `
-    <!-- 1. Brand-Themed Product Hero + Flavor-Specific Splash + Nano Banana Backdrop -->
-    <section class="${cfg.heroCls} relative pt-28 pb-24 overflow-hidden">
-      <img src="${cfg.scene}" alt="" aria-hidden="true" class="brand-scene-img absolute inset-0 w-full h-full object-cover ${bigPowerHero ? 'object-right' : ''} ${cfg.sceneOpacity} pointer-events-none select-none" />
-      <div class="absolute inset-0 ${bigPowerHero ? cfg.heroScrimBrand : cfg.heroScrimProduct} pointer-events-none" aria-hidden="true"></div>
-      ${cfg.fxHtml}
-
-      <div class="max-w-7xl mx-auto px-6 relative z-10">
-        <nav aria-label="Breadcrumb" class="flex flex-wrap items-center gap-2 text-xs font-bold uppercase tracking-widest ${!heroDark ? 'text-slate-600' : 'text-slate-200/80'} mb-8">
-          <a href="/products" class="hover:underline transition">Products</a>
-          <span>/</span>
-          <a href="/products/brand/${b.id}" class="${cfg.heroKickerCls || cfg.kickerCls} hover:underline transition">${esc(b.name)}</a>
-          <span>/</span>
-          <span class="${!heroDark ? 'text-slate-900' : 'text-white'}">${esc(p.name)}</span>
-        </nav>
-
-        <div class="grid lg:grid-cols-12 gap-8 lg:gap-10 items-center">
-          ${bigPowerHero ? '' : `
-          <div class="lg:col-span-5 flex items-center justify-center min-h-[380px] sm:min-h-[460px] relative py-4">
-            ${renderSplashArtwork(p, true)}
-            <img src="${splashSrc(p)}" ${canDims(p)} alt="${esc(p.name)} can" fetchpriority="high" class="relative z-10 h-[360px] sm:h-[460px] w-auto object-contain ${!heroDark ? 'can-shadow-glass' : 'can-shadow'} animate-float" />
-          </div>`}
-
-          <div class="${bigPowerHero ? 'lg:col-span-6' : 'lg:col-span-7'} space-y-6">
-            ${bigPowerHero ? `
-            <div class="flex items-center gap-4 pt-1">
-              <img src="${splashSrc(p)}" ${canDims(p)} alt="${esc(p.name)} can" class="h-[190px] sm:h-[225px] w-auto object-contain can-shadow shrink-0 animate-float" />
-              <div class="space-y-3">` : ''}
-            <div class="flex flex-wrap items-center gap-2.5">
-              <a href="/products/brand/${b.id}" class="inline-flex items-center gap-2.5 pr-3.5 pl-1.5 py-1.5 rounded-full ${!heroDark ? `bg-white/90 border ${lightBorder} text-slate-900` : 'bg-white/12 border border-white/25 text-white'} backdrop-blur-md transition hover:scale-105">
-                <img src="${b.logo}" alt="${b.name} logo" class="h-8 w-8 object-contain bg-white rounded-full p-0.5" />
-                <span class="text-xs font-extrabold uppercase tracking-wider">${esc(b.name)}</span>
-              </a>
-              <span class="px-4 py-1.5 rounded-full ${cfg.heroChipCls || cfg.chipCls} text-xs font-bold uppercase tracking-widest">${esc(p.type)}</span>
-              <span class="px-3.5 py-1.5 rounded-full ${sp.badgeCls} border text-xs font-bold tracking-wide">${sp.tag}</span>
-            </div>
-
-            <h1 class="font-display font-black text-4xl sm:text-6xl tracking-tight leading-[1.04]">${esc(p.name)}</h1>
-            <p class="${!heroDark ? 'text-slate-700' : 'text-slate-100/95'} text-base sm:text-lg leading-relaxed max-w-2xl">${esc(p.description)}</p>
-            ${bigPowerHero ? '</div></div>' : ''}
-
-            <div class="grid grid-cols-2 sm:grid-cols-3 gap-4 pt-1">
-              <div class="p-4 rounded-2xl ${!heroDark ? `bg-white/85 border ${lightBorder}` : 'bg-white/[0.08] border border-white/20 backdrop-blur-md'}">
-                <p class="text-[11px] uppercase tracking-wider ${!heroDark ? 'text-slate-500' : 'text-slate-200/80'}">Can size</p>
-                <p class="font-display font-extrabold text-xl mt-0.5">${p.volume}</p>
-              </div>
-              <div class="p-4 rounded-2xl ${!heroDark ? `bg-white/85 border ${lightBorder}` : 'bg-white/[0.08] border border-white/20 backdrop-blur-md'}">
-                <p class="text-[11px] uppercase tracking-wider ${!heroDark ? 'text-slate-500' : 'text-slate-200/80'}">Category</p>
-                <p class="font-display font-bold mt-0.5">${c.name}</p>
-              </div>
-              <div class="p-4 rounded-2xl ${!heroDark ? `bg-white/85 border ${lightBorder}` : 'bg-white/[0.08] border border-white/20 backdrop-blur-md'} col-span-2 sm:col-span-1">
-                <p class="text-[11px] uppercase tracking-wider ${!heroDark ? 'text-slate-500' : 'text-slate-200/80'}">Brand</p>
-                <p class="font-display font-bold mt-0.5">${b.name}</p>
-              </div>
-            </div>
-
-            <div class="flex flex-wrap items-center gap-3">
-              ${(p.halal || p.healthierChoice) ? `<div class="inline-flex items-center gap-3 px-4 py-2 rounded-2xl bg-white shadow-sm">${badges(p, 'h-10')}</div>` : ''}
-              ${p.awards.map((a) => `<span class="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-gold-400 text-navy-950 text-xs font-bold shadow-sm">${icon('trophy', 'w-4 h-4')} ${esc(a)}</span>`).join('')}
-            </div>
-
-            <div class="flex flex-wrap items-center gap-3 pt-2">
-              <a href="/contact?product=${encodeURIComponent(p.name)}" class="px-7 py-4 rounded-full ${cfg.orderBtn} font-display font-bold text-xs uppercase tracking-wider shadow-lg transition hover:-translate-y-0.5">Enquire about this drink →</a>
-              <a href="#product-buy" class="px-6 py-4 rounded-full ${!heroDark ? `bg-white/85 hover:bg-white text-slate-900 border ${lightBorder}` : 'bg-white/12 hover:bg-white/22 text-white border border-white/25'} font-display font-bold text-xs uppercase tracking-wider backdrop-blur-md transition">Where to buy ↓</a>
-            </div>
+    <div class="wrap">
+      <div class="pd">
+        <div>
+          <div style="margin-bottom:14px">${crumbs([['Shop', '/products'], [b.name, `/products/brand/${b.id}`], [p.name, '']])}</div>
+          <div class="pd-media" style="--tint:${tint(p)}"><img src="${p.image}" alt="${esc(productTitle(p))} can" width="341" height="640" fetchpriority="high" /></div>
+        </div>
+        <div>
+          <a href="/products/brand/${b.id}" class="pd-brand"><img src="${b.logo}" alt="" />${esc(b.name)}</a>
+          <h1 class="display">${esc(p.name)}</h1>
+          <div class="pd-facts">
+            <span class="tag tag-ink">${esc(p.volume)} can</span>
+            <span class="tag">${esc(c ? c.name : p.type)}</span>
+            ${p.halal ? '<span class="tag tag-green">JAKIM Halal</span>' : ''}
+            ${p.healthierChoice ? '<span class="tag tag-green">Healthier Choice</span>' : ''}
           </div>
-          ${bigPowerHero ? '<div class="hidden lg:block lg:col-span-6" aria-hidden="true"></div>' : ''}
-        </div>
-      </div>
-    </section>
+          <p class="desc">${esc(p.description)}</p>
 
-    <!-- 2. Brand Craft & Highlights -->
-    <section class="${cfg.introBg} py-20">
-      <div class="max-w-7xl mx-auto px-6 grid lg:grid-cols-12 gap-10 items-center">
-        <div class="lg:col-span-6 reveal space-y-4">
-          <span class="text-xs font-extrabold uppercase tracking-[0.22em] ${cfg.kickerCls}">${esc(b.name)} Craftsmanship</span>
-          <h2 class="font-display font-black text-3xl sm:text-4xl tracking-tight leading-tight">${cfg.storyTitle}</h2>
-          <p class="${cfg.light ? 'text-slate-600' : 'text-slate-200/90'} text-base leading-relaxed">${cfg.storyBody}</p>
-        </div>
-        <div class="lg:col-span-6 grid sm:grid-cols-3 gap-4 reveal">
-          ${cfg.pillars.map(([title, desc]) => `
-            <div class="p-5 rounded-2xl ${cfg.light ? `bg-white border ${cfg.lightBorder || 'border-amber-200/80'} shadow-sm` : 'bg-white/[0.08] border border-white/16'}">
-              <p class="font-display font-extrabold text-base ${cfg.statCls}">${title}</p>
-              <p class="${cfg.light ? 'text-slate-600' : 'text-slate-200/85'} text-xs leading-relaxed mt-2">${desc}</p>
-            </div>`).join('')}
-        </div>
-      </div>
-    </section>
-
-    <!-- 3. Halal & Healthier Choice Certifications -->
-    ${brandCertSection(b, [p], cfg)}
-
-    <!-- 4. More Drinks From This Brand -->
-    ${moreProducts.length ? `
-    <section class="${cfg.listBg} py-20 relative overflow-hidden">
-      <div class="max-w-7xl mx-auto px-6">
-        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
-          <div>
-            <span class="text-xs font-extrabold uppercase tracking-[0.22em] ${cfg.kickerCls}">${siblingProducts.length ? `More From ${esc(b.name)}` : 'Similar Drinks'}</span>
-            <h2 class="font-display font-black text-3xl sm:text-4xl mt-1">You Might Also Like</h2>
+          <div class="pd-buy" id="buy" data-slug="${p.slug}">
+            ${buyable ? `
+            <h2>Choose a pack</h2>
+            <div class="packs" role="radiogroup" aria-label="Pack">
+              ${packs.map((k) => `
+                <label class="pack">
+                  <input type="radio" name="pack" value="${k.id}" data-min="${k.min}" ${first && k.id === first.id ? 'checked' : ''} />
+                  <span class="dot"></span>
+                  <span class="p-main"><span class="p-label">${esc(k.label)}</span><span class="p-sub">${k.wholesale ? `For shops · minimum ${k.min} cartons` : k.units === 1 ? 'Mix and match with other drinks' : 'Best value for home &amp; office'}</span></span>
+                  <span class="p-price">${k.price === null ? 'Quote' : rm(k.price)}${unitNote(k) ? `<small>${unitNote(k)}</small>` : ''}</span>
+                </label>`).join('')}
+            </div>
+            <div class="buy-row">
+              <div class="qty" data-qty><button type="button" data-step="-1" aria-label="Fewer">−</button><input type="number" inputmode="numeric" min="1" max="9999" value="1" aria-label="Quantity" /><button type="button" data-step="1" aria-label="More">+</button></div>
+              <button type="button" class="btn btn-ink" data-add-pd>${icon('bag')} Add to cart</button>
+            </div>
+            <button type="button" class="btn btn-wa btn-block" style="margin-top:10px" data-buy-now>${icon('whatsapp')} Buy now on WhatsApp</button>
+            <p class="pd-small">${icon('truck')} Delivery in the Klang Valley, courier across Malaysia, or self-pickup in Seri Kembangan.</p>` : `
+            <div class="notice ${item ? 'notice-red' : ''}">${icon('info')}<span>${item ? `${esc(p.name)} is sold out at the moment.` : `${esc(p.name)} is not in our online shop yet.`} Message us and we'll help you get it.</span></div>
+            <div class="buy-row">${waLink(askText) ? `<a href="${waLink(askText)}" target="_blank" rel="noopener" class="btn btn-wa">${icon('whatsapp')} Ask on WhatsApp</a>` : ''}<a href="/contact?product=${encodeURIComponent(p.name)}" class="btn btn-line">Send an enquiry</a></div>`}
           </div>
-          <a href="/products/brand/${b.id}" class="text-xs font-bold uppercase tracking-wider ${cfg.kickerCls} hover:underline">View full ${esc(b.name)} page →</a>
         </div>
-        <div class="grid ${moreGridCols} gap-6">${moreProducts.map((item) => renderBrandCard(item, item.brand)).join('')}</div>
       </div>
-    </section>` : ''}
+    </div>
+    ${buyable ? `<div class="sticky-buy" id="sticky-buy"><span class="sb-name">${esc(p.name)}<small>${first ? `${esc(first.label)}${first.price !== null ? ` · ${rm(first.price)}` : ''}` : ''}</small></span><button type="button" class="btn btn-ink btn-sm" data-add-pd>${icon('bag')} Add to cart</button></div>` : ''}
 
-    <!-- 5. Where To Buy -->
-    <div id="product-buy">${brandWhereToBuySection(b, cfg)}</div>
-
-    <!-- 6. Quick answers about this drink -->
-    <section class="bg-slate-50 py-16 sm:py-20">
-      <div class="max-w-3xl mx-auto px-6">
-        <span class="text-xs font-extrabold uppercase tracking-[0.22em] text-gold-700">Quick answers</span>
-        <h2 class="font-display font-black text-3xl sm:text-4xl text-navy-950 mt-1 mb-8">${esc(productTitle(p))}: FAQ</h2>
-        ${faqList(false, productFaqs(p).map((f) => ({ q: esc(f.q), a: esc(f.a) })))}
+    <section class="section bg-cream">
+      <div class="wrap two-col" style="align-items:start">
+        <div>
+          <p class="kicker" style="color:var(--red)">Good to know</p>
+          <h2 class="display h2" style="margin-top:12px">${esc(productTitle(p))}</h2>
+          <div class="stat-row" style="margin-top:24px;grid-template-columns:repeat(2,1fr)">
+            <div class="stat"><b>${esc(p.volume)}</b><span>Can size</span></div>
+            <div class="stat"><b>${p.halal ? 'Halal' : '—'}</b><span>JAKIM certified</span></div>
+          </div>
+        </div>
+        <div>${faqList(productFaqs(p))}</div>
       </div>
     </section>
-    ${ctaBand()}`;
+
+    ${more.length ? `
+    <section class="section">
+      <div class="wrap">
+        <div class="head-row"><h2 class="display h2">You might also like</h2><a href="/products/brand/${b.id}" class="link-arrow">All ${esc(b.name)} ${icon('arrow')}</a></div>
+        <div class="grid-products">${more.map(productCard).join('')}</div>
+      </div>
+    </section>` : ''}`;
   }
 
-  // Questions and answers for a drink, from its facts. Also used for the page's FAQ structured data.
-  function productFaqs(p) {
-    const b = brand(p.brand);
-    const c = cat(p.category);
-    const exportCount = S.countries.length - 1;
-    const list = [
-      { q: `What is ${productTitle(p)}?`, a: `${productTitle(p)} is a ${p.volume} canned ${(p.type || 'drink').toLowerCase()} from the ${b ? b.name : 'Big Power'} range, made by ${C.name} in Malaysia. ${p.description}` },
-    ];
-    if (p.halal) list.push({ q: `Is ${p.name} Halal?`, a: `Yes. ${p.name} is made in our JAKIM Halal certified facility in Seri Kembangan, Selangor, Malaysia.` });
-    if (p.healthierChoice) list.push({ q: `Does ${p.name} carry the Healthier Choice logo?`, a: `Yes. ${p.name} carries the Healthier Choice logo from the Ministry of Health Malaysia.` });
-    list.push({ q: `Where can I buy ${p.name}?`, a: `${p.name} is sold through retail chains and distributors across Malaysia and exported to ${exportCount} markets. For wholesale or export orders, contact our sales team at ${C.email} or ${C.phone}.` });
-    if (c) list.push({ q: `What other ${c.name.toLowerCase()} does ${C.name} make?`, a: `Our ${c.name.toLowerCase()} include ${S.products.filter((x) => x.category === p.category && x.slug !== p.slug).map(productTitle).join(', ')}.` });
-    return list;
+  // The cart lives in the browser, so the server sends an empty shell that the browser fills in.
+  function checkout() {
+    return `
+    ${pageHead({ tone: 'cream', crumbs: [['Home', '/'], ['Shop', '/products'], ['Checkout', '']], title: 'Checkout', lead: 'Check your order, add your details, then send it to us on WhatsApp.' })}
+    <div class="wrap"><div id="checkout-root" class="co"><p class="muted">Loading your cart…</p></div></div>
+    <noscript><div class="wrap"><p class="notice">Please turn on JavaScript to order online, or call us on ${esc(C.phone)}.</p></div></noscript>`;
   }
 
   function about() {
+    const years = new Date().getFullYear() - C.founded;
     return `
-    ${pageHero('About Asia Big Power', 'From humble beginnings to a global Malaysian brand.', 'Our journey since 2016 has been defined by resilience and innovation.')}
-    <section class="bg-white text-navy-950 py-20">
-      <div class="max-w-7xl mx-auto px-6 grid md:grid-cols-2 gap-6">
-        <div class="reveal rounded-3xl bg-navy-950 text-white p-10">
-          ${eyebrow('Our Vision', true)}
-          <p class="font-display font-black text-3xl mt-3 leading-tight">${C.vision}</p>
+    ${pageHead({ tone: 'ink', crumbs: [['Home', '/'], ['About us', '']], kicker: 'About us', title: 'Proudly Malaysian since ' + C.founded + '.', lead: `${esc(C.name)} makes energy, honey, isotonic and vitamin drinks in Seri Kembangan, Selangor, for shelves across Malaysia and ${S.countries.length - 1} export markets.` })}
+    <section class="section">
+      <div class="wrap">
+        <div class="stat-row">
+          <div class="stat"><b>${C.founded}</b><span>Founded in Seri Kembangan</span></div>
+          <div class="stat"><b>${S.brands.length}</b><span>Brands</span></div>
+          <div class="stat"><b>${S.products.length}</b><span>Drinks in the range</span></div>
+          <div class="stat"><b>${S.countries.length - 1}</b><span>Export markets</span></div>
         </div>
-        <div class="reveal rounded-3xl bg-gold-400 text-navy-950 p-10">
-          <span class="text-xs font-extrabold uppercase tracking-[0.22em] text-navy-800">Our Mission</span>
-          <p class="font-display font-black text-3xl mt-3 leading-tight">${C.mission}</p>
-        </div>
-      </div>
-    </section>
-
-    <!-- The Journey: scrolls sideways while the section is pinned (desktop) -->
-    <section class="hscroll bg-navy-950 text-white relative" aria-label="Our story">
-      <div class="hscroll-pin">
-        <div class="max-w-7xl mx-auto px-6 w-full hscroll-head">
-          <div class="flex items-end justify-between gap-6">
-            <div>${eyebrow('Our Story', true)}<h2 class="font-display font-black text-4xl sm:text-6xl tracking-tight mt-2">The Journey</h2></div>
-            <p class="hidden lg:block text-slate-400 text-sm max-w-xs text-right">From one factory in Seri Kembangan in ${C.founded} to drinks on shelves in ${S.countries.length} countries.</p>
-          </div>
-          <div class="hscroll-bar mt-8" aria-hidden="true"><span></span></div>
-        </div>
-        <ol class="hscroll-track">
-          ${S.timeline.map((t, i) => `
-            <li class="hscroll-card">
-              <span class="hscroll-num font-display font-black" aria-hidden="true">${String(i + 1).padStart(2, '0')}</span>
-              <p class="text-xs font-bold uppercase tracking-[0.2em] text-gold-400">${t.label}</p>
-              <h3 class="font-display font-extrabold text-2xl sm:text-3xl mt-3">${t.title}</h3>
-              <p class="text-slate-300 leading-relaxed mt-4">${t.text}</p>
-            </li>`).join('')}
-        </ol>
-      </div>
-    </section>
-
-    <section class="bg-navy-glow py-20">
-      <div class="max-w-7xl mx-auto px-6">
-        <div class="reveal mb-12">${eyebrow('Journey of Excellence', true)}<h2 class="font-display font-black text-4xl text-white mt-2">Awards &amp; Recognition</h2></div>
-        <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
-          ${S.awards.map((a) => `
-            <div class="reveal p-6 rounded-3xl bg-white/5 border border-white/10 backdrop-blur-md">
-              <span class="w-11 h-11 rounded-xl bg-gold-400 text-navy-950 flex items-center justify-center">${icon('trophy', 'w-5 h-5')}</span>
-              <p class="font-display font-bold text-white text-lg mt-4">${a.title}</p>
-              <p class="text-slate-400 text-sm mt-1.5 leading-relaxed">${a.text}</p>
-            </div>`).join('')}
+        <div class="vm" style="margin-top:20px">
+          <div class="bg-yellow"><p class="kicker">Our vision</p><p>${esc(C.vision)}</p></div>
+          <div style="background:var(--red);color:#fff"><p class="kicker">Our mission</p><p>${esc(C.mission)}</p></div>
         </div>
       </div>
     </section>
-
-    <section class="bg-white text-navy-950 py-20">
-      <div class="max-w-7xl mx-auto px-6 grid md:grid-cols-2 gap-8">
-        <div class="reveal rounded-3xl border border-slate-200 p-8 flex gap-6 items-start">
-          <img src="images/halal-malaysia.webp" alt="JAKIM Halal Malaysia" class="h-24 w-24 shrink-0" loading="lazy" />
-          <div>
-            <h3 class="font-display font-extrabold text-2xl">Malaysian Halal Certified</h3>
-            <p class="text-slate-600 leading-relaxed mt-2">Our entire production process adheres to the strictest Shariah requirements. We are proud to be certified by JAKIM, ensuring every product meets the highest religious and hygiene standards.</p>
-          </div>
-        </div>
-        <div class="reveal rounded-3xl border border-slate-200 p-8 flex gap-6 items-start">
-          <img src="images/healthier-choice-malaysia.webp" alt="Healthier Choice Malaysia" class="h-20 w-auto shrink-0" loading="lazy" />
-          <div>
-            <h3 class="font-display font-extrabold text-2xl">Healthier Choice Certified</h3>
-            <p class="text-slate-600 leading-relaxed mt-2">Many of our products carry the "Healthier Choice" logo from the Ministry of Health Malaysia — lower in sugar and quality tested.</p>
-          </div>
-        </div>
+    <section class="section dark">
+      <div class="wrap">
+        <div class="head-row"><div><p class="kicker" style="color:var(--yellow)">Our story</p><h2 class="display h2" style="margin-top:12px">${years} years of energy.</h2></div></div>
+        <ol class="timeline">${S.timeline.map((t, i) => `<li><span class="t-num">${String(i + 1).padStart(2, '0')}</span><p class="t-label">${esc(t.label)}</p><h3>${esc(t.title)}</h3><p>${esc(t.text)}</p></li>`).join('')}</ol>
+      </div>
+    </section>
+    <section class="section bg-cream">
+      <div class="wrap">
+        <div class="head-row"><div><p class="kicker" style="color:var(--red)">Recognition</p><h2 class="display h2" style="margin-top:12px">Awards.</h2></div></div>
+        <div class="quality">${S.awards.map((a) => `<div class="q-card"><span class="q-ico">${icon('trophy')}</span><h3>${esc(a.title)}</h3><p>${esc(a.text)}</p></div>`).join('')}</div>
       </div>
     </section>
     ${ctaBand()}`;
@@ -1462,34 +507,22 @@
 
   function network() {
     return `
-    ${pageHero('Our Network', 'Malaysian roots, international standards.', 'Fuelling accessibility across Malaysia and beyond through strong retail, distribution and export partnerships.')}
-    <section class="bg-white text-navy-950 py-20">
-      <div class="max-w-7xl mx-auto px-6">
-        <div class="reveal mb-10">${eyebrow('Domestic Market')}<h2 class="font-display font-black text-4xl mt-2">Across Malaysia</h2></div>
-        <div class="grid sm:grid-cols-3 gap-5">
-          ${S.domestic.map((d) => `
-            <div class="reveal rounded-3xl bg-slate-50 border border-slate-200 p-8">
-              <p class="font-display font-black text-5xl text-gold-700">${d.value}</p>
-              <p class="mt-2 font-semibold text-slate-700">${d.label}</p>
-            </div>`).join('')}
-        </div>
+    ${pageHead({ tone: 'ink', crumbs: [['Home', '/'], ['Global network', '']], kicker: 'Global network', title: 'Malaysian roots. Regional reach.', lead: 'Our drinks are stocked by retail chains and distributors across Malaysia and exported through regional partners.' })}
+    <section class="section">
+      <div class="wrap">
+        <div class="stat-row" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr))">${S.domestic.map((d) => `<div class="stat"><b>${esc(d.value)}</b><span>${esc(d.label)}</span></div>`).join('')}</div>
       </div>
     </section>
-    <section class="bg-navy-glow py-20">
-      <div class="max-w-7xl mx-auto px-6 grid lg:grid-cols-2 gap-12 items-center">
-        <div class="reveal">
-          ${eyebrow('International Reach', true)}
-          <h2 class="font-display font-black text-4xl text-white mt-2">Beyond the Borders</h2>
-          <p class="text-slate-300 text-lg leading-relaxed mt-4">From our headquarters in Selangor, Asia Big Power drinks reach customers across Southeast Asia, South Asia, China, the Middle East and Africa.</p>
-          <div class="flex flex-wrap gap-2.5 mt-8">
-            ${S.countries.map((c) => `<span class="px-4 py-2 rounded-full ${c === 'Malaysia' ? 'bg-gold-400 text-navy-950' : 'bg-white/10 border border-white/15 text-white'} text-sm font-semibold">${c}</span>`).join('')}
-          </div>
-          <a href="/partners" class="inline-block mt-10 px-7 py-4 rounded-full bg-gold-400 hover:bg-gold-300 text-navy-950 font-display font-bold text-sm transition">Become a partner</a>
+    <section class="section dark">
+      <div class="wrap two-col">
+        <div>
+          <p class="kicker" style="color:var(--yellow)">Where we export</p>
+          <h2 class="display h2" style="margin-top:12px">${S.countries.length} countries.</h2>
+          <p class="lead muted" style="margin-top:14px">From our headquarters in Selangor to customers across Southeast Asia, South Asia, China, the Middle East and Africa.</p>
+          <div class="pills" style="margin-top:22px">${S.countries.map((c) => `<span class="pill ${c === 'Malaysia' ? 'on' : ''}">${esc(c)}</span>`).join('')}</div>
+          <div class="hero-ctas"><a href="/partners" class="btn btn-yellow">Become a partner</a></div>
         </div>
-        <div class="reveal relative">
-          <div class="absolute -inset-4 bg-blue-600/20 blur-3xl rounded-full"></div>
-          <img src="images/export-map.webp" alt="Map of Asia Big Power export markets: from Malaysia to Singapore, Brunei, Indonesia, the Philippines, Vietnam, Cambodia, Myanmar, China, Sri Lanka, Dubai and Nigeria" width="1400" height="655" loading="lazy" class="relative rounded-3xl border border-white/10 w-full" />
-        </div>
+        <img class="rounded-img" src="images/export-map.webp" alt="Map of Asia Big Power export markets from Malaysia" width="1400" height="655" loading="lazy" />
       </div>
     </section>
     ${ctaBand()}`;
@@ -1497,56 +530,38 @@
 
   function gallery() {
     return `
-    ${pageHero('Visual Gallery', 'Behind every can.', 'The people, places and production behind Asia Big Power beverages.')}
-    <section class="bg-white text-navy-950 py-20">
-      <div class="max-w-7xl mx-auto px-6">
-        <div class="grid md:grid-cols-2 gap-6">
-          ${S.gallery.map((g) => `
-            <figure class="reveal group relative rounded-3xl overflow-hidden ${g.contain ? 'bg-navy-glow' : 'bg-slate-100'} aspect-[4/3]">
-              <img src="${g.image}" alt="${g.title}" loading="lazy" class="w-full h-full ${g.contain ? 'object-contain p-8 can-shadow' : 'object-cover'} group-hover:scale-105 transition duration-700" />
-              <figcaption class="absolute inset-x-0 bottom-0 p-6 bg-gradient-to-t from-navy-950/90 to-transparent text-white">
-                <p class="font-display font-bold text-xl">${g.title}</p>
-                <p class="text-sm text-slate-300">${g.text}</p>
-              </figcaption>
-            </figure>`).join('')}
-        </div>
-        <h2 class="font-display font-black text-3xl mt-20 mb-8">The Range</h2>
-        <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-4">
-          ${S.products.map((p) => `
-            <a href="/product/${p.slug}" class="reveal group rounded-2xl glass-product-thumb p-3 flex items-center justify-center aspect-[3/5]">
-              <img src="${p.image}" alt="${esc(p.name)}" loading="lazy" class="relative z-10 max-h-full w-auto can-shadow-glass group-hover:scale-110 transition duration-500" />
-            </a>`).join('')}
-        </div>
+    ${pageHead({ tone: 'cream', crumbs: [['Home', '/'], ['Gallery', '']], kicker: 'Gallery', title: 'Behind every can.', lead: 'The people, places and drinks of Asia Big Power.' })}
+    <section class="section">
+      <div class="wrap">
+        <div class="gallery">${S.gallery.map((g) => `<figure class="${g.contain ? 'contain' : ''}"><img src="${g.image}" alt="${esc(g.title)}" loading="lazy" /><figcaption><b>${esc(g.title)}</b>${esc(g.text)}</figcaption></figure>`).join('')}</div>
+        <h2 class="display h2" style="margin:64px 0 24px">The range</h2>
+        <div class="grid-products">${S.products.map(productCard).join('')}</div>
       </div>
     </section>`;
   }
 
-  function eventsPage(activeType = '') {
+  function eventsPage(activeType) {
     const all = allPosts();
     const types = Object.keys(POST_TYPES).filter((t) => all.some((p) => (p.type || 'blog') === t));
-    const filtered = activeType ? all.filter((p) => (p.type || 'blog') === activeType) : all;
-    const [lead, ...rest] = filtered;
-    const tab = (t, label) => {
-      const active = (t || '') === (activeType || '');
-      return `<a href="/events${t ? `?type=${t}` : ''}" ${active ? 'aria-current="page"' : ''} class="px-5 py-2.5 rounded-full text-sm font-semibold transition ${active ? 'bg-navy-950 text-gold-400' : 'bg-white border border-slate-200 text-slate-700 hover:border-gold-500'}">${label}</a>`;
-    };
-
+    const list = activeType ? all.filter((p) => (p.type || 'blog') === activeType) : all;
+    const lead = list[0]; const rest = list.slice(1);
+    const chip = (t, label) => { const on = (t || '') === (activeType || ''); return `<a href="/events${t ? `?type=${t}` : ''}" class="chip ${on ? 'is-on' : ''}" ${on ? 'aria-current="page"' : ''}>${label}</a>`; };
     return `
-    ${pageHero('Events & News', 'Events, exhibitions and news.', 'Trade shows we exhibit at, community events we support, and stories from the Asia Big Power team.')}
-
-    <section class="bg-slate-50 text-navy-950 py-16 sm:py-20">
-      <div class="max-w-7xl mx-auto px-6 space-y-10">
-        <div class="flex flex-wrap items-center justify-between gap-4">
-          <nav class="flex flex-wrap gap-2" aria-label="Filter posts">
-            ${tab('', 'All')}
-            ${types.map((t) => tab(t, POST_TYPES[t] + (t === 'blog' ? '' : 's'))).join('')}
-          </nav>
-          <p class="text-sm text-slate-500">${filtered.length} ${filtered.length === 1 ? 'post' : 'posts'}</p>
-        </div>
-
-        ${lead ? eventCard(lead, true) : '<p class="text-slate-600">Nothing here yet. Check back soon.</p>'}
-        ${rest.length ? `<div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">${rest.map((ev) => eventCard(ev, false)).join('')}</div>` : ''}
-        ${newsletterBanner()}
+    ${pageHead({ tone: 'cream', crumbs: [['Home', '/'], ['Events & news', '']], kicker: 'Events & news', title: 'Where we’ve been.', lead: 'Trade shows we exhibit at, community events we support, and news from the Asia Big Power team.' })}
+    <section class="section" style="padding-top:32px">
+      <div class="wrap">
+        <div class="head-row" style="margin-bottom:22px"><nav class="chips" aria-label="Filter posts">${chip('', 'All')}${types.map((t) => chip(t, POST_TYPES[t] + (t === 'blog' ? '' : 's'))).join('')}</nav><span class="muted" style="font-weight:700">${plural(list.length, 'post')}</span></div>
+        ${lead ? `
+        <article class="post-lead">
+          <div class="pc-img"><img src="${esc(smUpload(lead.image || 'images/klcc-night.webp'))}" alt="" loading="lazy" /></div>
+          <div class="pc-body">
+            <span class="tag tag-ink" style="align-self:flex-start">${typeLabel(lead)}</span>
+            <div class="meta"><span>${icon('calendar')} ${fmtRange(lead)}</span>${lead.location ? `<span>${icon('pin')} ${esc(lead.location)}</span>` : ''}</div>
+            <h2><a href="/events/${esc(lead.slug)}">${esc(lead.title)}</a></h2>
+            ${lead.excerpt ? `<p class="muted">${esc(lead.excerpt)}</p>` : ''}
+          </div>
+        </article>` : '<div class="empty"><p>Nothing here yet. Check back soon.</p></div>'}
+        ${rest.length ? `<div class="posts">${rest.map(postCard).join('')}</div>` : ''}
       </div>
     </section>`;
   }
@@ -1558,429 +573,197 @@
     const related = all.filter((x) => x.slug !== p.slug).slice(0, 3);
     const imgSrc = p.image || 'images/klcc-night.webp';
     const isEvent = p.type === 'event' || p.type === 'exhibition';
-    const details = [
-      ['Date', fmtRange(p)],
-      ['Venue', p.venue || p.location],
-      ['Booth', p.booth],
-    ].filter(([, v]) => v);
-
+    const details = [['Date', fmtRange(p)], ['Venue', p.venue || p.location], ['Booth', p.booth]].filter((d) => d[1]);
     return `
-    <section class="bg-navy-glow pt-28 sm:pt-32 pb-16">
-      <div class="max-w-4xl mx-auto px-6">
-        <a href="/events" class="text-sm font-semibold text-gold-400 hover:text-gold-300 transition">← Events &amp; News</a>
-        <div class="flex flex-wrap items-center gap-4 mt-6 text-sm text-slate-300">
-          <span class="px-3 py-1 rounded-full bg-gold-400/15 border border-gold-400/35 text-gold-300 text-sm font-bold">${typeLabel(p)}</span>
-          <span class="inline-flex items-center gap-1.5">${icon('calendar', 'w-4 h-4 text-gold-400')} ${fmtRange(p)}</span>
-          ${p.location ? `<span class="inline-flex items-center gap-1.5">${icon('pin', 'w-4 h-4 text-gold-400')} ${esc(p.location)}</span>` : ''}
+    ${pageHead({
+      tone: 'ink', crumbs: [['Home', '/'], ['Events & news', '/events'], [p.title, '']], title: esc(p.title), lead: p.excerpt ? esc(p.excerpt) : '',
+      extra: `<div class="meta" style="margin-top:18px;color:#c6cbe0"><span class="tag" style="background:var(--yellow)">${typeLabel(p)}</span><span>${icon('calendar')} ${fmtRange(p)}</span>${p.location ? `<span>${icon('pin')} ${esc(p.location)}</span>` : ''}</div>`,
+    })}
+    <section class="section" style="padding-top:40px">
+      <div class="wrap">
+        <div class="article-hero ${p.contain ? 'contain' : ''}"><img src="${esc(imgSrc)}" ${!p.contain && smUpload(imgSrc) !== imgSrc ? `srcset="${esc(smUpload(imgSrc))} 960w, ${esc(imgSrc)} 2000w" sizes="(max-width: 960px) 100vw, 1200px"` : ''} alt="${esc(p.imageAlt || p.title)}" fetchpriority="high" /></div>
+        <div class="article">
+          ${isEvent && details.length ? `<dl class="facts-box">${details.map((d) => `<div><dt>${d[0]}</dt><dd>${esc(d[1])}</dd></div>`).join('')}</dl>` : ''}
+          ${p.partner || p.partnerLogo ? `<div class="notice" style="background:#fff;border:2px solid var(--line);align-items:center"><span style="font-weight:800">In partnership with</span>${p.partnerLogo ? `<img src="${esc(p.partnerLogo)}" alt="${esc(p.partner || 'Event partner')}" style="height:48px;width:auto" loading="lazy" />` : `<b>${esc(p.partner)}</b>`}</div>` : ''}
+          ${renderBody(p.body)}
+          ${p.gallery && p.gallery.length ? `<h2>Photos</h2><div class="photo-grid">${p.gallery.map((g, i) => { const src = typeof g === 'string' ? g : g.src; const cap = typeof g === 'string' ? '' : g.caption || ''; return `<a href="${esc(src)}" target="_blank" rel="noopener"><img src="${esc(smUpload(src))}" alt="${esc(cap || `${p.title}, photo ${i + 1}`)}" loading="lazy" /></a>`; }).join('')}</div>` : ''}
+          ${isEvent ? `<div class="band band-yellow" style="padding:24px"><div><p style="font-weight:800;font-size:18px">Met us at ${esc(p.venue || 'the event')}? Let's talk business.</p><div class="hero-ctas" style="margin-top:14px"><a href="/partners" class="btn btn-ink btn-sm">Partner enquiry</a><a href="/products" class="btn btn-line btn-sm">Shop drinks</a></div></div></div>` : ''}
         </div>
-        <h1 class="font-display font-black text-4xl sm:text-5xl text-white tracking-tight mt-4">${esc(p.title)}</h1>
-        ${p.excerpt ? `<p class="text-slate-300 text-lg leading-relaxed mt-4 max-w-3xl">${esc(p.excerpt)}</p>` : ''}
       </div>
     </section>
-
-    <article class="bg-white text-slate-700 py-14 sm:py-16">
-      <div class="max-w-4xl mx-auto px-6 space-y-8">
-        <div class="rounded-3xl overflow-hidden ${p.contain ? 'bg-navy-glow p-8 flex justify-center' : 'bg-slate-100'} border border-slate-200">
-          <img src="${imgSrc}" ${!p.contain && smUpload(imgSrc) !== imgSrc ? `srcset="${esc(smUpload(imgSrc))} 960w, ${esc(imgSrc)} 2000w" sizes="(max-width: 960px) 100vw, 1100px"` : ''} alt="${esc(p.imageAlt || p.title)}" fetchpriority="high" class="${p.contain ? 'max-h-96 w-auto can-shadow' : 'w-full max-h-[560px] object-cover'}" />
-        </div>
-
-        ${isEvent && details.length ? `
-          <dl class="max-w-3xl mx-auto grid sm:grid-cols-3 gap-4 rounded-2xl bg-slate-50 border border-slate-200 p-5">
-            ${details.map(([k, v]) => `<div><dt class="text-sm text-slate-500">${k}</dt><dd class="font-display font-bold text-navy-950 mt-0.5">${esc(v)}</dd></div>`).join('')}
-          </dl>` : ''}
-
-        ${p.partner || p.partnerLogo ? `
-          <div class="max-w-3xl mx-auto flex flex-wrap items-center gap-x-6 gap-y-3 rounded-2xl border border-slate-200 bg-white px-6 py-4">
-            <span class="text-xs font-extrabold uppercase tracking-[0.18em] text-slate-500">In partnership with</span>
-            ${p.partnerLogo ? `<img src="${esc(p.partnerLogo)}" alt="${esc(p.partner || 'Event partner')}" class="h-14 w-auto object-contain" loading="lazy" />` : `<span class="font-display font-bold text-xl text-navy-950">${esc(p.partner)}</span>`}
-          </div>` : ''}
-
-        <div class="max-w-3xl mx-auto space-y-5 text-lg leading-relaxed">
-          ${renderBody(p.body)}
-        </div>
-
-        ${p.gallery && p.gallery.length ? `
-          <div class="pt-4">
-            <h2 class="font-display font-extrabold text-2xl text-navy-950 mb-4">Photos</h2>
-            <div class="grid sm:grid-cols-2 gap-4">
-              ${p.gallery.map((g, idx) => {
-                const src = typeof g === 'string' ? g : g.src;
-                const cap = typeof g === 'string' ? '' : g.caption || '';
-                return `<figure><a href="${esc(src)}" target="_blank" rel="noopener"><img src="${esc(smUpload(src))}" alt="${esc(cap || `${p.title}, photo ${idx + 1}`)}" class="rounded-2xl border border-slate-200 w-full h-64 object-cover hover:opacity-90 transition" loading="lazy" /></a>${cap ? `<figcaption class="text-sm text-slate-500 mt-2">${esc(cap)}</figcaption>` : ''}</figure>`;
-              }).join('')}
-            </div>
-          </div>` : ''}
-
-        ${isEvent ? `
-          <div class="max-w-3xl mx-auto rounded-2xl bg-gold-400 text-navy-950 p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <p class="font-display font-bold text-lg">Met us at ${esc(p.venue || 'the event')}? Let's talk business.</p>
-            <a href="/partners" class="shrink-0 px-6 py-3 rounded-full bg-navy-950 text-gold-400 font-display font-bold text-sm">Partner enquiry</a>
-          </div>` : ''}
-
-        ${newsletterBanner()}
-      </div>
-    </article>
-
-    ${related.length ? `
-    <section class="bg-slate-50 text-navy-950 py-16">
-      <div class="max-w-7xl mx-auto px-6">
-        <h2 class="font-display font-black text-3xl mb-8">More from Events &amp; News</h2>
-        <div class="grid md:grid-cols-3 gap-6">${related.map((ev) => eventCard(ev, false)).join('')}</div>
-      </div>
-    </section>` : ''}`;
+    ${related.length ? `<section class="section bg-cream"><div class="wrap"><h2 class="display h2" style="margin-bottom:24px">More news</h2><div class="posts">${related.map(postCard).join('')}</div></div></section>` : ''}`;
   }
 
-  // ---------- Distributors & Export ----------
   function partners() {
     const T = S.trade;
-    const onReq = '<span class="text-slate-500">On request</span>';
     const exportMarkets = S.countries.filter((c) => c !== 'Malaysia');
-    const facts = [
-      [String(new Date().getFullYear() - C.founded) + ' years', 'Manufacturing in Seri Kembangan since ' + C.founded],
-      [String(S.brands.length) + ' brands', S.products.length + ' drinks across energy, honey and isotonic'],
-      [String(exportMarkets.length) + ' markets', 'Exported across Asia, the Middle East and Africa'],
-      ['JAKIM Halal', 'MS 1500 certified, with GMP and HACCP'],
-    ];
+    const onReq = '<span class="muted">On request</span>';
     const steps = [
       ['Send an enquiry', 'Tell us your company, market and the brands you want to carry.'],
       ['Get pricing', 'Our sales team replies with a price list, pack details and certificates.'],
-      ['Agree terms', 'We confirm order volume, labelling and delivery or shipping terms.'],
+      ['Agree terms', 'We confirm volume, labelling and delivery or shipping terms.'],
       ['First order', 'Production is scheduled and stock is delivered or shipped to you.'],
     ];
-    const brandsWithCount = S.brands.map((b) => ({ ...b, n: S.products.filter((p) => p.brand === b.id).length }));
     return `
-    <section class="bg-navy-glow relative pt-32 pb-16 sm:pb-20 overflow-hidden text-white">
-      <div class="max-w-7xl mx-auto px-6 relative grid lg:grid-cols-12 gap-10 items-center">
-        <div class="lg:col-span-7">
-          ${eyebrow('Distributors & Export', true)}
-          <h1 class="font-display font-black text-4xl sm:text-6xl tracking-tight mt-3">Carry Malaysia's energy, honey and isotonic drinks.</h1>
-          <p class="text-slate-300 text-lg leading-relaxed mt-5 max-w-2xl">Asia Big Power supplies distributors and wholesalers across Malaysia and importers in ${exportMarkets.length} export markets. Halal-certified, made in Seri Kembangan since ${C.founded}.</p>
-          <div class="flex flex-wrap gap-3 mt-8">
-            <a href="#partner-enquiry" class="px-7 py-4 rounded-full bg-gold-400 hover:bg-gold-300 text-navy-950 font-display font-bold text-sm transition">Send a partner enquiry</a>
-            <a href="#partner-range" class="px-7 py-4 rounded-full bg-white/10 hover:bg-white/20 border border-white/25 text-white font-display font-bold text-sm transition">See the range</a>
-          </div>
-        </div>
-        <div class="lg:col-span-5 flex items-end justify-center gap-1" aria-hidden="true">
-          ${['tiger-power-315', 'big-power', 'big-bee-honey', 'spoti-vitamin-c-orange'].map((slug, i) => {
-            const p = S.products.find((x) => x.slug === slug);
-            return p ? `<img src="${p.image}" alt="" ${i === 1 ? 'fetchpriority="high"' : ''} class="${i === 1 ? 'h-56 sm:h-72' : 'h-44 sm:h-56'} w-auto object-contain can-shadow ${i === 0 ? '-rotate-6 -mr-3' : i === 3 ? 'rotate-6 -ml-3' : ''}" />` : '';
-          }).join('')}
-        </div>
-      </div>
-    </section>
-
-    <section class="bg-white text-navy-950 py-16">
-      <div class="max-w-7xl mx-auto px-6 grid grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-10">
-        ${facts.map(([big, small]) => `
-          <div class="border-t-4 border-gold-400 pt-5">
-            <p class="font-display font-black text-3xl sm:text-4xl tracking-tight">${big}</p>
-            <p class="text-slate-600 mt-2 leading-snug">${small}</p>
-          </div>`).join('')}
-      </div>
-    </section>
-
-    <section class="bg-slate-50 text-navy-950 py-20">
-      <div class="max-w-7xl mx-auto px-6 grid lg:grid-cols-2 gap-6">
-        <div class="rounded-3xl bg-white border border-slate-200 p-8 sm:p-10">
-          <p class="font-display font-bold text-gold-700">For Malaysia</p>
-          <h2 class="font-display font-black text-3xl mt-2">Distributors &amp; wholesalers</h2>
-          <p class="text-slate-600 leading-relaxed mt-4">Supply sundry shops, mamak stalls, petrol stations, gyms and regional retailers with brands Malaysians already know. Stock ships from our plant in Seri Kembangan.</p>
-          <ul class="mt-6 space-y-3 text-slate-700">
-            <li class="flex gap-3">${icon('check', 'w-5 h-5 text-gold-700 shrink-0 mt-0.5')} Five brands across energy, honey and isotonic, so one supplier covers the chiller</li>
-            <li class="flex gap-3">${icon('check', 'w-5 h-5 text-gold-700 shrink-0 mt-0.5')} JAKIM Halal on every drink; Healthier Choice on selected drinks</li>
-            <li class="flex gap-3">${icon('check', 'w-5 h-5 text-gold-700 shrink-0 mt-0.5')} Direct line to our sales team for pricing and stock</li>
-          </ul>
-        </div>
-        <div class="rounded-3xl bg-navy-950 text-white p-8 sm:p-10 relative overflow-hidden">
-          <img src="images/export-map.webp" alt="" aria-hidden="true" class="absolute inset-0 w-full h-full object-cover opacity-30 pointer-events-none" />
-          <div class="relative">
-            <p class="font-display font-bold text-gold-400">For export</p>
-            <h2 class="font-display font-black text-3xl mt-2">Importers &amp; overseas distributors</h2>
-            <p class="text-slate-300 leading-relaxed mt-4">Our drinks already reach ${exportMarkets.length} markets. We work with importers who want Halal-certified Malaysian beverages for their region.</p>
-            <div class="flex flex-wrap gap-2 mt-6">
-              ${exportMarkets.map((c) => `<span class="px-3 py-1.5 rounded-full bg-white/10 border border-white/20 text-sm">${esc(c)}</span>`).join('')}
-            </div>
-            <p class="text-slate-300 mt-6">Your country not listed? We welcome enquiries from new markets.</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section id="partner-range" class="bg-white text-navy-950 py-20">
-      <div class="max-w-7xl mx-auto px-6">
-        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
-          <div>
-            <h2 class="font-display font-black text-3xl sm:text-4xl tracking-tight">The range for trade</h2>
-            <p class="text-slate-600 mt-2 max-w-2xl">${S.products.length} drinks in ${S.brands.length} brands. Pack and shelf-life details are confirmed with every price list.</p>
-          </div>
-          <p class="text-sm text-slate-600"><strong class="text-navy-950">Minimum order:</strong> ${T.moq ? esc(T.moq) : 'on request'}</p>
-        </div>
-        <div class="overflow-x-auto rounded-2xl border border-slate-200">
-          <table class="trade-table w-full text-left text-sm">
-            <thead class="bg-slate-50 text-slate-600">
-              <tr><th class="p-4 font-semibold">Drink</th><th class="p-4 font-semibold">Brand</th><th class="p-4 font-semibold">Can size</th><th class="p-4 font-semibold">Carton</th><th class="p-4 font-semibold">Shelf life</th><th class="p-4 font-semibold">Marks</th></tr>
-            </thead>
-            <tbody>
-              ${brandsWithCount.map((b) => S.products.filter((p) => p.brand === b.id).map((p) => `
-                <tr class="border-t border-slate-200">
-                  <td class="p-4"><a href="/product/${p.slug}" class="flex items-center gap-3 font-semibold hover:text-gold-700"><img src="${p.image}" alt="" loading="lazy" class="h-12 w-auto object-contain" />${esc(p.name)}</a></td>
-                  <td class="p-4" data-l="Brand">${esc(b.name)}</td>
-                  <td class="p-4" data-l="Can size">${esc(p.volume)}</td>
-                  <td class="p-4" data-l="Carton">${p.carton || T.cartonDefault ? esc(p.carton || T.cartonDefault) : onReq}</td>
-                  <td class="p-4" data-l="Shelf life">${p.shelfLife || T.shelfLifeDefault ? esc(p.shelfLife || T.shelfLifeDefault) : onReq}</td>
-                  <td class="p-4" data-l="Marks">${[p.halal ? 'Halal' : '', p.healthierChoice ? 'Healthier Choice' : ''].filter(Boolean).join(' · ') || '—'}</td>
-                </tr>`).join('')).join('')}
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <section class="bg-slate-50 text-navy-950 py-20">
-      <div class="max-w-7xl mx-auto px-6 grid lg:grid-cols-2 gap-12">
+    <section class="page-head tone-red">
+      <div class="wrap two-col">
         <div>
-          <h2 class="font-display font-black text-3xl sm:text-4xl tracking-tight">Certificates</h2>
-          <p class="text-slate-600 mt-2">Copies are sent with every price list. Tick "Certificates" in the enquiry form to receive them.</p>
-          <div class="grid sm:grid-cols-2 gap-4 mt-8">
-            ${T.certificates.map((c) => `
-              <div class="rounded-2xl bg-white border border-slate-200 p-5 flex items-center gap-4">
-                ${c.logo ? `<img src="${c.logo}" alt="" class="h-12 w-12 object-contain shrink-0" />` : `<span class="h-12 w-12 rounded-full bg-navy-950 text-gold-400 flex items-center justify-center shrink-0">${icon('check', 'w-5 h-5')}</span>`}
-                <div>
-                  <p class="font-display font-bold">${esc(c.name)}</p>
-                  <p class="text-sm text-slate-600">${esc(c.detail)}</p>
-                  ${c.pdf ? `<a href="${c.pdf}" class="text-sm font-semibold text-gold-700 hover:underline">Download PDF</a>` : ''}
-                </div>
-              </div>`).join('')}
+          ${crumbs([['Home', '/'], ['Wholesale & export', '']])}
+          <p class="kicker" style="margin-top:14px;color:var(--yellow)">Wholesale, distributors &amp; export</p>
+          <h1 class="display h2" style="margin-top:12px">Stock Malaysia's favourite cans.</h1>
+          <p class="lead" style="margin-top:14px">Shops can order wholesale cartons online. Distributors and importers in ${exportMarkets.length} export markets work with our sales team in Seri Kembangan.</p>
+          <div class="hero-ctas"><a href="/products" class="btn btn-yellow">${icon('bag')} Order wholesale online</a><a href="#partner-enquiry" class="btn btn-line">Distributor enquiry</a></div>
+        </div>
+        <div class="fan" aria-hidden="true">${canRow(['tiger-power-315', 'big-power', 'big-bee-honey'])}</div>
+      </div>
+    </section>
+    <section class="section">
+      <div class="wrap">
+        <div class="stat-row">
+          <div class="stat"><b>${C.founded}</b><span>Making drinks in Seri Kembangan since</span></div>
+          <div class="stat"><b>${S.brands.length}</b><span>Brands, ${S.products.length} drinks</span></div>
+          <div class="stat"><b>${exportMarkets.length}</b><span>Export markets</span></div>
+          <div class="stat"><b>Halal</b><span>JAKIM MS 1500, GMP &amp; HACCP</span></div>
+        </div>
+        <div class="two-col" style="margin-top:20px;align-items:stretch">
+          <div class="card" style="margin:0">
+            <p class="kicker" style="color:var(--red)">Shops in Malaysia</p>
+            <h2 class="display h3" style="margin-top:10px">Wholesale online</h2>
+            <p class="muted" style="margin-top:10px">Sundry shops, mamak stalls, gyms and mini-marts can order at wholesale carton prices straight from our shop. Choose "Wholesale carton" on any drink.</p>
+            <ul class="ticks light-ticks"><li>${icon('check')} From ${plural(SHOP().wholesaleMin || 10, 'carton')} per drink</li><li>${icon('check')} Order on WhatsApp, pay by bank transfer or DuitNow</li><li>${icon('check')} Delivery in the Klang Valley or courier nationwide</li></ul>
+            <a href="/products" class="btn btn-ink" style="margin-top:20px">Shop wholesale</a>
           </div>
+          <div class="card card-dark" style="margin:0">
+            <p class="kicker" style="color:var(--yellow)">Distributors &amp; importers</p>
+            <h2 class="display h3" style="margin-top:10px">Carry our brands</h2>
+            <p class="muted" style="margin-top:10px">We work with distributors across Malaysia and importers who want Halal-certified Malaysian drinks for their region.</p>
+            <div class="pills" style="margin-top:16px">${exportMarkets.map((c) => `<span class="pill">${esc(c)}</span>`).join('')}</div>
+            <a href="#partner-enquiry" class="btn btn-yellow" style="margin-top:20px">Send an enquiry</a>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="section bg-cream">
+      <div class="wrap">
+        <div class="head-row"><div><h2 class="display h2">The range for trade</h2><p class="lead muted">${S.products.length} drinks in ${S.brands.length} brands. Pack and shelf-life details come with every price list.</p></div><p style="font-weight:700">Distributor minimum order: ${T.moq ? esc(T.moq) : 'on request'}</p></div>
+        <div class="table-wrap"><table class="trade">
+          <thead><tr><th>Drink</th><th>Brand</th><th>Can size</th><th>Carton</th><th>Shelf life</th><th>Marks</th></tr></thead>
+          <tbody>${S.products.map((p) => `<tr>
+            <td><a href="/product/${p.slug}"><img src="${p.image}" alt="" loading="lazy" width="341" height="640" />${esc(p.name)}</a></td>
+            <td data-l="Brand">${esc(brand(p.brand).name)}</td><td data-l="Can size">${esc(p.volume)}</td>
+            <td data-l="Carton">${p.carton || T.cartonDefault ? esc(p.carton || T.cartonDefault) : onReq}</td>
+            <td data-l="Shelf life">${p.shelfLife || T.shelfLifeDefault ? esc(p.shelfLife || T.shelfLifeDefault) : onReq}</td>
+            <td data-l="Marks">${[p.halal ? 'Halal' : '', p.healthierChoice ? 'Healthier Choice' : ''].filter(Boolean).join(' · ') || '—'}</td></tr>`).join('')}</tbody>
+        </table></div>
+      </div>
+    </section>
+    <section class="section">
+      <div class="wrap two-col" style="align-items:start">
+        <div>
+          <h2 class="display h2">Certificates</h2>
+          <p class="muted" style="margin-top:10px">Copies are sent with every price list. Tick "Certificates" in the form.</p>
+          <div class="contact-list" style="margin-top:22px">${T.certificates.map((c) => `<div class="contact-item"><span class="ci-ico">${c.logo ? `<img src="${c.logo}" alt="" style="width:36px;height:36px;object-fit:contain" />` : icon('check')}</span><div><b>${esc(c.name)}</b><span class="muted">${esc(c.detail)}</span>${c.pdf ? ` · <a href="${c.pdf}">Download PDF</a>` : ''}</div></div>`).join('')}</div>
         </div>
         <div>
-          <h2 class="font-display font-black text-3xl sm:text-4xl tracking-tight">How it works</h2>
-          <ol class="mt-8 space-y-6">
-            ${steps.map(([t, d], i) => `
-              <li class="flex gap-5">
-                <span class="w-10 h-10 rounded-full bg-gold-400 text-navy-950 font-display font-black flex items-center justify-center shrink-0">${i + 1}</span>
-                <div><p class="font-display font-bold text-lg">${t}</p><p class="text-slate-600 mt-1">${d}</p></div>
-              </li>`).join('')}
-          </ol>
+          <h2 class="display h2">How it works</h2>
+          <ol class="contact-list" style="margin-top:22px">${steps.map((s, i) => `<li class="contact-item"><span class="ci-ico" style="font-weight:900;font-size:20px">${i + 1}</span><div><b>${s[0]}</b><span class="muted">${s[1]}</span></div></li>`).join('')}</ol>
         </div>
       </div>
     </section>
-
-    <section id="partner-enquiry" class="bg-navy-950 text-white py-20">
-      <div class="max-w-4xl mx-auto px-6">
-        <h2 class="font-display font-black text-3xl sm:text-4xl tracking-tight">Send a partner enquiry</h2>
-        <p class="text-slate-300 mt-2">Our sales team replies by email or WhatsApp. This form prepares an email to ${esc(C.email)}.</p>
-        <form data-form="partner" class="partner-form mt-8 grid sm:grid-cols-2 gap-5">
-          <label class="block"><span class="pf-label">Company name</span><input name="company" required autocomplete="organization" class="pf-input" /></label>
-          <label class="block"><span class="pf-label">Your name</span><input name="name" required autocomplete="name" class="pf-input" /></label>
-          <label class="block"><span class="pf-label">Email</span><input name="email" type="email" required autocomplete="email" class="pf-input" /></label>
-          <label class="block"><span class="pf-label">Phone or WhatsApp</span><input name="phone" type="tel" autocomplete="tel" class="pf-input" /></label>
-          <label class="block"><span class="pf-label">Country</span><input name="country" required autocomplete="country-name" value="Malaysia" class="pf-input" /></label>
-          <label class="block"><span class="pf-label">Business type</span>
-            <select name="business" class="pf-input">
-              <option>Distributor</option><option>Wholesaler</option><option>Importer</option><option>Retail chain</option><option>Other</option>
-            </select></label>
-          <fieldset class="sm:col-span-2">
-            <legend class="pf-label">Brands you are interested in</legend>
-            <div class="flex flex-wrap gap-2">
-              ${S.brands.map((b) => `<label class="pf-chip"><input type="checkbox" name="brands" value="${esc(b.name)}" class="sr-only peer" /><span>${esc(b.name)}</span></label>`).join('')}
-            </div>
-          </fieldset>
-          <fieldset class="sm:col-span-2">
-            <legend class="pf-label">Please send me</legend>
-            <div class="flex flex-wrap gap-2">
-              ${['Price list', 'Certificates', 'Samples'].map((x) => `<label class="pf-chip"><input type="checkbox" name="wants" value="${x}" class="sr-only peer" ${x === 'Price list' ? 'checked' : ''} /><span>${x}</span></label>`).join('')}
-            </div>
-          </fieldset>
-          <label class="block sm:col-span-2"><span class="pf-label">Expected monthly volume (optional)</span><input name="volume" placeholder="e.g. 500 cartons or 1 container" class="pf-input" /></label>
-          <label class="block sm:col-span-2"><span class="pf-label">Message (optional)</span><textarea name="message" rows="4" class="pf-input" placeholder="Where you sell, current brands you carry, delivery location"></textarea></label>
-          <div class="sm:col-span-2">
-            <button type="submit" class="w-full sm:w-auto px-8 py-4 rounded-full bg-gold-400 hover:bg-gold-300 text-navy-950 font-display font-bold transition">Prepare enquiry email</button>
-            <p class="form-feedback hidden mt-4 text-sm text-navy-950 bg-gold-400 rounded-2xl px-4 py-3 font-medium"></p>
-          </div>
-        </form>
+    <section id="partner-enquiry" class="section dark">
+      <div class="wrap" style="max-width:860px">
+        <h2 class="display h2">Distributor enquiry</h2>
+        <p class="lead muted" style="margin-top:10px">Our sales team replies by email or WhatsApp.</p>
+        <div class="form-card" style="margin-top:26px">
+          <form data-form="partner" class="fields fields-2">
+            <div class="field"><label for="pf-company">Company name</label><input id="pf-company" name="company" required autocomplete="organization" class="input" /></div>
+            <div class="field"><label for="pf-name">Your name</label><input id="pf-name" name="name" required autocomplete="name" class="input" /></div>
+            <div class="field"><label for="pf-email">Email</label><input id="pf-email" name="email" type="email" required autocomplete="email" class="input" /></div>
+            <div class="field"><label for="pf-phone">Phone or WhatsApp</label><input id="pf-phone" name="phone" type="tel" autocomplete="tel" class="input" /></div>
+            <div class="field"><label for="pf-country">Country</label><input id="pf-country" name="country" required autocomplete="country-name" value="Malaysia" class="input" /></div>
+            <div class="field"><label for="pf-business">Business type</label><select id="pf-business" name="business" class="input"><option>Distributor</option><option>Wholesaler</option><option>Importer</option><option>Retail chain</option><option>Other</option></select></div>
+            <fieldset class="field span-2" style="border:0;padding:0;margin:0"><legend class="label">Brands you are interested in</legend><div class="check-chips">${S.brands.map((b) => `<label class="check-chip"><input type="checkbox" name="brands" value="${esc(b.name)}" /><span>${esc(b.name)}</span></label>`).join('')}</div></fieldset>
+            <fieldset class="field span-2" style="border:0;padding:0;margin:0"><legend class="label">Please send me</legend><div class="check-chips">${['Price list', 'Certificates', 'Samples'].map((x) => `<label class="check-chip"><input type="checkbox" name="wants" value="${x}" ${x === 'Price list' ? 'checked' : ''} /><span>${x}</span></label>`).join('')}</div></fieldset>
+            <div class="field span-2"><label for="pf-volume">Expected monthly volume <span class="opt">(optional)</span></label><input id="pf-volume" name="volume" placeholder="e.g. 500 cartons or 1 container" class="input" /></div>
+            <div class="field span-2"><label for="pf-msg">Message <span class="opt">(optional)</span></label><textarea id="pf-msg" name="message" rows="4" class="input" placeholder="Where you sell, brands you carry, delivery location"></textarea></div>
+            <div class="span-2"><button type="submit" class="btn btn-red">Send enquiry</button><p class="form-feedback" hidden></p></div>
+          </form>
+        </div>
       </div>
     </section>`;
   }
 
   function contact(params) {
     const pre = params.get('product') || '';
+    const wa = waLink('Hi Asia Big Power, ');
     return `
-    ${pageHero('Contact Us', "Let's talk.", "Whether it's a new partnership or a simple question, we're ready to listen.")}
-    <section class="bg-slate-50 text-navy-950 py-20">
-      <div class="max-w-7xl mx-auto px-6 grid lg:grid-cols-12 gap-10 items-start">
-        <div class="lg:col-span-5 space-y-4">
-          ${[
-            ['pin', 'Headquarters', C.address, null],
-            ['phone', 'Office line', C.phone, C.phoneHref],
-            ['mail', 'Email', C.email, `mailto:${C.email}`],
-          ].map(([ic, label, value, href]) => `
-            <div class="p-5 rounded-2xl bg-white border border-slate-200 flex items-start gap-4">
-              <div class="w-11 h-11 rounded-xl bg-navy-950 text-gold-400 flex items-center justify-center shrink-0">${icon(ic, 'w-5 h-5')}</div>
-              <div>
-                <p class="font-display font-bold">${label}</p>
-                ${href ? `<a href="${href}" class="text-sm text-slate-600 hover:text-gold-700 mt-0.5 block">${value}</a>` : `<p class="text-sm text-slate-600 mt-0.5">${value}</p>`}
-              </div>
-            </div>`).join('')}
-          <div id="map-slot" class="w-full h-64 rounded-2xl border border-slate-200 bg-slate-100 overflow-hidden">
-            <button type="button" data-load-map class="w-full h-full flex flex-col items-center justify-center gap-2 text-navy-950 hover:bg-slate-200 transition">
-              ${icon('pin', 'w-6 h-6 text-gold-700')}
-              <span class="font-display font-bold">Show map</span>
-              <span class="text-sm text-slate-600">Loads Google Maps</span>
-            </button>
+    ${pageHead({ crumbs: [['Home', '/'], ['Contact', '']], kicker: 'Contact us', title: "Let's talk.", lead: 'Questions about an order, wholesale prices or becoming a distributor? We are happy to help.' })}
+    <section class="section">
+      <div class="wrap two-col" style="align-items:start">
+        <div>
+          <div class="contact-list">
+            ${wa ? `<a href="${wa}" target="_blank" rel="noopener" class="contact-item"><span class="ci-ico" style="background:var(--wa);color:#fff">${icon('whatsapp')}</span><div><b>WhatsApp</b><span class="muted">Fastest for orders and questions</span></div></a>` : ''}
+            <div class="contact-item"><span class="ci-ico">${icon('phone')}</span><div><b>Office line</b><a href="${C.phoneHref}">${esc(C.phone)}</a></div></div>
+            <div class="contact-item"><span class="ci-ico">${icon('mail')}</span><div><b>Email</b><a href="mailto:${C.email}">${esc(C.email)}</a></div></div>
+            <div class="contact-item"><span class="ci-ico">${icon('pin')}</span><div><b>Headquarters &amp; pickup</b><span>${esc(C.address)}</span></div></div>
           </div>
+          <div class="map-slot" id="map-slot" style="margin-top:14px"><button type="button" data-load-map>${icon('pin')}<span>Show map</span><span class="muted" style="font-weight:600;font-size:14px">Loads Google Maps</span></button></div>
         </div>
-
-        <div class="lg:col-span-7 bg-white rounded-3xl p-8 sm:p-10 border border-slate-200 shadow-xl shadow-slate-200/60">
-          <h2 class="font-display font-black text-3xl">Send an enquiry</h2>
-          <p class="text-slate-500 text-sm mt-1">This prepares an email addressed directly to ${C.email}.</p>
-          <form data-form="contact" class="space-y-5 mt-6">
-            <div class="grid sm:grid-cols-2 gap-5">
-              <label class="block"><span class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Full name</span>
-                <input name="name" type="text" autocomplete="name" required placeholder="Your name" class="w-full px-4 py-3.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:border-gold-500" /></label>
-              <label class="block"><span class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Phone (optional)</span>
-                <input name="phone" type="tel" autocomplete="tel" placeholder="+60…" class="w-full px-4 py-3.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:border-gold-500" /></label>
+        <div class="form-card">
+          <h2 class="display h3">Send a message</h2>
+          <form data-form="contact" class="fields" style="margin-top:18px">
+            <div class="fields fields-2">
+              <div class="field"><label for="cf-name">Name</label><input id="cf-name" name="name" autocomplete="name" required class="input" /></div>
+              <div class="field"><label for="cf-phone">Phone <span class="opt">(optional)</span></label><input id="cf-phone" name="phone" type="tel" autocomplete="tel" class="input" placeholder="+60" /></div>
             </div>
-            <label class="block"><span class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Enquiry type</span>
-              <select name="topic" class="w-full px-4 py-3.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:border-gold-500">
-                <option>General enquiry</option>
-                <option>Become a distributor</option>
-                <option>Export enquiry</option>
-                <option>Product enquiry</option>
-              </select></label>
-            <label class="block"><span class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Message</span>
-              <textarea name="message" rows="5" required placeholder="Tell us how we can help…" class="w-full px-4 py-3.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:border-gold-500">${pre ? esc(`I'd like to know more about ${pre}.`) : ''}</textarea></label>
-            <button type="submit" class="w-full py-4 rounded-full bg-navy-950 hover:bg-navy-800 text-gold-400 font-display font-bold text-sm uppercase tracking-wider transition shadow-lg">Send Message →</button>
-            <p class="form-feedback hidden text-sm text-navy-950 bg-gold-400/20 border border-gold-400/50 rounded-2xl px-4 py-3 font-medium"></p>
+            <div class="field"><label for="cf-email">Email</label><input id="cf-email" name="email" type="email" autocomplete="email" required class="input" /></div>
+            <div class="field"><label for="cf-topic">Topic</label><select id="cf-topic" name="topic" class="input"><option>General enquiry</option><option>Order question</option><option>Wholesale prices</option><option>Become a distributor</option><option>Export enquiry</option></select></div>
+            <div class="field"><label for="cf-msg">Message</label><textarea id="cf-msg" name="message" rows="5" required class="input">${pre ? esc(`I'd like to know more about ${pre}.`) : ''}</textarea></div>
+            <div><button type="submit" class="btn btn-ink">Send message</button><p class="form-feedback" hidden></p></div>
           </form>
         </div>
       </div>
     </section>
-    <section class="bg-white text-navy-950 py-20">
-      <div class="max-w-3xl mx-auto px-6">
-        <h2 class="font-display font-black text-3xl mb-8 text-center">Frequently Asked Questions</h2>
-        ${faqList(false)}
-      </div>
-    </section>`;
-  }
-
-  // ---------- Interactive Page Wiring ----------
-  function wireCategoryWorlds() {
-    const stage = document.getElementById('worlds-stage');
-    if (!stage) return () => {};
-    const tabs = [...document.querySelectorAll('[data-world-tab]')];
-    const panes = [...stage.querySelectorAll('[data-world-pane]')];
-    let activeId = (tabs[0] && tabs[0].dataset.worldTab) || 'energy';
-
-    const activateCategory = (id) => {
-      if (!id || id === activeId) return;
-      activeId = id;
-      tabs.forEach((t) => {
-        const on = t.dataset.worldTab === id;
-        t.classList.toggle('is-active', on);
-        t.setAttribute('aria-selected', on ? 'true' : 'false');
-      });
-      panes.forEach((p) => p.classList.toggle('is-active', p.dataset.worldPane === id));
-    };
-
-    tabs.forEach((t) => t.addEventListener('click', () => activateCategory(t.dataset.worldTab)));
-
-    panes.forEach((pane) => {
-      const heroImg = pane.querySelector('[data-stage-hero-img]');
-      const heroName = pane.querySelector('[data-stage-hero-name]');
-      const heroVol = pane.querySelector('[data-stage-hero-vol]');
-      const canLink = pane.querySelector('[data-stage-can-link]');
-      const drinkLink = pane.querySelector('[data-stage-drink-link]');
-      const drinkBtn = pane.querySelector('[data-stage-drink-btn]');
-      const chips = [...pane.querySelectorAll('[data-flavor-pick]')];
-
-      const pickFlavor = (chip) => {
-        chips.forEach((c) => c.classList.toggle('is-active', c === chip));
-        const { heroSrc, name, vol, href } = chip.dataset;
-        if (heroImg && heroSrc) { heroImg.src = heroSrc; heroImg.alt = name; }
-        if (heroName) heroName.textContent = name;
-        if (heroVol) heroVol.textContent = vol;
-        if (canLink) canLink.href = href;
-        if (drinkLink) drinkLink.href = href;
-        if (drinkBtn) drinkBtn.textContent = name;
-      };
-
-      chips.forEach((chip) => {
-        chip.addEventListener('click', () => pickFlavor(chip));
-        chip.addEventListener('pointerenter', (e) => {
-          if (e.pointerType === 'mouse') pickFlavor(chip);
-        });
-      });
-    });
-
-    return () => {};
-  }
-
-  function wireProductsPage(filter) {
-    const input = document.getElementById('product-search');
-    const grid = document.getElementById('products-grid');
-    const countEl = document.getElementById('products-count');
-    const emptyEl = document.getElementById('products-empty');
-    const resetBtn = document.getElementById('products-reset');
-    if (!input || !grid) return;
-
-    let baseList = S.products;
-    if (filter && filter.brand) baseList = baseList.filter((p) => p.brand === filter.brand);
-    else if (filter && cat(filter)) baseList = baseList.filter((p) => p.category === filter);
-
-    const applyFilter = () => {
-      const q = input.value.trim().toLowerCase();
-      const matched = q
-        ? baseList.filter((p) => `${p.name} ${p.type} ${p.shortDesc} ${p.description}`.toLowerCase().includes(q))
-        : baseList;
-      grid.innerHTML = matched.map(productCard).join('');
-      if (countEl) countEl.textContent = `· ${matched.length}`;
-      if (emptyEl) emptyEl.classList.toggle('hidden', matched.length > 0);
-      grid.classList.toggle('hidden', matched.length === 0);
-      observeReveals();
-    };
-
-    input.addEventListener('input', applyFilter);
-    if (resetBtn) resetBtn.addEventListener('click', () => { input.value = ''; applyFilter(); input.focus(); });
-  }
-
-  // ---------- Router ----------
-  let heroCleanup = null;
-
-  const SITE_TITLE = 'Asia Big Power Sdn Bhd | Premium Malaysian Beverages';
-  const PAGE_TITLES = { products: 'Our Drinks', about: 'About Us', network: 'Global Network', gallery: 'Gallery', events: 'Events & News', blog: 'Events & News', partners: 'Distributors & Export', contact: 'Contact Us' };
-  const nameOf = (x, key) => (x ? x[key] : undefined);
-  // "Big Power" + "Energy Drink" + "300ml" → "Big Power Energy Drink 300ml" (words already in the name are not repeated)
-  function productTitle(p) {
-    const inName = (w) => p.name.toLowerCase().split(/\s+/).includes(w.toLowerCase());
-    const extra = String(p.type || '').split(/\s+/).filter((w) => w && !inName(w));
-    if (p.volume && !p.name.includes(p.volume)) extra.push(p.volume);
-    return [p.name].concat(extra).join(' ');
-  }
-  function pageTitle(parts) {
-    let t = PAGE_TITLES[parts[0]];
-    if (parts[0] === 'product') { const p = S.products.find((x) => x.slug === parts[1]); t = p && productTitle(p); }
-    if ((parts[0] === 'events' || parts[0] === 'blog') && parts[1]) t = nameOf(S.posts.find((p) => p.slug === parts[1]), 'title');
-    if (parts[0] === 'products' && parts[1] === 'brand') t = nameOf(S.brands.find((b) => b.id === parts[2]), 'name');
-    else if (parts[0] === 'products' && parts[1]) t = nameOf(cat(parts[1]), 'name');
-    if (!t) return SITE_TITLE;
-    // Keep titles short enough for search results.
-    return (t + ' | Asia Big Power').length <= 62 ? `${t} | Asia Big Power` : (t + ' | Big Power').length <= 62 ? `${t} | Big Power` : t;
+    <section class="section bg-cream"><div class="wrap" style="max-width:860px"><h2 class="display h2" style="margin-bottom:24px">Questions</h2>${faqList(S.faqs)}</div></section>`;
   }
 
   function notFound() {
     return `
-    ${pageHero('Error 404', 'Page not found', 'The page you were looking for has moved or no longer exists.')}
-    <section class="py-16 bg-white">
-      <div class="max-w-3xl mx-auto px-6 flex flex-wrap gap-3 justify-center">
-        <a href="/" class="px-6 py-3 rounded-full bg-navy-950 text-gold-400 font-display font-bold text-sm uppercase tracking-wider">Home</a>
-        <a href="/products" class="px-6 py-3 rounded-full border border-slate-300 text-navy-950 font-display font-bold text-sm uppercase tracking-wider">Our drinks</a>
-        <a href="/contact" class="px-6 py-3 rounded-full border border-slate-300 text-navy-950 font-display font-bold text-sm uppercase tracking-wider">Contact us</a>
-      </div>
-    </section>`;
+    ${pageHead({ title: 'Page not found', lead: 'The page you were looking for has moved or no longer exists.' })}
+    <section class="section"><div class="wrap chips"><a href="/" class="btn btn-ink">Home</a><a href="/products" class="btn btn-line">Shop drinks</a><a href="/contact" class="btn btn-line">Contact us</a></div></section>`;
   }
 
-  // Builds a page from its address. Used in the browser and on the server.
+  // ---------- Titles, FAQs and routing (also used by the server) ----------
+  function productTitle(p) {
+    const inName = (w) => p.name.toLowerCase().split(/\s+/).indexOf(w.toLowerCase()) >= 0;
+    const extra = String(p.type || '').split(/\s+/).filter((w) => w && !inName(w));
+    if (p.volume && p.name.indexOf(p.volume) < 0) extra.push(p.volume);
+    return [p.name].concat(extra).join(' ');
+  }
+  function productFaqs(p) {
+    const b = brand(p.brand);
+    const c = cat(p.category);
+    const list = [{ q: `What is ${productTitle(p)}?`, a: `${productTitle(p)} is a ${p.volume} canned ${(p.type || 'drink').toLowerCase()} from the ${b ? b.name : 'Big Power'} range, made by ${C.name} in Malaysia. ${p.description}` }];
+    if (p.halal) list.push({ q: `Is ${p.name} Halal?`, a: `Yes. ${p.name} is made in our JAKIM Halal certified facility in Seri Kembangan, Selangor, Malaysia.` });
+    if (p.healthierChoice) list.push({ q: `Does ${p.name} carry the Healthier Choice logo?`, a: `Yes. ${p.name} carries the Healthier Choice logo from the Ministry of Health Malaysia.` });
+    list.push({ q: `How do I order ${p.name}?`, a: `Add ${p.name} to your cart on this page and send the order to us on WhatsApp. We deliver in the Klang Valley, send by courier across Malaysia, or you can pick up at our office in Seri Kembangan. For distributor or export orders, contact ${C.email} or ${C.phone}.` });
+    if (c) list.push({ q: `What other ${c.name.toLowerCase()} does ${C.name} make?`, a: `Our ${c.name.toLowerCase()} include ${S.products.filter((x) => x.category === p.category && x.slug !== p.slug).map(productTitle).join(', ')}.` });
+    return list;
+  }
+
+  const SITE_TITLE = 'Asia Big Power Sdn Bhd | Premium Malaysian Beverages';
+  const PAGE_TITLES = { products: 'Shop Drinks', checkout: 'Checkout', about: 'About Us', network: 'Global Network', gallery: 'Gallery', events: 'Events & News', blog: 'Events & News', partners: 'Wholesale & Export', contact: 'Contact Us' };
+  const nameOf = (x, key) => (x ? x[key] : undefined);
+  function pageTitle(parts) {
+    let t = PAGE_TITLES[parts[0]];
+    if (parts[0] === 'product') { const p = prod(parts[1]); t = p && productTitle(p); }
+    if ((parts[0] === 'events' || parts[0] === 'blog') && parts[1]) t = nameOf(S.posts.find((p) => p.slug === parts[1]), 'title');
+    if (parts[0] === 'products' && parts[1] === 'brand') t = nameOf(brand(parts[2]), 'name');
+    else if (parts[0] === 'products' && parts[1]) t = nameOf(cat(parts[1]), 'name');
+    if (!t) return SITE_TITLE;
+    return (t + ' | Asia Big Power').length <= 62 ? `${t} | Asia Big Power` : (t + ' | Big Power').length <= 62 ? `${t} | Big Power` : t;
+  }
+
   function renderRoute(pathname, search) {
     const params = new URLSearchParams(search || '');
     const parts = pathname.split('/').filter(Boolean).map((s) => { try { return decodeURIComponent(s); } catch (e) { return s; } });
@@ -1990,346 +773,497 @@
     switch (parts[0]) {
       case undefined: html = home(); break;
       case 'products':
-        html = parts[1] === 'brand' ? products({ brand: parts[2] }) : products(parts[1]);
+        if (parts[1] === 'brand') { html = brandPage(parts[2]); nav = 'brands'; pageKind = 'brand'; } else html = shopPage(parts[1]);
         break;
       case 'product': html = product(parts[1]); nav = 'products'; break;
+      case 'checkout': html = checkout(); nav = 'products'; break;
       case 'about': html = about(); break;
-      case 'network': html = network(); break;
-      case 'gallery': html = gallery(); break;
+      case 'network': html = network(); nav = 'about'; break;
+      case 'gallery': html = gallery(); nav = 'about'; break;
       case 'events':
       case 'blog':
         html = parts[1] ? post(parts[1]) : eventsPage(POST_TYPES[params.get('type')] ? params.get('type') : '');
-        nav = 'events';
-        pageKind = parts[1] ? 'post' : 'events';
+        nav = 'events'; pageKind = parts[1] ? 'post' : 'events';
         break;
       case 'partners': html = partners(); break;
       case 'contact': html = contact(params); break;
     }
     const found = html !== null;
     if (!found) { html = notFound(); nav = ''; pageKind = 'notfound'; }
-    return { html, nav, pageKind, parts, found, title: found ? pageTitle(parts) : `Page not found | Asia Big Power` };
+    return { html, nav, pageKind, parts, found, title: found ? pageTitle(parts) : 'Page not found | Asia Big Power' };
   }
 
   // Server side: hand the page builder to server.js and stop here.
   if (SSR) { window.renderRoute = renderRoute; window.productFaqs = productFaqs; return; }
 
-  // Old #/ links (bookmarks, shared links) move to the matching clean address
-  if (location.hash.startsWith('#/')) history.replaceState(null, '', location.hash.slice(1) || '/');
+  // =====================================================================
+  // Browser only from here on
+  // =====================================================================
+  if (location.hash.indexOf('#/') === 0) history.replaceState(null, '', location.hash.slice(1) || '/');
+  const $ = (s, root) => (root || document).querySelector(s);
+  const $$ = (s, root) => Array.prototype.slice.call((root || document).querySelectorAll(s));
+  let currentKind = '';
 
-  function go(url) {
-    history.pushState(null, '', url);
-    route();
+  // ---------- Cart (kept in this browser) ----------
+  const CART_KEY = 'abp-cart-v1';
+  let cart = [];
+  try { cart = JSON.parse(localStorage.getItem(CART_KEY) || '[]'); if (!Array.isArray(cart)) cart = []; } catch (e) { cart = []; }
+  const packOf = (slug, id) => packsOf(slug).find((k) => k.id === id) || null;
+  function tidyCart() {
+    cart = cart.filter((l) => l && prod(l.slug) && packOf(l.slug, l.pack) && canBuy(l.slug)).map((l) => ({ slug: l.slug, pack: l.pack, qty: Math.max(1, Math.min(9999, parseInt(l.qty, 10) || 1)) }));
+  }
+  function saveCart() {
+    tidyCart();
+    try { localStorage.setItem(CART_KEY, JSON.stringify(cart)); } catch (e) { /* private mode */ }
+    const n = cart.reduce((a, l) => a + l.qty, 0);
+    $$('[data-cart-count]').forEach((el) => { el.textContent = n > 99 ? '99+' : String(n); el.dataset.n = String(n); });
+    const cb = $('.cart-btn'); if (cb) cb.setAttribute('aria-label', n ? `Open cart, ${plural(n, 'item')}` : 'Open cart');
+    renderDrawer();
+    if (currentKind === 'checkout') { const y = window.scrollY; renderCheckout(); window.scrollTo(0, y); }
+  }
+  function addToCart(slug, packId, qty) {
+    const k = packOf(slug, packId);
+    if (!k || !canBuy(slug)) return;
+    let l = cart.find((x) => x.slug === slug && x.pack === packId);
+    if (l) l.qty += qty; else { l = { slug, pack: packId, qty }; cart.push(l); }
+    if (l.qty < k.min) l.qty = k.min;
+    saveCart();
+    const btn = $('.cart-btn');
+    if (btn) { btn.classList.remove('cart-bump'); void btn.offsetWidth; btn.classList.add('cart-bump'); }
+    toast(`Added ${prod(slug).name} · ${k.label}${qty > 1 ? ` × ${qty}` : ''}`);
+  }
+  function lineTotal(l) { const k = packOf(l.slug, l.pack); return k && k.price !== null ? Math.round(k.price * l.qty * 100) / 100 : null; }
+  function totals(deliveryId) {
+    const sh = SHOP();
+    const priced = sh.showPrices && cart.every((l) => lineTotal(l) !== null);
+    const subtotal = priced ? Math.round(cart.reduce((a, l) => a + lineTotal(l), 0) * 100) / 100 : null;
+    const wholesale = cart.some((l) => { const k = packOf(l.slug, l.pack); return k && k.wholesale; });
+    const d = sh.delivery.find((x) => x.id === deliveryId) || null;
+    let fee = null;
+    if (d && subtotal !== null && !wholesale) fee = d.freeOver !== null && subtotal >= d.freeOver ? 0 : d.fee;
+    if (d && !d.needsAddress) fee = subtotal === null ? null : 0;
+    const total = subtotal === null ? null : Math.round((subtotal + (fee || 0)) * 100) / 100;
+    return { subtotal, fee, total, wholesale, d };
+  }
+  const minIssue = (l) => { const k = packOf(l.slug, l.pack); return k && l.qty < k.min ? `Wholesale starts at ${k.min} cartons.` : ''; };
+
+  function lineHtml(l, i) {
+    const p = prod(l.slug); const k = packOf(l.slug, l.pack); const t = lineTotal(l);
+    const packs = packsOf(l.slug);
+    return `
+      <div class="line">
+        <a href="/product/${p.slug}" class="l-img" style="--tint:${tint(p)}"><img src="${p.image}" alt="" width="341" height="640" /></a>
+        <div>
+          <a href="/product/${p.slug}" class="l-name">${esc(p.name)}</a>
+          <select class="input l-select" data-line-pack="${i}" aria-label="Pack for ${esc(p.name)}">${packs.map((x) => `<option value="${x.id}" ${x.id === k.id ? 'selected' : ''}>${esc(x.label)}${x.price !== null ? ` · ${rm(x.price)}` : ''}</option>`).join('')}</select>
+          <div class="l-ctrl">
+            <div class="qty qty-sm"><button type="button" data-line-step="${i}" data-d="-1" aria-label="Fewer ${esc(p.name)}">−</button><input type="number" inputmode="numeric" min="1" value="${l.qty}" data-line-qty="${i}" aria-label="Quantity of ${esc(p.name)}" /><button type="button" data-line-step="${i}" data-d="1" aria-label="More ${esc(p.name)}">+</button></div>
+            <button type="button" class="l-remove" data-line-remove="${i}">Remove</button>
+          </div>
+        </div>
+        <div class="l-total">${t === null ? '' : rm(t)}</div>
+        ${minIssue(l) ? `<p class="l-warn">${minIssue(l)}</p>` : ''}
+      </div>`;
   }
 
-  // The first page arrives already built by the server; keep it instead of building it again.
-  let firstRender = !!(app && app.dataset.ssr);
-  let leo = null; // Leo the mascot, set up below
-  let currentNav = ''; // which main section is open, for the tab bar
-  function route() {
-    const r = renderRoute(location.pathname, location.search);
-    const { html, parts, pageKind } = r;
-    const nav = r.nav;
-    document.title = r.title;
-
-    const keep = firstRender && app.dataset.ssr === location.pathname + location.search;
-    firstRender = false;
-    if (heroCleanup) { heroCleanup(); heroCleanup = null; }
-    if (!keep) app.innerHTML = `<div class="page-view page-enter">${html}</div>`;
-    delete app.dataset.ssr;
-    const heroEl = document.getElementById('hero');
-    if (heroEl && window.initHero) heroCleanup = window.initHero(heroEl);
-    // Hidden spam trap: people never see or fill this field, bots usually do
-    app.querySelectorAll('form[data-form]').forEach((f) => f.insertAdjacentHTML('beforeend', '<input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">'));
-    if (pageKind === 'home') wireCategoryWorlds();
-    if (pageKind === 'products') wireProductsPage(parts[1] === 'brand' ? { brand: parts[2] } : parts[1]);
-
-    document.querySelectorAll('[data-nav]').forEach((a) => a.classList.toggle('active', a.dataset.nav === nav));
-    currentNav = nav;
-    if (tabbar) { moveTabPill(nav); setSheet(false); }
-    document.getElementById('mobile-menu').classList.add('hidden');
-    if (!keep) { if (window.abpLenis) window.abpLenis.scrollTo(0, { immediate: true, force: true }); window.scrollTo({ top: 0, behavior: 'instant' }); }
-    if (leo) leo.setPage(parts[0]);
-    observeReveals();
-    document.dispatchEvent(new CustomEvent('abp:page', { detail: { pageKind, keep } }));
+  function renderDrawer() {
+    const body = $('#cart-body'); const foot = $('#cart-foot');
+    if (!body) return;
+    if (!cart.length) {
+      body.innerHTML = `<div class="drawer-empty"><img src="${prod('big-power').image}" alt="" style="width:70px" /><h3 class="display h3">Your cart is empty</h3><p class="muted" style="margin-top:8px">Add a few cans and send your order on WhatsApp.</p></div>`;
+      foot.innerHTML = '<a href="/products" class="btn btn-ink btn-block" data-close-cart>Shop drinks</a>';
+      return;
+    }
+    const t = totals('');
+    body.innerHTML = cart.map(lineHtml).join('');
+    foot.innerHTML = `
+      ${t.subtotal !== null ? `<div class="sum-row total"><span>Subtotal</span><span>${rm(t.subtotal)}</span></div><p class="muted" style="font-size:14px">Delivery is added at checkout.</p>` : '<p class="muted" style="font-size:14px">We will send you a quote on WhatsApp.</p>'}
+      <a href="/checkout" class="btn btn-ink btn-block" data-close-cart>Checkout</a>
+      <button type="button" class="btn btn-line btn-block btn-sm" data-close-cart>Continue shopping</button>`;
   }
 
-  // ---------- Behaviour ----------
-  const observer = new IntersectionObserver((entries) => {
-    entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('active'); observer.unobserve(e.target); } });
-  }, { threshold: 0.1 });
-  function observeReveals() { document.querySelectorAll('.reveal:not(.active)').forEach((el) => observer.observe(el)); }
-
-  // Copy the company email address from form confirmations
-  document.addEventListener('click', async (e) => {
-    const copyEmailBtn = e.target.closest('[data-copy-email]');
-    if (copyEmailBtn && navigator.clipboard) {
-      await navigator.clipboard.writeText(C.email).catch(() => {});
-      copyEmailBtn.textContent = 'Copied!';
-      setTimeout(() => { copyEmailBtn.textContent = 'Copy address'; }, 1800);
-    }
-  });
-
-  // Escape closes the mobile menu
-  document.addEventListener('keydown', (e) => {
-    if (e.key !== 'Escape') return;
-    const menu = document.getElementById('mobile-menu');
-    if (menu && !menu.classList.contains('hidden')) {
-      menu.classList.add('hidden');
-      mobileBtn.setAttribute('aria-expanded', 'false');
-      mobileBtn.focus();
-    }
-  });
-
-  // Contact map loads only when asked, keeping the page light
+  function changeLine(i, fn) {
+    const l = cart[i];
+    if (!l) return;
+    fn(l);
+    if (l.qty < 1) cart.splice(i, 1);
+    saveCart();
+  }
   document.addEventListener('click', (e) => {
-    const btn = e.target.closest('[data-load-map]');
+    const step = e.target.closest('[data-line-step]');
+    if (step) { changeLine(+step.dataset.lineStep, (l) => { l.qty += +step.dataset.d; }); return; }
+    const rem = e.target.closest('[data-line-remove]');
+    if (rem) changeLine(+rem.dataset.lineRemove, (l) => { l.qty = 0; });
+  });
+  document.addEventListener('change', (e) => {
+    const t = e.target;
+    if (t.matches('[data-line-qty]')) changeLine(+t.dataset.lineQty, (l) => { l.qty = Math.min(9999, parseInt(t.value, 10) || 0); });
+    if (t.matches('[data-line-pack]')) {
+      const i = +t.dataset.linePack;
+      changeLine(i, (l) => {
+        const dup = cart.findIndex((x, j) => j !== i && x.slug === l.slug && x.pack === t.value);
+        if (dup >= 0) { cart[dup].qty += l.qty; l.qty = 0; } else { l.pack = t.value; const k = packOf(l.slug, l.pack); if (k && l.qty < k.min) l.qty = k.min; }
+      });
+    }
+  });
+
+  // Drawer open/close
+  const drawer = $('#cart'); const scrim = $('.scrim');
+  let lastFocus = null;
+  function openCart() {
+    hideToast();
+    lastFocus = document.activeElement;
+    drawer.hidden = false; scrim.hidden = false;
+    requestAnimationFrame(() => { drawer.classList.add('is-on'); scrim.classList.add('is-on'); });
+    document.body.classList.add('no-scroll');
+    setTimeout(() => { const b = $('[data-close-cart]', drawer); if (b) b.focus(); }, 60);
+  }
+  function closeCart() {
+    if (drawer.hidden) return;
+    drawer.classList.remove('is-on'); scrim.classList.remove('is-on');
+    document.body.classList.remove('no-scroll');
+    setTimeout(() => { drawer.hidden = true; scrim.hidden = true; }, 300);
+    if (lastFocus && lastFocus.focus && document.body.contains(lastFocus)) lastFocus.focus();
+  }
+  document.addEventListener('click', (e) => {
+    if (e.target.closest('[data-open-cart]')) { e.preventDefault(); openCart(); return; }
+    if (e.target.closest('[data-close-cart]')) closeCart();
+  });
+
+  // Toast
+  let toastTimer = null;
+  function toast(msg) {
+    $('#toast-text').textContent = msg;
+    $('#toast').classList.add('is-on');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(hideToast, 3500);
+  }
+  function hideToast() { $('#toast').classList.remove('is-on'); }
+
+  // Menu (phones)
+  const menu = $('#menu'); const menuBtn = $('#menu-btn');
+  function setMenu(open) {
+    menu.hidden = !open;
+    menuBtn.setAttribute('aria-expanded', String(open));
+    document.body.classList.toggle('no-scroll', open);
+    if (open) { const b = $('[data-close-menu]', menu); if (b) b.focus(); } else menuBtn.focus();
+  }
+  menuBtn.addEventListener('click', () => setMenu(true));
+  menu.addEventListener('click', (e) => { if (e.target.closest('[data-close-menu]') || e.target.closest('a')) setMenu(false); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { closeCart(); if (!menu.hidden) setMenu(false); } });
+
+  // "Add" on product cards adds the smallest pack; the pack can be changed in the cart.
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-add]');
+    if (!b) return;
+    e.preventDefault();
+    const slug = b.dataset.add;
+    const k = packsOf(slug).find((x) => !x.wholesale) || packsOf(slug)[0];
+    if (!k) return;
+    addToCart(slug, k.id, k.min);
+    b.classList.add('is-added');
+    b.querySelector('span').textContent = 'Added';
+    setTimeout(() => { b.classList.remove('is-added'); b.querySelector('span').textContent = 'Add'; }, 1400);
+  });
+
+  // ---------- Product page ----------
+  let stickyObs = null;
+  function wireProduct() {
+    const box = $('#buy');
+    if (!box || !$('[name=pack]', box)) return;
+    const slug = box.dataset.slug;
+    const qtyIn = $('[data-qty] input', box);
+    const chosen = () => { const r = $('[name=pack]:checked', box); return r ? r.value : ''; };
+    const minOf = () => { const r = $('[name=pack]:checked', box); return r ? +r.dataset.min : 1; };
+    const clamp = (v) => Math.max(minOf(), Math.min(9999, parseInt(v, 10) || minOf()));
+    const sticky = $('#sticky-buy');
+    const syncSticky = () => {
+      if (!sticky) return;
+      const k = packOf(slug, chosen());
+      $('small', sticky).textContent = k ? `${k.label}${k.price !== null ? ` · ${rm(k.price)}` : ''}${+qtyIn.value > 1 ? ` × ${qtyIn.value}` : ''}` : '';
+    };
+    box.addEventListener('change', (e) => {
+      if (e.target.name === 'pack') { qtyIn.min = String(minOf()); qtyIn.value = String(minOf()); syncSticky(); }
+      if (e.target === qtyIn) { qtyIn.value = String(clamp(qtyIn.value)); syncSticky(); }
+    });
+    box.addEventListener('click', (e) => {
+      const s = e.target.closest('[data-step]');
+      if (!s) return;
+      qtyIn.value = String(clamp((parseInt(qtyIn.value, 10) || 1) + +s.dataset.step));
+      syncSticky();
+    });
+    const add = () => addToCart(slug, chosen(), clamp(qtyIn.value));
+    $$('[data-add-pd]').forEach((b) => b.addEventListener('click', add));
+    const now = $('[data-buy-now]', box);
+    if (now) now.addEventListener('click', () => { add(); hideToast(); go('/checkout'); });
+    if (sticky && 'IntersectionObserver' in window) {
+      document.body.classList.add('has-sticky-buy');
+      stickyObs = new IntersectionObserver((en) => { sticky.classList.toggle('is-on', !en[0].isIntersecting && en[0].boundingClientRect.top < 0); }, { threshold: 0 });
+      stickyObs.observe($('.buy-row', box));
+    }
+  }
+
+  // ---------- Shop page search ----------
+  function wireShop() {
+    const input = $('#shop-search');
+    if (!input) return;
+    const cards = $$('#shop-grid .pcard');
+    const run = () => {
+      const q = input.value.trim().toLowerCase();
+      let n = 0;
+      cards.forEach((c) => { const show = !q || q.split(/\s+/).every((w) => c.dataset.search.indexOf(w) >= 0); c.hidden = !show; if (show) n++; });
+      $('#shop-count').textContent = plural(n, 'drink');
+      $('#shop-empty').hidden = n > 0;
+    };
+    input.addEventListener('input', run);
+    const clear = $('[data-clear-search]');
+    if (clear) clear.addEventListener('click', () => { input.value = ''; run(); input.focus(); });
+  }
+
+  // ---------- Checkout ----------
+  const FORM_KEY = 'abp-checkout-v1';
+  let coForm = {};
+  try { coForm = JSON.parse(localStorage.getItem(FORM_KEY) || '{}') || {}; } catch (e) { coForm = {}; }
+  let lastOrder = null;
+  try { lastOrder = JSON.parse(sessionStorage.getItem('abp-last-order') || 'null'); } catch (e) { lastOrder = null; }
+  const saveForm = () => { try { localStorage.setItem(FORM_KEY, JSON.stringify(coForm)); } catch (e) { /* ignore */ } };
+
+  function renderCheckout() {
+    const root = $('#checkout-root');
+    if (!root) return;
+    const sh = SHOP();
+    if (lastOrder && !cart.length) { renderDone(root, lastOrder); return; }
+    if (!cart.length) {
+      root.innerHTML = '<div class="empty" style="grid-column:1/-1"><h2 class="display h3">Your cart is empty</h2><p class="muted" style="margin-top:8px">Add some drinks first.</p><a href="/products" class="btn btn-ink" style="margin-top:16px">Shop drinks</a></div>';
+      return;
+    }
+    const f = coForm;
+    if (!f.delivery || !sh.delivery.some((d) => d.id === f.delivery)) f.delivery = sh.delivery[0] ? sh.delivery[0].id : '';
+    const t = totals(f.delivery);
+    const needsAddr = t.d ? t.d.needsAddress : true;
+    const covers = (d, st) => !st || !d.needsAddress || !d.states.length || d.states.indexOf(st) >= 0;
+    const val = (k) => esc(f[k] || '');
+    const focused = document.activeElement && document.activeElement.closest('#checkout-root') ? document.activeElement.id : '';
+    root.innerHTML = `
+      <form id="co-form" novalidate>
+        <div class="card">
+          <h2><span class="n">1</span>Your details</h2>
+          <div class="fields fields-2">
+            <div class="field"><label for="co-name">Full name</label><input id="co-name" name="name" class="input" autocomplete="name" required value="${val('name')}" /></div>
+            <div class="field"><label for="co-phone">Phone (WhatsApp)</label><input id="co-phone" name="phone" type="tel" class="input" autocomplete="tel" required placeholder="012-345 6789" value="${val('phone')}" /></div>
+            <div class="field span-2"><label for="co-business">Shop or company name <span class="opt">${t.wholesale ? '(needed for wholesale)' : '(optional)'}</span></label><input id="co-business" name="business" class="input" autocomplete="organization" ${t.wholesale ? 'required' : ''} value="${val('business')}" /></div>
+          </div>
+        </div>
+        <div class="card">
+          <h2><span class="n">2</span>Delivery or pickup</h2>
+          <div class="radio-cards">
+            ${sh.delivery.map((d) => {
+              const fee = t.subtotal === null || (t.wholesale && d.needsAddress) ? (d.needsAddress ? 'Quoted' : 'Free') : !d.needsAddress ? 'Free' : d.freeOver !== null && t.subtotal >= d.freeOver ? 'Free' : rm(d.fee);
+              const off = !covers(d, f.state);
+              return `<label class="rc ${off ? 'is-off' : ''}"><input type="radio" name="delivery" value="${d.id}" ${d.id === f.delivery ? 'checked' : ''} /><span class="dot"></span><span class="rc-main"><span class="rc-title">${esc(d.label)}</span><span class="rc-sub">${esc(d.note)}${d.freeOver !== null && d.needsAddress && !t.wholesale ? ` Free over ${rm(d.freeOver)}.` : ''}${d.minOrder && !t.wholesale ? ` Minimum order ${rm(d.minOrder)}.` : ''}${off ? ` Not available in ${esc(f.state)}.` : ''}</span></span><span class="rc-fee">${fee}</span></label>`;
+            }).join('')}
+          </div>
+          ${needsAddr ? `
+          <div class="fields fields-2" style="margin-top:16px">
+            <div class="field span-2"><label for="co-address">Address</label><input id="co-address" name="address" class="input" autocomplete="street-address" required placeholder="Unit, building, street" value="${val('address')}" /></div>
+            <div class="field"><label for="co-postcode">Postcode</label><input id="co-postcode" name="postcode" class="input" inputmode="numeric" autocomplete="postal-code" maxlength="5" required value="${val('postcode')}" /></div>
+            <div class="field"><label for="co-city">City</label><input id="co-city" name="city" class="input" autocomplete="address-level2" required value="${val('city')}" /></div>
+            <div class="field span-2"><label for="co-state">State</label><select id="co-state" name="state" class="input" required><option value="">Choose a state</option>${sh.states.map((s) => `<option ${f.state === s ? 'selected' : ''}>${s}</option>`).join('')}</select></div>
+          </div>` : `<p class="notice" style="margin-top:16px">${icon('pin')}<span>Pickup at ${esc(C.address)}. We'll message you when your order is ready.</span></p>`}
+          <div class="field" style="margin-top:16px"><label for="co-note">Note <span class="opt">(optional)</span></label><textarea id="co-note" name="note" class="input" placeholder="Preferred delivery time, landmarks, anything else">${val('note')}</textarea></div>
+        </div>
+        <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0" />
+      </form>
+      <aside class="co-summary">
+        <div class="card">
+          <h2>Your order</h2>
+          <div class="co-lines">${cart.map(lineHtml).join('')}</div>
+          <div class="sum-box">
+            ${t.subtotal !== null ? `
+            <div class="sum-row"><span>Subtotal</span><span>${rm(t.subtotal)}</span></div>
+            <div class="sum-row"><span>Delivery</span><span>${t.fee === null ? 'To be confirmed' : t.fee === 0 ? 'Free' : rm(t.fee)}</span></div>
+            <div class="sum-row total"><span>Total</span><span>${rm(t.total)}${t.fee === null ? ' + delivery' : ''}</span></div>
+            ${t.wholesale && needsAddr ? '<p class="muted" style="font-size:14px">Delivery for wholesale orders is quoted on WhatsApp.</p>' : ''}
+            ${t.d && t.d.minOrder && !t.wholesale && t.subtotal < t.d.minOrder ? `<p class="notice notice-red" style="font-size:14px">${icon('info')}<span>${esc(t.d.label)} needs an order of at least ${rm(t.d.minOrder)}. Add ${rm(t.d.minOrder - t.subtotal)} more.</span></p>` : ''}` : '<p class="muted">We will reply on WhatsApp with prices and delivery.</p>'}
+          </div>
+          <div id="co-error" class="form-error" style="margin-top:14px" role="alert" hidden></div>
+          ${sh.whatsapp ? `<button type="submit" form="co-form" class="btn btn-wa btn-block" style="margin-top:16px" id="co-submit">${icon('whatsapp')} Send order on WhatsApp</button>`
+            : `<div class="notice" style="margin-top:16px">${icon('info')}<span>Online ordering opens soon. To order now, call us on <a href="${C.phoneHref}" style="text-decoration:underline">${esc(C.phone)}</a>.</span></div>`}
+          <p class="pd-small">${icon('info')} ${esc(sh.orderNote || '')}</p>
+        </div>
+      </aside>`;
+    if (focused) { const el = document.getElementById(focused); if (el) el.focus(); }
+  }
+
+  document.addEventListener('input', (e) => {
+    if (!e.target.closest('#co-form') || e.target.name === 'website') return;
+    coForm[e.target.name] = e.target.value;
+    e.target.removeAttribute('aria-invalid');
+    saveForm();
+  });
+  document.addEventListener('change', (e) => {
+    if (!e.target.closest('#co-form')) return;
+    if (e.target.name !== 'delivery' && e.target.name !== 'state') return;
+    coForm[e.target.name] = e.target.value;
+    // Picking a state can rule out a delivery option; switch to one that covers it.
+    const sh = SHOP(); const d = sh.delivery.find((x) => x.id === coForm.delivery);
+    if (e.target.name === 'state' && d && d.needsAddress && d.states.length && d.states.indexOf(coForm.state) < 0) {
+      const alt = sh.delivery.find((x) => x.needsAddress && (!x.states.length || x.states.indexOf(coForm.state) >= 0));
+      if (alt) coForm.delivery = alt.id;
+    }
+    saveForm();
+    const y = window.scrollY; renderCheckout(); window.scrollTo(0, y);
+  });
+
+  document.addEventListener('submit', async (e) => {
+    if (e.target.id !== 'co-form') return;
+    e.preventDefault();
+    const form = e.target;
+    const err = $('#co-error');
+    const btn = $('#co-submit');
     if (!btn) return;
-    btn.parentElement.innerHTML = `<iframe src="${C.mapEmbed}" title="Map to Asia Big Power headquarters" class="w-full h-full" referrerpolicy="no-referrer-when-downgrade"></iframe>`;
+    err.hidden = true;
+    const bad = $$('[required]', form).filter((el) => !String(el.value).trim() || (el.name === 'postcode' && !/^\d{5}$/.test(el.value.trim())) || (el.name === 'phone' && !/^\+?[\d\s-]{8,20}$/.test(el.value.trim())));
+    $$('[aria-invalid]', form).forEach((el) => el.removeAttribute('aria-invalid'));
+    bad.forEach((el) => el.setAttribute('aria-invalid', 'true'));
+    if (bad.length || cart.some(minIssue)) {
+      err.innerHTML = `${icon('info')}<span>${cart.some(minIssue) ? 'Wholesale items need the minimum number of cartons.' : 'Please fill in the highlighted fields.'}</span>`;
+      err.hidden = false;
+      if (bad[0]) bad[0].focus();
+      return;
+    }
+    const d = {}; new FormData(form).forEach((v, k) => { d[k] = String(v); });
+    btn.disabled = true; const label = btn.innerHTML; btn.textContent = 'Preparing your order…';
+    try {
+      const res = await fetch('/api/order', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ items: cart, delivery: d.delivery, website: d.website || '', customer: { name: d.name, phone: d.phone, business: d.business, address: d.address, postcode: d.postcode, city: d.city, state: d.state, note: d.note } }),
+      });
+      const r = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(r.error || 'Could not send your order. Please try again.');
+      lastOrder = { id: r.id, text: r.text, whatsapp: r.whatsapp };
+      try { sessionStorage.setItem('abp-last-order', JSON.stringify(lastOrder)); } catch (x) { /* ignore */ }
+      coForm.note = ''; saveForm();
+      cart = []; saveCart();
+      renderDone($('#checkout-root'), lastOrder);
+      window.scrollTo(0, 0);
+      $('#done-title').focus({ preventScroll: true });
+    } catch (x) {
+      err.innerHTML = `${icon('info')}<span>${esc(x.message === 'Failed to fetch' ? 'No connection. Please check your internet and try again.' : x.message)}</span>`;
+      err.hidden = false;
+      btn.disabled = false; btn.innerHTML = label;
+    }
   });
 
-  // In-page links like #partner-enquiry scroll to the section instead of changing the route
+  function renderDone(root, o) {
+    const url = `https://wa.me/${o.whatsapp}?text=${encodeURIComponent(o.text)}`;
+    root.innerHTML = `
+      <div class="done" style="grid-column:1/-1">
+        <span class="done-ico">${icon('check')}</span>
+        <p class="kicker" style="color:var(--red)">Order ${esc(o.id)}</p>
+        <h2 class="display h2" style="margin-top:10px" id="done-title" tabindex="-1">One last tap!</h2>
+        <p class="lead" style="margin-top:12px">Open WhatsApp and press <b>Send</b> so we get your order. We'll reply to confirm stock, delivery and payment.</p>
+        <div class="hero-ctas" style="justify-content:center"><a href="${url}" target="_blank" rel="noopener" class="btn btn-wa" id="open-wa">${icon('whatsapp')} Open WhatsApp</a><button type="button" class="btn btn-line" data-copy-order>${icon('copy')} <span>Copy order</span></button></div>
+        <details style="margin-top:26px;text-align:left"><summary style="font-weight:800;cursor:pointer">Show order summary</summary><pre style="margin-top:12px">${esc(o.text)}</pre></details>
+        <p style="margin-top:26px"><a href="/products" class="link-arrow" data-new-order>Start a new order</a></p>
+      </div>`;
+  }
   document.addEventListener('click', (e) => {
-    const a = e.target.closest('a[href^="#"]');
-    if (!a) return;
-    const href = a.getAttribute('href');
-    if (href.startsWith('#/') || href === '#') return;
-    const target = document.getElementById(href.slice(1));
-    if (!target) return;
-    e.preventDefault();
-    target.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+    const cp = e.target.closest('[data-copy-order]');
+    if (cp && lastOrder && navigator.clipboard) navigator.clipboard.writeText(lastOrder.text).then(() => { $('span', cp).textContent = 'Copied'; }, () => {});
+    if (e.target.closest('[data-new-order]')) { lastOrder = null; try { sessionStorage.removeItem('abp-last-order'); } catch (x) { /* ignore */ } }
   });
 
-  // Site links change the page without a full reload
-  document.addEventListener('click', (e) => {
-    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-    const a = e.target.closest('a[href^="/"]');
-    if (!a || a.target || a.hasAttribute('download') || a.hasAttribute('data-skip')) return;
-    const href = a.getAttribute('href');
-    if (href.startsWith('//') || /^\/(admin|api|uploads|images|css|js)(\/|$)/.test(href) || /\.[a-z0-9]{2,5}(\?|$)/i.test(href)) return;
-    e.preventDefault();
-    if (href !== location.pathname + location.search) go(href);
-  });
-  window.addEventListener('popstate', route);
-
-  // Skip link: move focus to the page content without changing the route
-  const skip = document.querySelector('[data-skip]');
-  if (skip) skip.addEventListener('click', (e) => {
-    e.preventDefault();
-    app.focus();
-  });
-
-  // Forms send through the website's mail service (server.js /api/contact).
-  // If that is unavailable, they fall back to opening the visitor's email app, pre-filled.
+  // ---------- Forms (contact, partner) send through /api/contact, or fall back to the visitor's email app ----------
   document.addEventListener('submit', async (e) => {
     const form = e.target.closest('form[data-form]');
     if (!form) return;
     e.preventDefault();
-    const d = Object.fromEntries(new FormData(form));
-    let subject, body, feedbackMsg;
-    if (form.dataset.form === 'notify') {
-      subject = 'Notify me when the online store launches';
-      body = `Please notify ${d.email} when the Asia Big Power online store launches.`;
-      feedbackMsg = 'Your email app should open with your request ready to send.';
-    } else if (form.dataset.form === 'newsletter') {
-      subject = 'Newsletter Subscription — Events & Updates';
-      body = `Please subscribe ${d.email} to Asia Big Power events & newsletter updates.`;
-      feedbackMsg = 'Your email app should open with your subscription request ready to send.';
-    } else if (form.dataset.form === 'partner') {
+    const d = {}; new FormData(form).forEach((v, k) => { d[k] = String(v); });
+    let subject; let body;
+    if (form.dataset.form === 'partner') {
       const fd = new FormData(form);
-      const brands = fd.getAll('brands').join(', ') || 'Not specified';
-      const wants = fd.getAll('wants').join(', ') || 'Not specified';
       subject = `Partner enquiry: ${d.company} (${d.country}, ${d.business})`;
-      body = [
-        `Company: ${d.company}`, `Contact: ${d.name}`, `Email: ${d.email}`, d.phone ? `Phone/WhatsApp: ${d.phone}` : '',
-        `Country: ${d.country}`, `Business type: ${d.business}`, `Brands: ${brands}`, `Please send: ${wants}`,
-        d.volume ? `Expected monthly volume: ${d.volume}` : '', '', d.message || '',
-      ].filter((l, i, a) => l !== '' || (i > 0 && a[i - 1] !== '')).join('\n');
-      feedbackMsg = 'Your email app should open with your enquiry ready to send.';
+      body = [`Company: ${d.company}`, `Contact: ${d.name}`, `Email: ${d.email}`, d.phone ? `Phone/WhatsApp: ${d.phone}` : '', `Country: ${d.country}`, `Business type: ${d.business}`,
+        `Brands: ${fd.getAll('brands').join(', ') || 'Not specified'}`, `Please send: ${fd.getAll('wants').join(', ') || 'Not specified'}`, d.volume ? `Expected monthly volume: ${d.volume}` : '', '', d.message || ''].filter((l, i, a) => l !== '' || (i > 0 && a[i - 1] !== '')).join('\n');
     } else {
-      subject = `${d.topic} — ${d.name}`;
+      subject = `${d.topic} - ${d.name}`;
       body = `${d.message}\n\nName: ${d.name}${d.phone ? `\nPhone: ${d.phone}` : ''}`;
-      feedbackMsg = 'Your email app should open with your message ready to send.';
     }
-    const fb = form.parentElement.querySelector('.form-feedback');
-    const showFeedback = (html) => { if (fb) { fb.innerHTML = html; fb.classList.remove('hidden'); } };
-    const submitBtn = form.querySelector('[type="submit"]');
-    const btnText = submitBtn ? submitBtn.innerHTML : '';
-    if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = 'Sending…'; }
-
+    const fb = form.querySelector('.form-feedback');
+    const btn = form.querySelector('[type=submit]'); const label = btn.innerHTML;
+    btn.disabled = true; btn.textContent = 'Sending…';
     let sent = false;
     try {
-      const res = await fetch('/api/contact', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ form: form.dataset.form, subject, body, email: d.email || '', name: d.name || '', website: d.website || '' }),
-      });
+      const res = await fetch('/api/contact', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ form: form.dataset.form, subject, body, email: d.email || '', name: d.name || '', website: d.website || '' }) });
       sent = res.ok;
-    } catch { sent = false; }
-    if (submitBtn) { submitBtn.disabled = false; submitBtn.innerHTML = btnText; }
-
+    } catch (x) { sent = false; }
+    btn.disabled = false; btn.innerHTML = label;
     if (sent) {
       form.reset();
-      const thanks = { newsletter: "Thank you, you're subscribed. We'll send event and product news to your inbox.",
-        notify: "Thank you. We'll email you when the online store launches.",
-        partner: 'Thank you, your enquiry has been sent. Our trade team will be in touch soon.' }[form.dataset.form]
-        || "Thank you, your message has been sent. We'll get back to you soon.";
-      showFeedback(thanks);
+      fb.textContent = form.dataset.form === 'partner' ? 'Thank you, your enquiry has been sent. Our trade team will be in touch soon.' : "Thank you, your message has been sent. We'll get back to you soon.";
+      fb.hidden = false;
       return;
     }
-    showFeedback(`${feedbackMsg} Nothing opened? Email us at <strong>${esc(C.email)}</strong> <button type="button" data-copy-email class="underline font-bold ml-1 hover:opacity-80">Copy address</button>`);
+    fb.innerHTML = `Your email app should open with your message ready to send. Nothing opened? Email us at <strong>${esc(C.email)}</strong>.`;
+    fb.hidden = false;
     location.href = `mailto:${C.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
   });
 
-  // ---------- App tab bar (phones) ----------
-  const tabbar = document.getElementById('tabbar');
-  const moreBtn = document.getElementById('tab-more-btn');
-  const sheet = document.getElementById('tab-more');
-  const scrim = document.getElementById('tab-scrim');
-  const MORE_PAGES = ['about', 'partners', 'network', 'gallery'];
-  const sp = document.getElementById('sheet-phone'); sp.href = C.phoneHref;
-  document.getElementById('sheet-email').href = `mailto:${C.email}`;
-  function setSheet(open) {
-    moreBtn.setAttribute('aria-expanded', String(open));
-    if (open) {
-      sheet.hidden = false; scrim.hidden = false;
-      requestAnimationFrame(() => { sheet.classList.add('open'); scrim.classList.add('open'); });
-    } else if (!sheet.hidden) {
-      sheet.classList.remove('open'); scrim.classList.remove('open');
-      setTimeout(() => { if (!sheet.classList.contains('open')) { sheet.hidden = true; scrim.hidden = true; } }, 300);
-    }
-  }
-  moreBtn.addEventListener('click', () => setSheet(sheet.hidden || !sheet.classList.contains('open')));
-  scrim.addEventListener('click', () => setSheet(false));
-  sheet.addEventListener('click', (e) => { if (e.target.closest('a')) setSheet(false); });
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setSheet(false); });
-  // Slide the highlight under the active tab
-  function moveTabPill(nav) {
-    const pill = tabbar.querySelector('.tab-pill');
-    const more = MORE_PAGES.indexOf(nav) !== -1;
-    moreBtn.classList.toggle('active', more);
-    const active = more ? moreBtn : tabbar.querySelector(`.tab[data-nav="${nav}"]:not(.tab-main)`);
-    if (!active || !tabbar.offsetWidth) { pill.style.opacity = '0'; return; }
-    pill.style.opacity = '1';
-    pill.style.width = `${active.offsetWidth - 8}px`;
-    pill.style.transform = `translateX(${active.offsetLeft + 4}px)`;
-  }
-  window.addEventListener('resize', () => moveTabPill(currentNav));
-
-  const mobileBtn = document.getElementById('mobile-menu-btn');
-  mobileBtn.addEventListener('click', () => {
-    const menu = document.getElementById('mobile-menu');
-    menu.classList.toggle('hidden');
-    mobileBtn.setAttribute('aria-expanded', String(!menu.classList.contains('hidden')));
+  // Map on the contact page loads only when asked (no Google requests before that)
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('[data-load-map]')) return;
+    $('#map-slot').innerHTML = `<iframe src="${C.mapEmbed}" title="Map to Asia Big Power" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>`;
   });
 
-  document.getElementById('footer-address').textContent = C.address;
-  const fp = document.getElementById('footer-phone'); fp.textContent = C.phone; fp.href = C.phoneHref;
-  const fe = document.getElementById('footer-email'); fe.textContent = C.email; fe.href = `mailto:${C.email}`;
-  document.getElementById('year').textContent = new Date().getFullYear();
-
-  // ---------- Leo, the Big Power mascot ----------
-  // Sits at the bottom right on every page except Contact. Hover (or a tap on phones) shows a greeting;
-  // clicking him opens a short email form that sends like the contact form.
-  leo = (function () {
-    let dismissed = false;
-    try { dismissed = sessionStorage.getItem('abp-leo-hidden') === '1'; } catch (e) { /* private mode */ }
-    const root = document.createElement('div');
-    root.id = 'leo';
-    root.className = 'leo';
-    root.hidden = true;
-    root.innerHTML = `
-      <div class="leo-panel" id="leo-panel" role="dialog" aria-modal="false" aria-labelledby="leo-title" hidden>
-        <div class="leo-panel-head">
-          <img src="/images/leo.webp" alt="" class="leo-panel-face" width="209" height="280" />
-          <div>
-            <p id="leo-title" class="leo-panel-title">Message us</p>
-            <p class="leo-panel-sub">Leo will pass it to our team. We'll reply by email.</p>
-          </div>
-          <button type="button" class="leo-x" data-leo-close aria-label="Close message form">${icon('close', 'w-4 h-4')}</button>
-        </div>
-        <div class="leo-panel-body">
-          <form data-form="contact" class="leo-form">
-            <input type="hidden" name="topic" value="Message from Leo" />
-            <label class="leo-label" for="leo-name">Your name</label>
-            <input id="leo-name" name="name" required autocomplete="name" class="leo-input" />
-            <label class="leo-label" for="leo-email">Email</label>
-            <input id="leo-email" name="email" type="email" required autocomplete="email" class="leo-input" />
-            <label class="leo-label" for="leo-message">Message</label>
-            <textarea id="leo-message" name="message" required rows="3" class="leo-input leo-textarea"></textarea>
-            <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
-            <button type="submit" class="leo-send">${icon('mail', 'w-4 h-4')} Send message</button>
-          </form>
-          <p class="form-feedback hidden leo-feedback" role="status"></p>
-        </div>
-      </div>
-      <button type="button" class="leo-btn" data-leo-open aria-expanded="false" aria-controls="leo-panel" aria-label="Chat with Leo: send us a message">
-        <img data-src="/images/leo.webp" alt="" class="leo-img" width="209" height="280" />
-      </button>
-      <div class="leo-bubble" id="leo-bubble" aria-hidden="true">Hi, I'm Leo! 👋 Need help? Message us.</div>
-      <button type="button" class="leo-hide" data-leo-hide aria-label="Hide Leo">${icon('close', 'w-3 h-3')}</button>`;
-    document.body.appendChild(root);
-
-    const panel = root.querySelector('#leo-panel');
-    const openBtn = root.querySelector('[data-leo-open]');
-    const img = root.querySelector('.leo-img');
-    let page = '';
-
-    const isOpen = () => !panel.hidden;
-    function setOpen(open) {
-      panel.hidden = !open;
-      root.classList.toggle('leo-open', open);
-      openBtn.setAttribute('aria-expanded', String(open));
-      if (open) { root.classList.remove('leo-greet'); setTimeout(() => root.querySelector('#leo-name').focus(), 50); }
+  // ---------- Routing ----------
+  function go(url) { history.pushState(null, '', url); route(); }
+  let firstRender = !!(app && app.dataset.ssr);
+  function route() {
+    const r = renderRoute(location.pathname, location.search);
+    document.title = r.title;
+    const keep = firstRender && app.dataset.ssr === location.pathname + location.search;
+    firstRender = false;
+    if (!keep) app.innerHTML = `<div class="page-view page-enter">${r.html}</div>`;
+    delete app.dataset.ssr;
+    if (stickyObs) { stickyObs.disconnect(); stickyObs = null; }
+    document.body.classList.remove('has-sticky-buy');
+    $$('[data-nav]').forEach((a) => a.classList.toggle('active', a.dataset.nav === r.nav));
+    currentKind = r.pageKind;
+    document.body.classList.toggle('on-checkout', r.pageKind === 'checkout');
+    if (r.pageKind === 'product') wireProduct();
+    if (r.pageKind === 'products') wireShop();
+    if (r.pageKind === 'checkout') renderCheckout();
+    if (!keep) {
+      const target = location.hash && document.getElementById(location.hash.slice(1));
+      if (target) target.scrollIntoView(); else window.scrollTo(0, 0);
     }
-    function update() { root.hidden = dismissed || page === 'contact'; if (root.hidden && isOpen()) setOpen(false); }
+  }
+  document.addEventListener('click', (e) => {
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const a = e.target.closest('a[href]');
+    if (!a || a.target || a.hasAttribute('download') || a.hasAttribute('data-skip')) return;
+    const href = a.getAttribute('href');
+    if (href.charAt(0) === '#' || href.charAt(0) !== '/' || href.indexOf('//') === 0) return;
+    if (/^\/(admin|api|uploads|images|css|js)(\/|$)/.test(href) || /\.[a-z0-9]{2,5}(\?|#|$)/i.test(href)) return;
+    e.preventDefault();
+    const path = href.split('#')[0];
+    const hash = href.split('#')[1];
+    if (path === location.pathname + location.search) {
+      const t = hash && document.getElementById(hash);
+      if (t) { history.replaceState(null, '', href); t.scrollIntoView({ behavior: 'smooth' }); } else window.scrollTo(0, 0);
+      return;
+    }
+    go(href);
+  });
+  window.addEventListener('popstate', route);
+  const skip = $('[data-skip]');
+  if (skip) skip.addEventListener('click', (e) => { e.preventDefault(); app.focus(); });
 
-    // Load his picture after the page itself, then wave hello
-    const appear = () => {
-      img.src = img.dataset.src;
-      img.addEventListener('load', () => root.classList.add('leo-in'), { once: true });
-      // Phones have no hover: show the greeting once per visit
-      let greeted = false;
-      try { greeted = sessionStorage.getItem('abp-leo-greeted') === '1'; } catch (e) { /* private mode */ }
-      if (!greeted && matchMedia('(hover: none)').matches) {
-        setTimeout(() => {
-          if (isOpen() || root.hidden) return;
-          root.classList.add('leo-greet');
-          try { sessionStorage.setItem('abp-leo-greeted', '1'); } catch (e) { /* private mode */ }
-          setTimeout(() => root.classList.remove('leo-greet'), 5000);
-        }, 4000);
-      }
-    };
-    if (document.readyState === 'complete') setTimeout(appear, 600); else window.addEventListener('load', () => setTimeout(appear, 600));
+  // Floating WhatsApp button, when the number is set in the admin
+  const wa = $('#wa-float');
+  if (wa && SHOP().whatsapp) { wa.href = waLink('Hi Asia Big Power, '); wa.hidden = false; }
 
-    openBtn.addEventListener('click', () => setOpen(!isOpen()));
-    root.querySelector('[data-leo-close]').addEventListener('click', () => { setOpen(false); openBtn.focus(); });
-    root.querySelector('[data-leo-hide]').addEventListener('click', () => {
-      dismissed = true;
-      try { sessionStorage.setItem('abp-leo-hidden', '1'); } catch (e) { /* private mode */ }
-      update();
-    });
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && isOpen()) { setOpen(false); openBtn.focus(); } });
-    document.addEventListener('click', (e) => { if (isOpen() && !root.contains(e.target)) setOpen(false); });
-
-    return { setPage(p) { page = p || ''; update(); } };
-  })();
-
+  saveCart();
   route();
-
-  // Lion preloader: stays at least 1.3 s so the leap can play, leaves once the page has loaded (3.5 s at most).
-  const preloader = document.getElementById('preloader');
-  if (preloader && document.documentElement.classList.contains('preloading')) {
-    let done = false;
-    const finish = () => {
-      if (done) return;
-      done = true;
-      try { sessionStorage.setItem('abp-visited', '1'); } catch (e) { /* private mode */ }
-      setTimeout(() => {
-        document.documentElement.classList.add('preloaded');
-        setTimeout(() => { document.documentElement.classList.remove('preloading', 'preloaded'); preloader.remove(); }, 800);
-      }, Math.max(0, 1300 - performance.now()));
-    };
-    if (document.readyState === 'complete') finish(); else window.addEventListener('load', finish);
-    setTimeout(finish, 3500);
-  } else if (preloader) preloader.remove();
 })();

@@ -1,10 +1,11 @@
 <!DOCTYPE html>
-<html lang="en" class="scroll-smooth">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <base href="/" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="google-site-verification" content="uKvPSmc9HVWr7YUAG7DA4tPE9yQ2A9tfeMPbCyy0kPs" />
+  <meta name="theme-color" content="#ffd100" />
   <title>Asia Big Power Sdn Bhd | Premium Malaysian Beverages</title>
   <meta name="description" content="Asia Big Power Sdn Bhd is a Malaysian beverage manufacturer established in 2016, making Big Power, Tiger Power, All Wiins, Big Bee and Spoti Boost drinks. JAKIM Halal certified." />
   <link rel="icon" type="image/png" href="images/favicon.png" />
@@ -14,197 +15,142 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <!-- Fonts load without holding up the first paint -->
-  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
-  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"></noscript>
-  <link rel="stylesheet" href="/css/tailwind.css" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap">
   <link rel="stylesheet" href="/css/site.css" />
-  <script>
-    // Show the lion preloader on the first page of each visit (hidden again by js/app.js)
-    (function () { var d = document.documentElement; try { if (!sessionStorage.getItem('abp-visited')) d.classList.add('preloading'); } catch (e) { d.classList.add('preloading'); } })();
-  </script>
 </head>
-<body class="font-sans antialiased selection:bg-gold-400 selection:text-navy-950">
-  <div id="preloader" aria-hidden="true">
-    <div class="pl-stage">
-      <svg class="pl-ring" viewBox="0 0 200 200"><circle cx="100" cy="100" r="94" /></svg>
-      <span class="pl-sun"></span>
-      <img class="pl-lion" src="/images/preloader-lion.webp" alt="" width="256" height="256" />
+<body>
+  <a href="#app" class="skip" data-skip>Skip to content</a>
+
+  <div class="topbar">
+    <div class="wrap">
+      <span class="tb-extra"><span>JAKIM Halal certified</span><span>Proudly Malaysian since 2016</span></span>
+      <span><b>Order on WhatsApp</b> · Delivery in Klang Valley, courier nationwide or self-pickup</span>
     </div>
-    <p class="pl-word">BIG POWER</p>
-    <span class="pl-bar"><i></i></span>
   </div>
-  <!-- ==================== FLOATING GLASS NAVBAR ==================== -->
-  <header class="site-header fixed top-3 inset-x-0 z-50 px-4">
-  <a href="#app" data-skip class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:px-4 focus:py-2 focus:rounded-full focus:bg-navy-950 focus:text-gold-400 focus:font-bold">Skip to content</a>
-    <nav class="glass-pill max-w-4xl mx-auto rounded-full pl-3 pr-2 py-1.5 flex items-center justify-between gap-2">
-      <a href="/" class="flex items-center shrink-0 pl-1.5" aria-label="Asia Big Power home">
-        <img src="images/logo.webp" alt="Big Power" class="h-7 w-auto" />
-      </a>
 
-      <div id="nav-links" class="hidden md:flex items-center gap-0.5 bg-navy-950/10 rounded-full p-0.5 border border-navy-950/10">
-        <a href="/" data-nav="home" class="nav-link">Home</a>
-        <a href="/products" data-nav="products" class="nav-link">Products</a>
-        <a href="/about" data-nav="about" class="nav-link">About</a>
-        <a href="/network" data-nav="network" class="nav-link">Network</a>
-        <a href="/partners" data-nav="partners" class="nav-link">Partners</a>
-        <a href="/events" data-nav="events" class="nav-link">Events</a>
-      </div>
-
-      <div class="flex items-center gap-2">
-        <a href="/contact" class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-navy-950 hover:bg-navy-800 text-gold-400 font-display font-bold text-xs uppercase tracking-wider transition hover:scale-105">
-          Contact Us
-        </a>
-        <button id="mobile-menu-btn" hidden class="!hidden w-11 h-11 rounded-full bg-navy-950/15 items-center justify-center text-navy-950" aria-label="Open menu" aria-expanded="false">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+  <header class="site-header">
+    <div class="wrap">
+      <a href="/" class="logo" aria-label="Asia Big Power home"><img src="images/logo.webp" alt="Big Power" width="320" height="119" /></a>
+      <nav class="nav" aria-label="Main">
+        <a href="/products" data-nav="products">Shop</a>
+        <a href="/products/brand/big-power" data-nav="brands">Brands</a>
+        <a href="/partners" data-nav="partners">Wholesale</a>
+        <a href="/about" data-nav="about">About</a>
+        <a href="/events" data-nav="events">Events</a>
+        <a href="/contact" data-nav="contact">Contact</a>
+      </nav>
+      <div class="header-actions">
+        <a href="/products" class="btn btn-ink btn-sm header-cta">Shop drinks</a>
+        <button type="button" class="icon-btn cart-btn" data-open-cart aria-label="Open cart">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 7h12l1 13H5L6 7Z"/><path d="M9 7V5a3 3 0 0 1 6 0v2"/></svg>
+          <span class="cart-count" data-cart-count data-n="0"></span>
+        </button>
+        <button type="button" class="icon-btn menu-btn" id="menu-btn" aria-label="Open menu" aria-expanded="false" aria-controls="menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
         </button>
       </div>
-    </nav>
-
-    <div id="mobile-menu" class="hidden md:hidden max-w-4xl mx-auto mt-2 glass-pill rounded-3xl p-3 grid grid-cols-2 gap-1 text-center">
-      <a href="/" class="mobile-link">Home</a>
-      <a href="/products" class="mobile-link">Products</a>
-      <a href="/about" class="mobile-link">About</a>
-      <a href="/network" class="mobile-link">Network</a>
-      <a href="/partners" class="mobile-link">Partners</a>
-      <a href="/events" class="mobile-link">Events</a>
-      <a href="/contact" class="mobile-link col-span-2 !bg-navy-950 !text-gold-400">Contact Us</a>
     </div>
   </header>
 
-  <!-- ==================== APP TAB BAR (phones and small tablets) ==================== -->
-  <nav id="tabbar" class="tabbar" aria-label="Main">
-    <span class="tab-pill" aria-hidden="true"></span>
-    <a href="/" data-nav="home" class="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg><span>Home</span></a>
-    <a href="/products" data-nav="products" class="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 5.5C7 4 9.2 3 12 3s5 1 5 2.5v13c0 1.5-2.2 2.5-5 2.5s-5-1-5-2.5z"/><path d="M7 8c0 1.4 2.2 2.4 5 2.4s5-1 5-2.4"/></svg><span>Drinks</span></a>
-    <a href="/contact" data-nav="contact" class="tab tab-main"><span class="tab-main-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01"/></svg></span><span>Contact</span></a>
-    <a href="/events" data-nav="events" class="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span>Events</span></a>
-    <button type="button" id="tab-more-btn" class="tab" aria-expanded="false" aria-controls="tab-more"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.8"/></svg><span>More</span></button>
-  </nav>
-  <div id="tab-scrim" class="tab-scrim" hidden></div>
-  <div id="tab-more" class="tab-sheet" role="dialog" aria-label="More pages" hidden>
-    <span class="sheet-handle" aria-hidden="true"></span>
-    <p class="sheet-title">Explore Big Power</p>
-    <div class="sheet-grid">
-      <a href="/about" data-nav="about" class="sheet-tile"><span class="sheet-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg></span><span><strong>About us</strong><small>Our story since 2016</small></span></a>
-      <a href="/partners" data-nav="partners" class="sheet-tile"><span class="sheet-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h11v10H3zM14 9h4l3 3.5V16h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg></span><span><strong>Distributors</strong><small>Wholesale &amp; export</small></span></a>
-      <a href="/network" data-nav="network" class="sheet-tile"><span class="sheet-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg></span><span><strong>Global network</strong><small>Malaysia + 11 markets</small></span></a>
-      <a href="/gallery" data-nav="gallery" class="sheet-tile"><span class="sheet-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="2.5"/><circle cx="9" cy="10" r="1.8"/><path d="m21 16-5-5-9 8.5"/></svg></span><span><strong>Gallery</strong><small>Drinks &amp; events</small></span></a>
+  <div id="menu" class="menu" role="dialog" aria-modal="true" aria-label="Menu" hidden>
+    <div class="menu-top">
+      <a href="/" class="logo" aria-label="Asia Big Power home"><img src="images/logo.webp" alt="Big Power" width="320" height="119" /></a>
+      <button type="button" class="icon-btn" data-close-menu aria-label="Close menu">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
     </div>
-    <div class="sheet-actions">
-      <a id="sheet-phone" class="sheet-action"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h3.5l1.8 4.5-2.3 1.4a11 11 0 0 0 6.1 6.1l1.4-2.3L20 15.5V19a1.5 1.5 0 0 1-1.6 1.5A16.5 16.5 0 0 1 3.5 5.6 1.5 1.5 0 0 1 5 4z"/></svg><span>Call us</span></a>
-      <a id="sheet-email" class="sheet-action sheet-action-gold"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m3.5 6.5 8.5 6.5 8.5-6.5"/></svg><span>Email us</span></a>
+    <nav aria-label="Menu">
+      <a href="/" data-nav="home">Home</a>
+      <a href="/products" data-nav="products">Shop drinks</a>
+      <a href="/products/brand/big-power" data-nav="brands">Our brands</a>
+      <a href="/partners" data-nav="partners">Wholesale</a>
+      <a href="/about" data-nav="about">About us</a>
+      <a href="/events" data-nav="events">Events</a>
+      <a href="/contact" data-nav="contact">Contact</a>
+    </nav>
+    <div class="menu-foot">
+      <a href="/products" class="btn btn-ink btn-block">Shop drinks</a>
+      <p id="menu-phone"></p>
     </div>
   </div>
 
-  <!-- ==================== PAGE CONTENT (rendered by js/app.js) ==================== -->
-  <main id="app" class="min-h-screen" tabindex="-1"></main>
+  <main id="app" tabindex="-1"></main>
 
-  <!-- ==================== FOOTER (Two-Tier Champagne-Slate Editorial + Navy Legal Ribbon) ==================== -->
-  <footer class="bg-gradient-to-b from-[#FAF8F2] via-[#F8FAFC] to-white border-t border-slate-200 text-slate-600 text-sm">
-    <div class="max-w-7xl mx-auto px-6 py-12 lg:py-14 space-y-10">
-      <!-- Top Signature Strip: Bare Borderless Logo + 5 Brands & Certs -->
-      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-8 pb-10 border-b border-slate-200/80">
-        <div class="space-y-3 max-w-md">
-          <a href="/" class="inline-block" aria-label="Asia Big Power Home">
-            <img src="images/logo.webp" alt="Asia Big Power" class="h-11 w-auto object-contain" />
-          </a>
-          <p class="font-display font-bold text-navy-950 text-base">Asia Big Power Sdn Bhd</p>
-          <p class="text-slate-600 leading-relaxed">Premium canned energy, honey, and sports beverages crafted in Seri Kembangan, Malaysia since 2016.</p>
-          <a href="mailto:enquiry@bigpower.asia" class="inline-flex items-center gap-2 text-sm font-display font-bold text-amber-700 hover:text-navy-950 transition">
-            <span>enquiry@bigpower.asia</span>
-            <span aria-hidden="true">→</span>
-          </a>
-        </div>
-
-        <div class="flex flex-col items-start lg:items-end gap-4">
-          <span class="text-[11px] font-extrabold uppercase tracking-[0.2em] text-slate-400">Our Brands &amp; Quality Marks</span>
-          <div class="flex flex-wrap items-center gap-4 sm:gap-6">
-            <a href="/products/brand/big-power" class="opacity-90 hover:opacity-100 hover:scale-105 transition" title="Big Power">
-              <img src="images/brands/big-power.webp" alt="Big Power" class="h-10 w-auto object-contain" />
-            </a>
-            <a href="/products/brand/all-wiins" class="opacity-90 hover:opacity-100 hover:scale-105 transition" title="All Wiins">
-              <img src="images/brands/all-wiins.webp" alt="All Wiins" class="h-10 w-auto object-contain" />
-            </a>
-            <a href="/products/brand/tiger-power" class="opacity-90 hover:opacity-100 hover:scale-105 transition" title="Tiger Power">
-              <img src="images/brands/tiger-power.webp" alt="Tiger Power" class="h-10 w-auto object-contain" />
-            </a>
-            <a href="/products/brand/big-bee" class="opacity-90 hover:opacity-100 hover:scale-105 transition" title="Big Bee">
-              <img src="images/brands/big-bee.webp" alt="Big Bee" class="h-10 w-auto object-contain" />
-            </a>
-            <a href="/products/brand/spoti-boost" class="opacity-90 hover:opacity-100 hover:scale-105 transition" title="Spoti Boost">
-              <img src="images/brands/spoti-boost.webp" alt="Spoti Boost" class="h-10 w-auto object-contain" />
-            </a>
-            <span class="hidden sm:inline-block w-px h-8 bg-slate-200" aria-hidden="true"></span>
-            <img src="images/halal-malaysia.webp" alt="JAKIM Halal Malaysia" class="h-12 w-12 object-contain" />
-            <img src="images/healthier-choice-malaysia.webp" alt="Healthier Choice Malaysia" class="h-10 w-auto object-contain" />
-            <img src="images/healthier-choice-sg.webp" alt="Healthier Choice Singapore" class="h-10 w-auto object-contain" />
+  <footer class="footer">
+    <div class="wrap">
+      <div class="f-top">
+        <div class="f-brand">
+          <a href="/" class="f-logo" aria-label="Asia Big Power home"><img src="images/logo.webp" alt="Asia Big Power" width="320" height="119" loading="lazy" /></a>
+          <p>Asia Big Power Sdn Bhd makes energy, honey, isotonic and vitamin drinks in Seri Kembangan, Selangor. Proudly Malaysian since 2016.</p>
+          <div class="f-marks">
+            <img src="images/halal-malaysia.webp" alt="JAKIM Halal Malaysia" loading="lazy" />
+            <img src="images/healthier-choice-malaysia.webp" alt="Healthier Choice Malaysia" loading="lazy" />
           </div>
         </div>
-      </div>
-
-      <!-- Concise 4-Column Directory Row -->
-      <div class="grid grid-cols-2 md:grid-cols-4 gap-8">
         <div>
-          <p class="footer-head">Our Brands</p>
-          <ul class="space-y-2">
-            <li><a href="/products/brand/big-power" class="footer-link">Big Power</a></li>
-            <li><a href="/products/brand/all-wiins" class="footer-link">All Wiins</a></li>
-            <li><a href="/products/brand/tiger-power" class="footer-link">Tiger Power</a></li>
-            <li><a href="/products/brand/big-bee" class="footer-link">Big Bee</a></li>
-            <li><a href="/products/brand/spoti-boost" class="footer-link">Spoti Boost</a></li>
+          <p class="f-head">Shop</p>
+          <ul class="f-links">
+            <li><a href="/products">All drinks</a></li>
+            <li><a href="/products/energy">Energy drinks</a></li>
+            <li><a href="/products/honey">Honey drinks</a></li>
+            <li><a href="/products/isotonic">Isotonic &amp; vitamin</a></li>
+            <li><a href="/partners">Wholesale &amp; export</a></li>
           </ul>
         </div>
         <div>
-          <p class="footer-head">Drink Ranges</p>
-          <ul class="space-y-2">
-            <li><a href="/products" class="footer-link">All Drinks</a></li>
-            <li><a href="/products/energy" class="footer-link">Energy Drinks</a></li>
-            <li><a href="/products/honey" class="footer-link">Honey Drinks</a></li>
-            <li><a href="/products/isotonic" class="footer-link">Isotonic &amp; Vitamin</a></li>
+          <p class="f-head">Brands</p>
+          <ul class="f-links">
+            <li><a href="/products/brand/big-power">Big Power</a></li>
+            <li><a href="/products/brand/tiger-power">Tiger Power</a></li>
+            <li><a href="/products/brand/all-wiins">All Wiins</a></li>
+            <li><a href="/products/brand/big-bee">Big Bee</a></li>
+            <li><a href="/products/brand/spoti-boost">Spoti Boost</a></li>
           </ul>
         </div>
         <div>
-          <p class="footer-head">Company</p>
-          <ul class="space-y-2">
-            <li><a href="/about" class="footer-link">About Us</a></li>
-            <li><a href="/partners" class="footer-link">Distributors &amp; Export</a></li>
-            <li><a href="/network" class="footer-link">Global Network</a></li>
-            <li><a href="/gallery" class="footer-link">Gallery</a></li>
-            <li><a href="/events" class="footer-link">Events &amp; News</a></li>
-            <li><a href="/contact" class="footer-link">Contact Us</a></li>
+          <p class="f-head">Company</p>
+          <ul class="f-links">
+            <li><a href="/about">About us</a></li>
+            <li><a href="/network">Global network</a></li>
+            <li><a href="/events">Events &amp; news</a></li>
+            <li><a href="/gallery">Gallery</a></li>
+            <li><a href="/contact">Contact us</a></li>
           </ul>
-        </div>
-        <div class="col-span-2 sm:col-span-1">
-          <p class="footer-head">Seri Kembangan HQ</p>
-          <ul class="space-y-2.5 text-slate-600">
-            <li id="footer-address" class="leading-relaxed"></li>
-            <li><a id="footer-phone" class="footer-link font-semibold text-navy-950"></a></li>
-            <li><a id="footer-email" class="footer-link font-semibold text-amber-700"></a></li>
-          </ul>
+          <p class="f-head" style="margin-top:24px">Seri Kembangan HQ</p>
+          <p id="footer-address"></p>
+          <p style="margin-top:6px"><a id="footer-phone"></a></p>
+          <p><a id="footer-email"></a></p>
         </div>
       </div>
     </div>
-
-    <!-- Giant wordmark -->
-    <div class="footer-giant" aria-hidden="true"><span>JOM MALAYSIA</span></div>
-
-    <!-- Slim Navy Legal Ribbon -->
-    <div class="bg-navy-950 text-slate-300 text-xs">
-      <div class="max-w-7xl mx-auto px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-2">
-        <p>© <span id="year"></span> Asia Big Power Sdn Bhd. All rights reserved.</p>
-        <p class="text-slate-400">JAKIM Halal MS 1500 · GMP &amp; HACCP Certified</p>
-      </div>
+    <div class="f-giant" aria-hidden="true">Energy for all</div>
+    <div class="wrap f-bottom">
+      <p>© <span id="year">2027</span> Asia Big Power Sdn Bhd. All rights reserved.</p>
+      <p>JAKIM Halal MS 1500 · GMP &amp; HACCP certified</p>
     </div>
   </footer>
 
-  <meta name="abp-3d" data-src="/js/fizz3d.js" />
-  <script src="/js/lenis.min.js" defer></script>
-  <script src="/js/motion.js" defer></script>
+  <!-- Cart -->
+  <div class="scrim" data-close-cart hidden></div>
+  <aside id="cart" class="drawer" role="dialog" aria-modal="true" aria-labelledby="cart-title" hidden>
+    <div class="drawer-head">
+      <h2 id="cart-title" class="display">Your cart</h2>
+      <button type="button" class="icon-btn" data-close-cart aria-label="Close cart">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="drawer-body" id="cart-body"></div>
+    <div class="drawer-foot" id="cart-foot"></div>
+  </aside>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"><span id="toast-text"></span><button type="button" data-open-cart>View cart</button></div>
+  <a class="wa-float" id="wa-float" target="_blank" rel="noopener" aria-label="Chat with us on WhatsApp" hidden>
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.5 14.4c-.3-.1-1.8-.9-2-1s-.5-.1-.7.1-.8 1-.9 1.2-.3.2-.6.1a8.2 8.2 0 0 1-2.4-1.5 9 9 0 0 1-1.7-2.1c-.2-.3 0-.5.1-.6l.4-.5.3-.5a.6.6 0 0 0 0-.5l-.9-2.2c-.2-.6-.5-.5-.7-.5h-.6a1.1 1.1 0 0 0-.8.4 3.4 3.4 0 0 0-1.1 2.5 5.9 5.9 0 0 0 1.200 3.1 13.4 13.4 0 0 0 5.2 4.6c.7.3 1.3.5 1.7.6a4.2 4.2 0 0 0 1.9.1 3.2 3.2 0 0 0 2.1-1.5 2.6 2.6 0 0 0 .2-1.5c-.1-.1-.3-.2-.6-.3ZM12 21.8a9.9 9.9 0 0 1-5-1.4l-.4-.2-3.7 1 1-3.6-.2-.4A9.8 9.8 0 1 1 12 21.8Zm8.4-18.3A11.8 11.8 0 0 0 1.8 17.7L.1 24l6.4-1.7a11.8 11.8 0 0 0 5.6 1.4A11.8 11.8 0 0 0 20.4 3.5Z"/></svg>
+  </a>
+
   <script src="/js/data.js" defer></script>
   <script src="/js/posts.js" defer></script>
-  <script src="/js/hero.js" defer></script>
+  <script src="/js/shop.js" defer></script>
   <script src="/js/app.js" defer></script>
 </body>
 </html>

@@ -342,6 +342,13 @@ adminApi.post('/upload', upload.fields([{ name: 'photos', maxCount: 20 }, { name
   res.json({ urls });
 });
 
+require('./shop')(app, {
+  SITE, DATA_DIR, requireAdmin, limiter, productTitle: (p) => productTitle(p),
+  notify: (subject, text) => (mailReady
+    ? smtp.sendMail(smtpOpts, { from: env.SMTP_USER, fromName: 'Big Power website', to: env.MAIL_TO || env.SMTP_USER, subject: `[Website · Order] ${subject}`, text })
+    : Promise.resolve()),
+});
+
 app.use('/api/admin', adminApi);
 app.use('/api', (req, res) => res.status(404).json({ error: 'Not found' }));
 
@@ -367,7 +374,7 @@ function sitePaths() {
   ];
 }
 app.get('/robots.txt', (req, res) => {
-  res.type('text/plain').send(`User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api/\n\nSitemap: ${baseUrl(req)}/sitemap.xml\n`);
+  res.type('text/plain').send(`User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api/\nDisallow: /checkout\n\nSitemap: ${baseUrl(req)}/sitemap.xml\n`);
 });
 app.get('/sitemap.xml', (req, res) => {
   const base = baseUrl(req);
@@ -419,7 +426,8 @@ app.get('/llms.txt', (req, res) => {
 const escHtml = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const DEFAULT_DESCRIPTION = `Malaysian Halal drinks maker since ${C.founded}: Big Power, Tiger Power, All Wiins, Big Bee and Spoti Boost energy, honey and vitamin drinks.`;
 const DESCRIPTIONS = {
-  products: 'Energy, honey, isotonic and vitamin drinks from Big Power, Tiger Power, All Wiins, Big Bee and Spoti Boost.',
+  products: 'Shop energy, honey, isotonic and vitamin drinks from Big Power, Tiger Power, All Wiins, Big Bee and Spoti Boost. Order by the can or carton on WhatsApp.',
+  checkout: 'Check your order and send it to Asia Big Power on WhatsApp.',
   about: `${C.name} has made drinks in Seri Kembangan, Malaysia since ${C.founded}. Our story, vision, mission and awards.`,
   network: `Big Power drinks are sold across Malaysia and exported to ${SITE.countries.length - 1} markets in Asia, the Middle East and Africa. See where to find us.`,
   partners: 'Become a Big Power distributor in Malaysia or an importer abroad. Trade specs, certificates and enquiry form.',
@@ -428,7 +436,7 @@ const DESCRIPTIONS = {
   gallery: 'Photos of Big Power, Tiger Power, All Wiins, Big Bee and Spoti Boost drinks, our cans, brands and events in Malaysia.',
   contact: `Contact ${C.name} in Seri Kembangan, Selangor: ${C.phone}, ${C.email}.`,
 };
-const SECTION_NAMES = { products: 'Our Drinks', about: 'About Us', network: 'Global Network', partners: 'Distributors & Export', events: 'Events & News', blog: 'Events & News', gallery: 'Gallery', contact: 'Contact Us' };
+const SECTION_NAMES = { products: 'Shop', checkout: 'Checkout', about: 'About Us', network: 'Global Network', partners: 'Distributors & Export', events: 'Events & News', blog: 'Events & News', gallery: 'Gallery', contact: 'Contact Us' };
 
 // Description, preview image and structured data (schema.org JSON-LD) for a page.
 function pageInfo(parts, base) {
@@ -552,9 +560,11 @@ const INDEX_HTML = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8')
     const a = ASSETS[`/${file}`];
     return a ? `${attr}="/${file}?v=${a.hash}"` : `${attr}="/${file}"`;
   })
-  .replace('<li id="footer-address" class="leading-relaxed"></li>', `<li id="footer-address" class="leading-relaxed">${escHtml(C.address)}</li>`)
-  .replace('<a id="footer-phone" class="footer-link font-semibold text-navy-950"></a>', `<a id="footer-phone" href="${escHtml(C.phoneHref)}" class="footer-link font-semibold text-navy-950">${escHtml(C.phone)}</a>`)
-  .replace('<a id="footer-email" class="footer-link font-semibold text-amber-700"></a>', `<a id="footer-email" href="mailto:${escHtml(C.email)}" class="footer-link font-semibold text-amber-700">${escHtml(C.email)}</a>`);
+  .replace('<p id="footer-address"></p>', `<p id="footer-address">${escHtml(C.address)}</p>`)
+  .replace('<a id="footer-phone"></a>', `<a id="footer-phone" href="${escHtml(C.phoneHref)}">${escHtml(C.phone)}</a>`)
+  .replace('<a id="footer-email"></a>', `<a id="footer-email" href="mailto:${escHtml(C.email)}">${escHtml(C.email)}</a>`)
+  .replace('<p id="menu-phone"></p>', `<p id="menu-phone">Call us: <a href="${escHtml(C.phoneHref)}">${escHtml(C.phone)}</a></p>`)
+  .replace('<span id="year">2027</span>', `<span id="year">${new Date().getFullYear()}</span>`);
 
 app.get('*', (req, res) => {
   const base = baseUrl(req);
@@ -584,11 +594,11 @@ app.get('*', (req, res) => {
   <meta property="og:site_name" content="Asia Big Power" />
   <meta name="twitter:card" content="summary_large_image" />${found ? `
   <meta property="og:url" content="${escHtml(url)}" />
-  <link rel="canonical" href="${escHtml(url)}" />` : '\n  <meta name="robots" content="noindex" />'}
+  <link rel="canonical" href="${escHtml(url)}" />` : '\n  <meta name="robots" content="noindex" />'}${page && page.parts[0] === 'checkout' ? '\n  <meta name="robots" content="noindex" />' : ''}
   <script type="application/ld+json">${ld}</script>`)
-    .replace('<main id="app" class="min-h-screen" tabindex="-1"></main>', page
-      ? `<main id="app" class="min-h-screen" tabindex="-1" data-ssr="${escHtml(req.url)}"><div class="page-view">${page.html}</div></main>`
-      : '<main id="app" class="min-h-screen" tabindex="-1"></main>');
+    .replace('<main id="app" tabindex="-1"></main>', page
+      ? `<main id="app" tabindex="-1" data-ssr="${escHtml(req.url)}"><div class="page-view">${page.html}</div></main>`
+      : '<main id="app" tabindex="-1"></main>');
   res.set('Cache-Control', 'no-cache');
   sendText(req, res, html, 'html');
 });
