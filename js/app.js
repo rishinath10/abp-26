@@ -244,11 +244,11 @@
     <section class="hero">
       <div class="wrap">
         <div class="hero-copy">
-          <p class="kicker" style="color:var(--red)">Proudly Malaysian since ${C.founded}</p>
+          <p class="kicker" style="color:var(--yellow)">Proudly Malaysian since ${C.founded}</p>
           <h1 class="display h1" style="margin-top:14px">Energy<br>for <em>all.</em></h1>
           <p class="lead">Energy, honey and isotonic drinks from Big Power, Tiger Power, All Wiins, Big Bee and Spoti Boost. Fill your cart, send the order on WhatsApp, and we deliver.</p>
           <div class="hero-ctas">
-            <a href="/products" class="btn btn-ink">${icon('bag')} Shop drinks</a>
+            <a href="/products" class="btn btn-yellow">${icon('bag')} Shop drinks</a>
             <a href="/partners" class="btn btn-line">Wholesale prices</a>
           </div>
         </div>
