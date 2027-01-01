@@ -5,9 +5,9 @@
   :root { --ink:#0d1530; --yellow:#ffd100; --red:#e3262d; --accent: var(--yellow); }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body { width: 1080px; height: 1350px; overflow: hidden; font-family: Archivo, sans-serif; }
-  .post { position: relative; width: 1080px; height: 1350px; background: var(--ink); color: #fff; overflow: hidden; }
+  .post { position: relative; width: 1080px; height: 1350px; background: radial-gradient(120% 80% at 80% 75%, #1b3a7a 0%, #12245a 35%, #0b1638 70%, #070e26 100%); color: #fff; overflow: hidden; }
   .glow { position: absolute; right: -300px; top: 380px; width: 1100px; height: 1100px; border-radius: 50%; background: radial-gradient(closest-side, rgba(21,148,255,.42), transparent 72%); }
-  .dots { position: absolute; inset: 0; background-image: radial-gradient(rgba(255,255,255,.07) 2px, transparent 2px); background-size: 34px 34px; mask-image: linear-gradient(180deg, #000 0%, transparent 55%); }
+  .glass { position: absolute; inset: 0; width: 1080px; height: 1350px; }
   .top { position: absolute; left: 72px; right: 72px; top: 64px; display: flex; align-items: center; justify-content: space-between; }
   .logo { height: 96px; display: flex; align-items: center; }
   .logo img { height: 96px; filter: drop-shadow(0 6px 14px rgba(0,0,0,.35)); }
@@ -34,7 +34,32 @@
 </style></head>
 <body>
 <div class="post" id="post">
-  <div class="glow"></div><div class="dots"></div>
+  <div class="glow"></div>
+  <svg class="glass" viewBox="0 0 1080 1350" aria-hidden="true">
+    <defs>
+      <linearGradient id="gl1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".45" stop-color="#cfe2ff" stop-opacity=".75"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+      <linearGradient id="gl2" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5aa9ff" stop-opacity="0"/><stop offset=".5" stop-color="#8cc2ff" stop-opacity=".55"/><stop offset="1" stop-color="#5aa9ff" stop-opacity="0"/></linearGradient>
+      <linearGradient id="band" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#9cc4ff" stop-opacity="0"/><stop offset=".5" stop-color="#9cc4ff" stop-opacity=".16"/><stop offset="1" stop-color="#9cc4ff" stop-opacity="0"/></linearGradient>
+      <filter id="soft" filterUnits="userSpaceOnUse" x="-200" y="-200" width="1480" height="1750"><feGaussianBlur stdDeviation="1.6"/></filter>
+      <filter id="blur" filterUnits="userSpaceOnUse" x="-200" y="-200" width="1480" height="1750"><feGaussianBlur stdDeviation="18"/></filter>
+    </defs>
+    <!-- wide frosted ribbons -->
+    <path d="M-100 980 C 250 760, 520 1180, 820 900 S 1200 640, 1250 700" fill="none" stroke="url(#band)" stroke-width="180" filter="url(#blur)"/>
+    <path d="M-120 420 C 200 300, 420 620, 760 430 S 1120 180, 1220 260" fill="none" stroke="url(#band)" stroke-width="140" filter="url(#blur)"/>
+    <!-- fine glass edges -->
+    <g fill="none" filter="url(#soft)">
+      <path d="M-100 1010 C 250 790, 520 1210, 820 930 S 1200 670, 1250 730" stroke="url(#gl1)" stroke-width="3" opacity=".9"/>
+      <path d="M-100 985 C 250 765, 520 1185, 820 905 S 1200 645, 1250 705" stroke="url(#gl1)" stroke-width="1.4" opacity=".6"/>
+      <path d="M-100 950 C 250 730, 520 1150, 820 870 S 1200 610, 1250 670" stroke="url(#gl1)" stroke-width="2" opacity=".8"/>
+      <path d="M-100 900 C 250 690, 520 1100, 820 830 S 1200 570, 1250 630" stroke="url(#gl2)" stroke-width="1.2" opacity=".6"/>
+      <path d="M-120 450 C 200 330, 420 650, 760 460 S 1120 210, 1220 290" stroke="url(#gl2)" stroke-width="2.6"/>
+      <path d="M-120 425 C 200 305, 420 625, 760 435 S 1120 185, 1220 265" stroke="url(#gl1)" stroke-width="1.2" opacity=".55"/>
+      <path d="M-120 395 C 200 275, 420 595, 760 405 S 1120 155, 1220 235" stroke="url(#gl2)" stroke-width="1.8"/>
+      <path d="M1180 -40 C 900 240, 1120 520, 860 760 S 700 1200, 900 1420" stroke="url(#gl1)" stroke-width="2" opacity=".6"/>
+      <path d="M1230 -20 C 950 260, 1170 540, 910 780 S 750 1220, 950 1440" stroke="url(#gl2)" stroke-width="1.2" opacity=".6"/>
+      <path d="M-60 1300 C 240 1180, 560 1320, 1140 1130" stroke="url(#gl2)" stroke-width="2"/>
+    </g>
+  </svg>
   <div class="top">
     <div class="logo"><img id="logo" alt=""></div>
     <div class="tag" id="kicker"></div>
