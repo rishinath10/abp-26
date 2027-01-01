@@ -7,7 +7,7 @@
   body { width: 1080px; height: 1350px; overflow: hidden; font-family: Archivo, sans-serif; }
   .post { position: relative; width: 1080px; height: 1350px; background: radial-gradient(120% 80% at 80% 75%, #1b3a7a 0%, #12245a 35%, #0b1638 70%, #070e26 100%); color: #fff; overflow: hidden; }
   .glow { position: absolute; right: -300px; top: 380px; width: 1100px; height: 1100px; border-radius: 50%; background: radial-gradient(closest-side, rgba(21,148,255,.42), transparent 72%); }
-  .glass { position: absolute; inset: 0; width: 1080px; height: 1350px; }
+  #bg, #bg svg { position: absolute; inset: 0; width: 1080px; height: 1350px; }
   .top { position: absolute; left: 72px; right: 72px; top: 64px; display: flex; align-items: center; justify-content: space-between; }
   .logo { height: 96px; display: flex; align-items: center; }
   .logo img { height: 96px; filter: drop-shadow(0 6px 14px rgba(0,0,0,.35)); }
@@ -35,31 +35,7 @@
 <body>
 <div class="post" id="post">
   <div class="glow"></div>
-  <svg class="glass" viewBox="0 0 1080 1350" aria-hidden="true">
-    <defs>
-      <linearGradient id="gl1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".45" stop-color="#cfe2ff" stop-opacity=".75"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
-      <linearGradient id="gl2" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5aa9ff" stop-opacity="0"/><stop offset=".5" stop-color="#8cc2ff" stop-opacity=".55"/><stop offset="1" stop-color="#5aa9ff" stop-opacity="0"/></linearGradient>
-      <linearGradient id="band" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#9cc4ff" stop-opacity="0"/><stop offset=".5" stop-color="#9cc4ff" stop-opacity=".16"/><stop offset="1" stop-color="#9cc4ff" stop-opacity="0"/></linearGradient>
-      <filter id="soft" filterUnits="userSpaceOnUse" x="-200" y="-200" width="1480" height="1750"><feGaussianBlur stdDeviation="1.6"/></filter>
-      <filter id="blur" filterUnits="userSpaceOnUse" x="-200" y="-200" width="1480" height="1750"><feGaussianBlur stdDeviation="18"/></filter>
-    </defs>
-    <!-- wide frosted ribbons -->
-    <path d="M-100 980 C 250 760, 520 1180, 820 900 S 1200 640, 1250 700" fill="none" stroke="url(#band)" stroke-width="180" filter="url(#blur)"/>
-    <path d="M-120 420 C 200 300, 420 620, 760 430 S 1120 180, 1220 260" fill="none" stroke="url(#band)" stroke-width="140" filter="url(#blur)"/>
-    <!-- fine glass edges -->
-    <g fill="none" filter="url(#soft)">
-      <path d="M-100 1010 C 250 790, 520 1210, 820 930 S 1200 670, 1250 730" stroke="url(#gl1)" stroke-width="3" opacity=".9"/>
-      <path d="M-100 985 C 250 765, 520 1185, 820 905 S 1200 645, 1250 705" stroke="url(#gl1)" stroke-width="1.4" opacity=".6"/>
-      <path d="M-100 950 C 250 730, 520 1150, 820 870 S 1200 610, 1250 670" stroke="url(#gl1)" stroke-width="2" opacity=".8"/>
-      <path d="M-100 900 C 250 690, 520 1100, 820 830 S 1200 570, 1250 630" stroke="url(#gl2)" stroke-width="1.2" opacity=".6"/>
-      <path d="M-120 450 C 200 330, 420 650, 760 460 S 1120 210, 1220 290" stroke="url(#gl2)" stroke-width="2.6"/>
-      <path d="M-120 425 C 200 305, 420 625, 760 435 S 1120 185, 1220 265" stroke="url(#gl1)" stroke-width="1.2" opacity=".55"/>
-      <path d="M-120 395 C 200 275, 420 595, 760 405 S 1120 155, 1220 235" stroke="url(#gl2)" stroke-width="1.8"/>
-      <path d="M1180 -40 C 900 240, 1120 520, 860 760 S 700 1200, 900 1420" stroke="url(#gl1)" stroke-width="2" opacity=".6"/>
-      <path d="M1230 -20 C 950 260, 1170 540, 910 780 S 750 1220, 950 1440" stroke="url(#gl2)" stroke-width="1.2" opacity=".6"/>
-      <path d="M-60 1300 C 240 1180, 560 1320, 1140 1130" stroke="url(#gl2)" stroke-width="2"/>
-    </g>
-  </svg>
+  <div id="bg"></div>
   <div class="top">
     <div class="logo"><img id="logo" alt=""></div>
     <div class="tag" id="kicker"></div>
@@ -75,6 +51,55 @@
 </div>
 <script>
   const P = JSON.parse(decodeURIComponent(location.hash.slice(1)));
+
+  // Abstract backgrounds. P.bg picks one.
+  const BG = {
+    // A: frosted glass panes, overlapping and tilted
+    panes: `<svg viewBox="0 0 1080 1350"><defs>
+      <linearGradient id="pg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".16"/><stop offset="1" stop-color="#7fb2ff" stop-opacity=".03"/></linearGradient>
+      <linearGradient id="pe" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".45"/><stop offset=".5" stop-color="#fff" stop-opacity=".05"/><stop offset="1" stop-color="#fff" stop-opacity=".25"/></linearGradient>
+      <filter id="pb" filterUnits="userSpaceOnUse" x="-100" y="-100" width="1300" height="1550"><feGaussianBlur stdDeviation="1.2"/></filter></defs>
+      <g filter="url(#pb)" stroke="url(#pe)" stroke-width="2" fill="url(#pg)">
+        <rect x="560" y="-120" width="620" height="620" rx="120" transform="rotate(28 870 190)"/>
+        <rect x="-220" y="820" width="560" height="560" rx="110" transform="rotate(-18 60 1100)"/>
+        <rect x="640" y="760" width="520" height="520" rx="100" transform="rotate(14 900 1020)"/>
+        <rect x="-140" y="120" width="380" height="380" rx="80" transform="rotate(40 50 310)"/>
+        <circle cx="980" cy="560" r="170"/>
+        <circle cx="330" cy="1240" r="120"/>
+      </g></svg>`,
+    // B: prism shards, angled facets catching light
+    shards: `<svg viewBox="0 0 1080 1350"><defs>
+      <linearGradient id="s1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8fc0ff" stop-opacity=".22"/><stop offset="1" stop-color="#8fc0ff" stop-opacity="0"/></linearGradient>
+      <linearGradient id="s2" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".14"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></linearGradient>
+      <linearGradient id="s3" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#1594ff" stop-opacity=".25"/><stop offset="1" stop-color="#1594ff" stop-opacity="0"/></linearGradient></defs>
+      <polygon points="1080,0 1080,520 620,0" fill="url(#s1)"/>
+      <polygon points="760,0 1080,300 1080,760 470,0" fill="url(#s2)"/>
+      <polygon points="0,1350 0,860 520,1350" fill="url(#s3)"/>
+      <polygon points="0,1100 380,1350 160,1350 0,1230" fill="url(#s2)"/>
+      <polygon points="1080,1350 1080,900 560,1350" fill="url(#s1)"/>
+      <polygon points="0,0 360,0 0,420" fill="url(#s3)"/>
+      <polygon points="1080,620 1080,1050 700,840" fill="url(#s2)"/>
+    </svg>`,
+    // C: energy burst, soft light rays from behind the can with glowing bokeh
+    burst: `<svg viewBox="0 0 1080 1350"><defs>
+      <radialGradient id="rf" cx="780" cy="880" r="900" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#9cc8ff" stop-opacity=".22"/><stop offset=".6" stop-color="#9cc8ff" stop-opacity=".04"/><stop offset="1" stop-color="#9cc8ff" stop-opacity="0"/></radialGradient>
+      <radialGradient id="bk"><stop offset="0" stop-color="#cfe3ff" stop-opacity=".35"/><stop offset="1" stop-color="#cfe3ff" stop-opacity="0"/></radialGradient>
+      <filter id="rb" filterUnits="userSpaceOnUse" x="-100" y="-100" width="1300" height="1550"><feGaussianBlur stdDeviation="6"/></filter></defs>
+      <g fill="url(#rf)" filter="url(#rb)">RAYS</g>
+      <g fill="url(#bk)">BOKEH</g></svg>`,
+  };
+  (function () {
+    let rays = '';
+    for (let i = 0; i < 18; i++) {
+      const a = (i / 18) * Math.PI * 2, w = 0.07;
+      const x1 = 780 + Math.cos(a - w) * 1500, y1 = 880 + Math.sin(a - w) * 1500;
+      const x2 = 780 + Math.cos(a + w) * 1500, y2 = 880 + Math.sin(a + w) * 1500;
+      rays += `<polygon points="780,880 ${x1.toFixed(0)},${y1.toFixed(0)} ${x2.toFixed(0)},${y2.toFixed(0)}"/>`;
+    }
+    const spots = [[120,180,60],[930,240,90],[980,1250,70],[160,1280,110],[520,160,40],[60,620,50],[1010,680,45],[420,1310,35]];
+    BG.burst = BG.burst.replace('RAYS', rays).replace('BOKEH', spots.map((b) => `<circle cx="${b[0]}" cy="${b[1]}" r="${b[2]}"/>`).join(''));
+  })();
+  document.getElementById('bg').innerHTML = BG[P.bg || 'panes'];
   document.documentElement.style.setProperty('--accent', P.accent || '#ffd100');
   document.getElementById('logo').src = P.logo;
   document.getElementById('can').src = P.can;
