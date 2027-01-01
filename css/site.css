@@ -123,20 +123,20 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 .menu .menu-foot p { font-weight: 600; }
 
 /* ---------- Hero ---------- */
-.hero { background: var(--yellow); position: relative; overflow: hidden; }
-.hero::before { content: ''; position: absolute; right: -12vw; top: -20%; width: 70vw; height: 140%; background: radial-gradient(closest-side, #ffe45c, transparent 70%); pointer-events: none; }
+.hero { background: var(--ink); color: #fff; position: relative; overflow: hidden; }
+.hero::before { content: ''; position: absolute; right: -12vw; top: -20%; width: 70vw; height: 140%; background: radial-gradient(closest-side, rgba(21, 148, 255, .28), transparent 70%); pointer-events: none; }
 .hero .wrap { position: relative; display: grid; gap: 24px; padding-top: 44px; padding-bottom: 0; }
-.hero h1 { color: var(--ink); }
-.hero h1 em { font-style: normal; color: var(--red); }
-.hero .lead { max-width: 520px; margin-top: 18px; font-weight: 500; }
+.hero h1 { color: #fff; }
+.hero h1 em { font-style: normal; color: var(--yellow); }
+.hero .lead { max-width: 520px; margin-top: 18px; font-weight: 500; color: #c6cbe0; }
 .hero-ctas { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
 .hero-cans { position: relative; display: flex; justify-content: center; align-items: flex-end; min-height: 300px; margin: 28px -20px 0; }
-.hero-cans img { height: 300px; width: auto; filter: drop-shadow(0 24px 24px rgba(13, 21, 48, .28)); }
+.hero-cans img { height: 300px; width: auto; filter: drop-shadow(0 24px 24px rgba(0, 0, 0, .45)); }
 .hero-cans img { position: relative; }
 .hero-cans img:nth-of-type(1) { transform: rotate(-10deg) translateX(40px); height: 240px; z-index: 1; }
 .hero-cans img:nth-of-type(2) { z-index: 3; }
 .hero-cans img:nth-of-type(3) { transform: rotate(10deg) translateX(-40px); height: 240px; z-index: 2; }
-.hero-disc { position: absolute; left: 50%; bottom: 8%; width: min(86vw, 340px); aspect-ratio: 1; border-radius: 50%; background: var(--red); transform: translateX(-50%); }
+.hero-disc { position: absolute; left: 50%; bottom: 8%; width: min(86vw, 340px); aspect-ratio: 1; border-radius: 50%; background: var(--yellow); transform: translateX(-50%); }
 .hero-badge { position: absolute; z-index: 5; right: 8%; top: 4%; width: 112px; height: 112px; border-radius: 50%; background: var(--red); color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; font-family: var(--display); font-weight: 900; font-stretch: 75%; text-transform: uppercase; line-height: .95; font-size: 17px; transform: rotate(12deg); box-shadow: var(--shadow); }
 .hero-badge b { font-size: 30px; }
 @media (min-width: 900px) {
