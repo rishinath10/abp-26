@@ -14,6 +14,7 @@ const fs = require('fs'); const path = require('path');
     await p.goto('file://' + path.join(__dirname, 'post.html') + '?r=' + Date.now() + '#' + encodeURIComponent(JSON.stringify(data)));
     await p.waitForLoadState('networkidle');
     await p.evaluate(() => document.fonts.ready);
+    await p.evaluate(() => window.__ready);
     await p.waitForTimeout(300);
     await p.locator('#post').screenshot({ path: path.join(__dirname, 'out', post.slug + (bg ? '-' + bg : '') + '.png') });
     }

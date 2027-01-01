@@ -15,6 +15,296 @@
     "sizeNote": "Proudly Malaysian",
     "halal": true,
     "caption": "Long shift? Big workout? Late drive home? 🦁⚡\n\nBig Power is our flagship energy drink, made for long days and big efforts. Every 300ml can is packed with Taurine, Inositol and Vitamins B3, B6 & B12 to keep you going.\n\n✅ JAKIM Halal\n🇲🇾 Proudly Malaysian\n\n#BigPower #EnergyForAll #EnergyDrink #MinumanTenaga #HalalMalaysia #ProudlyMalaysian #AsiaBigPower",
-    "bg": "assets/bg-navy-waves.webp"
+    "bg": "assets/bg-navy-waves.webp",
+    "logoH": 96
+  },
+  {
+    "slug": "big-power-coffee",
+    "logo": "assets/big-power-logo-horizontal.png",
+    "logoH": 96,
+    "can": "../images/splash/big-power-coffee.webp",
+    "bg": "assets/bg-navy-waves.webp",
+    "kicker": "Coffee energy drink",
+    "headline": "Coffee with<em>a kick.</em>",
+    "lead": "A rich, aromatic coffee blend with an energy kick and a smooth finish.",
+    "chips": [
+      "Rich coffee blend",
+      "Energy kick",
+      "Smooth finish"
+    ],
+    "size": "300ml can",
+    "sizeNote": "Proudly Malaysian",
+    "halal": true,
+    "caption": "Coffee lover who needs more than coffee? ☕⚡\n\nBig Power Coffee is a rich, aromatic coffee blend that delivers the caffeine hit you want with a smooth finish. Premium coffee taste with an energy kick, in a 300ml can.\n\n✅ JAKIM Halal\n🇲🇾 Proudly Malaysian\n\n#BigPower #EnergyForAll #EnergyDrink #MinumanTenaga #HalalMalaysia #ProudlyMalaysian #AsiaBigPower"
+  },
+  {
+    "slug": "big-power-tongkat-ali",
+    "logo": "assets/big-power-logo-horizontal.png",
+    "logoH": 96,
+    "can": "../images/splash/big-power-tongkat-ali.webp",
+    "bg": "assets/bg-navy-waves.webp",
+    "kicker": "Energy drink",
+    "headline": "Herbal<em>power.</em>",
+    "lead": "Traditional Tongkat Ali extract meets a modern energy formula.",
+    "chips": [
+      "Tongkat Ali extract",
+      "Energy formula",
+      "Herbal vitality"
+    ],
+    "size": "250ml can",
+    "sizeNote": "Proudly Malaysian",
+    "halal": true,
+    "caption": "Old-school herb. New-school energy. 🌿⚡\n\nBig Power Tongkat Ali is infused with traditional Tongkat Ali extract, combining a modern energy formula with natural herbal vitality. In a 250ml can.\n\n✅ JAKIM Halal\n🇲🇾 Proudly Malaysian\n\n#BigPower #EnergyForAll #EnergyDrink #MinumanTenaga #HalalMalaysia #ProudlyMalaysian #AsiaBigPower"
+  },
+  {
+    "slug": "all-wiins",
+    "logo": "../images/brands/all-wiins.webp",
+    "logoH": 140,
+    "can": "../images/splash/all-wiins.webp",
+    "bg": "assets/bg-navy-waves.webp",
+    "kicker": "Energy drink",
+    "headline": "Play to<em>win.</em>",
+    "lead": "Made for those who strive for victory, in the game or at the books.",
+    "chips": [
+      "Stay sharp",
+      "Stay focused",
+      "Energy boost"
+    ],
+    "size": "300ml can",
+    "sizeNote": "Proudly Malaysian",
+    "halal": true,
+    "caption": "Late-night ranked match? Exam week? 🎮📚\n\nAll Wiins is made for those who strive for victory. An energy boost to help you stay sharp and focused through long gaming or study sessions. In a 300ml can.\n\n✅ JAKIM Halal\n🇲🇾 Proudly Malaysian\n\n#AllWiins #EnergyDrink #MinumanTenaga #Gaming #HalalMalaysia #ProudlyMalaysian #AsiaBigPower"
+  },
+  {
+    "slug": "tiger-power-250",
+    "logo": "../images/brands/tiger-power.webp",
+    "logoH": 140,
+    "can": "../images/splash/tiger-power-250.webp",
+    "bg": "assets/bg-navy-waves.webp",
+    "kicker": "Energy drink",
+    "headline": "Unleash<em>the tiger.</em>",
+    "lead": "A potent energy blend for peak performance, in a compact can.",
+    "chips": [
+      "Potent energy blend",
+      "Peak performance",
+      "Compact can"
+    ],
+    "size": "250ml can",
+    "sizeNote": "Proudly Malaysian",
+    "halal": true,
+    "caption": "Unleash your inner strength. 🐯⚡\n\nTiger Power is a potent energy blend for those who demand peak performance, in a compact 250ml can that goes wherever you go.\n\n✅ JAKIM Halal\n🇲🇾 Proudly Malaysian\n\n#TigerPower #EnergyDrink #MinumanTenaga #HalalMalaysia #ProudlyMalaysian #AsiaBigPower"
+  },
+  {
+    "slug": "tiger-power-315",
+    "logo": "../images/brands/tiger-power.webp",
+    "logoH": 140,
+    "can": "../images/splash/tiger-power-315.webp",
+    "bg": "assets/bg-navy-waves.webp",
+    "kicker": "Energy drink",
+    "headline": "Go<em>bigger.</em>",
+    "lead": "The same powerful Tiger Power formula in a bigger can.",
+    "chips": [
+      "Bigger 315ml can",
+      "Same Tiger formula",
+      "For long days"
+    ],
+    "size": "315ml can",
+    "sizeNote": "Proudly Malaysian",
+    "halal": true,
+    "caption": "Maximum size for maximum energy. 🐯💪\n\nTiger Power 315ml gives you the same powerful Tiger Power formula in a bigger can, for longer days and extended performance.\n\n✅ JAKIM Halal\n🇲🇾 Proudly Malaysian\n\n#TigerPower #EnergyDrink #MinumanTenaga #HalalMalaysia #ProudlyMalaysian #AsiaBigPower"
+  },
+  {
+    "slug": "big-bee-honey",
+    "logo": "assets/big-bee-logo-light.png",
+    "logoH": 140,
+    "can": "../images/hero/hero-splash-big-bee.webp",
+    "bg": "assets/bg-navy-waves.webp",
+    "kicker": "Sparkling honey drink",
+    "headline": "Pure<em>honey.</em>",
+    "lead": "A sparkling honey drink with the natural sweetness of honey.",
+    "chips": [
+      "Made with honey",
+      "Lightly sparkling",
+      "Refreshing"
+    ],
+    "size": "325ml can",
+    "sizeNote": "Proudly Malaysian<br>Healthier Choice",
+    "halal": true,
+    "caption": "Sweet, sparkling and refreshing. 🍯✨\n\nBig Bee Honey is a sparkling honey drink with the pure, natural sweetness of honey. Cold from the fridge, it hits the spot. In a 325ml can.\n\n✅ JAKIM Halal\n💚 Healthier Choice logo\n🇲🇾 Proudly Malaysian\n\n#BigBee #HoneyDrink #MinumanMadu #HalalMalaysia #ProudlyMalaysian #AsiaBigPower"
+  },
+  {
+    "slug": "big-bee-pineapple",
+    "logo": "assets/big-bee-logo-light.png",
+    "logoH": 140,
+    "can": "../images/splash/big-bee-pineapple.webp",
+    "bg": "assets/bg-navy-waves.webp",
+    "kicker": "Honey drink",
+    "headline": "Tropical<em>fizz.</em>",
+    "lead": "Sweet, tangy pineapple with honey and a hint of fizz.",
+    "chips": [
+      "Real pineapple juice",
+      "Made with honey",
+      "Hint of fizz"
+    ],
+    "size": "300ml can",
+    "sizeNote": "Proudly Malaysian",
+    "halal": true,
+    "caption": "Sweet, tangy and tropical. 🍍🍯\n\nBig Bee Pineapple is made with real pineapple juice and honey, perfectly balanced with a hint of fizz. In a 300ml can.\n\n✅ JAKIM Halal\n🇲🇾 Proudly Malaysian\n\n#BigBee #HoneyDrink #MinumanMadu #HalalMalaysia #ProudlyMalaysian #AsiaBigPower"
+  },
+  {
+    "slug": "big-bee-aloe-vera",
+    "logo": "assets/big-bee-logo-light.png",
+    "logoH": 140,
+    "can": "../images/splash/big-bee-aloe-vera.webp",
+    "bg": "assets/bg-navy-waves.webp",
+    "kicker": "Honey drink",
+    "headline": "Cool &<em>soothing.</em>",
+    "lead": "Honey and aloe vera, with real aloe vera bits in every can.",
+    "chips": [
+      "Real aloe vera bits",
+      "Made with honey",
+      "Refreshing"
+    ],
+    "size": "300ml can",
+    "sizeNote": "Proudly Malaysian<br>Healthier Choice",
+    "halal": true,
+    "caption": "Cool, smooth and refreshing. 🌿🍯\n\nBig Bee Aloe Vera combines honey with the natural goodness of aloe vera, with real aloe vera bits for texture. In a 300ml can.\n\n✅ JAKIM Halal\n💚 Healthier Choice logo\n🇲🇾 Proudly Malaysian\n\n#BigBee #HoneyDrink #MinumanMadu #HalalMalaysia #ProudlyMalaysian #AsiaBigPower"
+  },
+  {
+    "slug": "big-bee-grass-jelly",
+    "logo": "assets/big-bee-logo-light.png",
+    "logoH": 140,
+    "can": "../images/splash/big-bee-grass-jelly.webp",
+    "bg": "assets/bg-navy-waves.webp",
+    "kicker": "Honey drink",
+    "headline": "Cool<em>down.</em>",
+    "lead": "A beloved traditional cooler with authentic grass jelly bits.",
+    "chips": [
+      "Grass jelly bits",
+      "Made with honey",
+      "Traditional cooler"
+    ],
+    "size": "300ml can",
+    "sizeNote": "Proudly Malaysian<br>Healthier Choice",
+    "halal": true,
+    "caption": "Hot day? Cool down the traditional way. 🧊🍯\n\nBig Bee Grass Jelly is a beloved traditional cooler with authentic grass jelly bits, made with honey. In a 300ml can.\n\n✅ JAKIM Halal\n💚 Healthier Choice logo\n🇲🇾 Proudly Malaysian\n\n#BigBee #HoneyDrink #MinumanMadu #HalalMalaysia #ProudlyMalaysian #AsiaBigPower"
+  },
+  {
+    "slug": "big-bee-birds-nest",
+    "logo": "assets/big-bee-logo-light.png",
+    "logoH": 140,
+    "can": "../images/splash/big-bee-birds-nest.webp",
+    "bg": "assets/bg-navy-waves.webp",
+    "kicker": "Honey drink",
+    "headline": "A sip of<em>tradition.</em>",
+    "lead": "A traditional delicacy, made easy to enjoy any time.",
+    "chips": [
+      "Bird's nest",
+      "Made with honey",
+      "Traditional delicacy"
+    ],
+    "size": "300ml can",
+    "sizeNote": "Proudly Malaysian<br>Healthier Choice",
+    "halal": true,
+    "caption": "A traditional delicacy, ready when you are. 🪺🍯\n\nBig Bee Bird's Nest brings the traditional favourite together with honey in an easy 300ml can.\n\n✅ JAKIM Halal\n💚 Healthier Choice logo\n🇲🇾 Proudly Malaysian\n\n#BigBee #HoneyDrink #MinumanMadu #HalalMalaysia #ProudlyMalaysian #AsiaBigPower"
+  },
+  {
+    "slug": "big-bee-honey-lemon-tea",
+    "logo": "assets/big-bee-logo-light.png",
+    "logoH": 140,
+    "can": "../images/splash/big-bee-honey-lemon-tea.webp",
+    "bg": "assets/bg-navy-waves.webp",
+    "kicker": "Honey drink",
+    "headline": "Tea, honey<em>& lemon.</em>",
+    "lead": "Bold tea, honey and zesty lemon in perfect balance.",
+    "chips": [
+      "Bold tea",
+      "Made with honey",
+      "Zesty lemon"
+    ],
+    "size": "325ml can",
+    "sizeNote": "Proudly Malaysian<br>Healthier Choice",
+    "halal": true,
+    "caption": "The perfect balance. 🍋🍯🍵\n\nBig Bee Honey Lemon Tea brings together bold tea, honey and zesty lemon. Refreshing, smooth and delicious. In a 325ml can.\n\n✅ JAKIM Halal\n💚 Healthier Choice logo\n🇲🇾 Proudly Malaysian\n\n#BigBee #HoneyDrink #MinumanMadu #HalalMalaysia #ProudlyMalaysian #AsiaBigPower"
+  },
+  {
+    "slug": "spoti-isotonic",
+    "logo": "assets/spoti-boost-logo-light.png",
+    "logoH": 140,
+    "can": "../images/products/spoti-isotonic.webp",
+    "bg": "assets/bg-navy-waves.webp",
+    "kicker": "Isotonic electrolyte drink",
+    "headline": "Hydrate.<em>Recover.</em>",
+    "lead": "A sparkling isotonic drink to replenish the electrolytes you lose.",
+    "chips": [
+      "Electrolytes",
+      "Isotonic",
+      "Sparkling"
+    ],
+    "size": "325ml can",
+    "sizeNote": "Proudly Malaysian<br>Healthier Choice",
+    "halal": true,
+    "caption": "Sweated it out? Top it back up. 💧🏃\n\nSpoti Boost Isotonic is a sparkling electrolyte drink that helps replenish the electrolytes you lose and keeps you hydrated. In a 325ml can.\n\n✅ JAKIM Halal\n💚 Healthier Choice logo\n🇲🇾 Proudly Malaysian\n\n#SpotiBoost #SpotiBoostMY #HalalMalaysia #ProudlyMalaysian #AsiaBigPower",
+    "canTop": 560,
+    "canH": 740
+  },
+  {
+    "slug": "spoti-mint-lemon",
+    "logo": "assets/spoti-boost-logo-light.png",
+    "logoH": 140,
+    "can": "../images/products/spoti-mint-lemon.webp",
+    "bg": "assets/bg-navy-waves.webp",
+    "kicker": "Isotonic electrolyte drink",
+    "headline": "Mint meets<em>lemon.</em>",
+    "lead": "Cool mint and sharp lemon in a sparkling electrolyte drink.",
+    "chips": [
+      "Cool mint & lemon",
+      "Electrolytes",
+      "Sparkling"
+    ],
+    "size": "325ml can",
+    "sizeNote": "Proudly Malaysian<br>Healthier Choice",
+    "halal": true,
+    "caption": "The ultimate thirst quencher after a workout. 🌿🍋\n\nSpoti Boost Mint & Lemon is a sparkling isotonic electrolyte drink with a burst of cool mint and the sharpness of lemon. In a 325ml can.\n\n✅ JAKIM Halal\n💚 Healthier Choice logo\n🇲🇾 Proudly Malaysian\n\n#SpotiBoost #SpotiBoostMY #HalalMalaysia #ProudlyMalaysian #AsiaBigPower",
+    "canTop": 560,
+    "canH": 740
+  },
+  {
+    "slug": "spoti-vitamin-c-orange",
+    "logo": "assets/spoti-boost-logo-light.png",
+    "logoH": 140,
+    "can": "../images/hero/hero-splash-spoti-orange.webp",
+    "bg": "assets/bg-navy-waves.webp",
+    "kicker": "Vitamin C drink",
+    "headline": "1000mg<em>vitamin C.</em>",
+    "lead": "A classic orange flavour with 1000mg of vitamin C in every can.",
+    "chips": [
+      "Vitamin C 1000mg",
+      "Orange flavour",
+      "Sparkling"
+    ],
+    "size": "325ml can",
+    "sizeNote": "Proudly Malaysian<br>Healthier Choice",
+    "halal": true,
+    "caption": "Classic orange, with a boost. 🍊\n\nSpoti Boost Vitamin C Orange is a sparkling orange drink with 1000mg of vitamin C in every 325ml can.\n\n✅ JAKIM Halal\n💚 Healthier Choice logo\n🇲🇾 Proudly Malaysian\n\n#SpotiBoost #SpotiBoostMY #HalalMalaysia #ProudlyMalaysian #AsiaBigPower"
+  },
+  {
+    "slug": "spoti-vitamin-c-lemon",
+    "logo": "assets/spoti-boost-logo-light.png",
+    "logoH": 140,
+    "can": "../images/splash/spoti-vitamin-c-lemon.webp",
+    "bg": "assets/bg-navy-waves.webp",
+    "kicker": "Vitamin C drink",
+    "headline": "Zesty<em>lemon.</em>",
+    "lead": "The zesty taste of lemon with 1000mg of vitamin C in every can.",
+    "chips": [
+      "Vitamin C 1000mg",
+      "Lemon flavour",
+      "Sparkling"
+    ],
+    "size": "325ml can",
+    "sizeNote": "Proudly Malaysian<br>Healthier Choice",
+    "halal": true,
+    "caption": "Zesty, fresh and fizzy. 🍋\n\nSpoti Boost Vitamin C Lemon is a sparkling lemon drink with 1000mg of vitamin C in every 325ml can.\n\n✅ JAKIM Halal\n💚 Healthier Choice logo\n🇲🇾 Proudly Malaysian\n\n#SpotiBoost #SpotiBoostMY #HalalMalaysia #ProudlyMalaysian #AsiaBigPower"
   }
 ]
