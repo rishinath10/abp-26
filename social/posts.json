@@ -1,7 +1,7 @@
 [
   {
     "slug": "big-power",
-    "logo": "../images/brands/big-power.webp",
+    "logo": "assets/big-power-logo-horizontal.png",
     "can": "../images/hero/hero-splash-big-power.webp",
     "kicker": "Energy drink",
     "headline": "Built for<em>endurance.</em>",
